@@ -23,6 +23,10 @@ classification task types contributed by the
 All models are loaded through their canonical Python libraries
 (Hugging Face `transformers`, `insightface`) rather than being reimplemented.
 
+GPU acceleration requires an NVIDIA GPU with compute capability 7.0 or newer
+(Volta, Turing / RTX 20xx, or later). Older GPUs such as Pascal (GTX 10xx) are
+not supported and fall back to CPU.
+
 ## Ethical AI Rating
 ### Rating: 🟡
 

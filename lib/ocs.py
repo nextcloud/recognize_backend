@@ -5,12 +5,16 @@
 Adapted from nextcloud/stt_whisper2.
 """
 
+import logging
+import os
 import tempfile
 import typing
-from json import loads
+from http import HTTPStatus
 
 from nc_py_api import NextcloudException
-from niquests import Response, codes
+from niquests import Response
+
+LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
 
 
 def _check_error(response: Response, info: str = ""):
@@ -26,7 +30,11 @@ def _check_error(response: Response, info: str = ""):
         raise NextcloudException(status_code, reason=phrase, info=info)
     if status_code < 400:
         return
-    raise NextcloudException(status_code, reason=codes(status_code).phrase, info=info)
+    try:
+        reason = HTTPStatus(status_code).phrase
+    except ValueError:
+        reason = "Unknown error"
+    raise NextcloudException(status_code, reason=reason, info=info)
 
 
 def _ocs_download(
@@ -47,7 +55,7 @@ def _ocs_download(
     )
     if response.status_code >= 400:
         try:
-            print(loads(response.text))
+            LOGGER.warning("%s failed with %s: %s", info, response.status_code, response.text[:1000])
         except Exception:
             pass
     _check_error(response, info)

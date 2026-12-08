@@ -27,8 +27,20 @@ This app is to be deployed via Nextcloud
 [AppAPI](https://github.com/cloud-py-api/app_api) like
 [`llm2`](https://github.com/nextcloud/llm2) or
 [`stt_whisper2`](https://github.com/nextcloud/stt_whisper2). The image is
-CUDA-enabled (nvidia/cuda 12.2 base) and falls back to CPU automatically
+CUDA-enabled (nvidia/cuda 12.8 base) and falls back to CPU automatically
 when no GPU is available.
+
+### GPU requirements
+
+GPU acceleration requires an NVIDIA GPU with **compute capability 7.0 or
+newer** (Volta, Turing / RTX 20xx, or later) and a driver that supports
+CUDA 12.8 (r570+). The bundled PyTorch build (`2.8.0+cu128`) does not ship
+kernels for older architectures such as Pascal (GTX 10xx) or Maxwell
+(GTX 9xx), regardless of how much VRAM they have. On such GPUs the app
+switches to CPU after the first task fails on the GPU.
+
+You can look up your GPU's compute capability at
+<https://developer.nvidia.com/cuda-gpus>.
 
 ## Installation
 

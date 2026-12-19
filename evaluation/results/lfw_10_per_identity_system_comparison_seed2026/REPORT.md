@@ -1,65 +1,65 @@
 # Head-to-head face system comparison: `lfw_10_per_identity_system_comparison_seed2026`
 
-- Generated (UTC): 2026-12-19T18:16:38.713192+00:00
+- Generated (UTC): 2026-12-19T18:30:58.262584+00:00
 - Dataset: LFW 10-pictures-per-identity sample (full-frame 250x250) (150 images, 15 identities, seed 2026)
 - Threshold for TAR/FAR: 0.4
 - Scope: diagnostic on the same 150-image sample; not a guarantee for other collections.
 
-## Kurzfassung der Messergebnisse
+## Executive summary
 
-- **Erkennung / Einbettung:** `recognize_backend` bettet 150/150 Bilder ein (100.0%), `SchBenedikt/face` 150/150 (100.0%).
-- **Retrieval Top-1:** aktuell 99.33% vs. neu 98.67%; Verifikation AUC 0.9906 vs. 0.9813; EER 1.33% vs. 2.67%.
-- **Gruppierung (End-to-End):** aktuell bleiben 13/15 Identitäten in genau einer Gruppe (ohne ungruppierte Gesichter), neu 13/15.
-- **Unclustered/Noise:** aktuell 1 Gesicht (0.67%), neu 0 (0.00%).
-- **Falsch zusammengeführte Cluster:** aktuell 1, neu 0.
-- **Nur Gruppierungswechsel (aktuelle Embeddings + SchBenedikt/face Hybrid-Grouper):** Pairwise F1 0.9791 → 0.9859, intakte Identitäten 13 → 14, Noise 1 → 0.
+- **Detection / embedding:** `recognize_backend` embeds 150/150 images (100.0%), `SchBenedikt/face` embeds 150/150 (100.0%).
+- **Retrieval Top-1:** current 99.33% vs. new 98.67%; verification AUC 0.9906 vs. 0.9813; EER 1.33% vs. 2.67%.
+- **Grouping (end-to-end):** current keeps 13/15 identities in exactly one group (no ungrouped faces); new keeps 13/15.
+- **Unclustered / noise:** current has 1 face (0.67%); new has 0 (0.00%).
+- **False-merge clusters:** current 1, new 0.
+- **Grouping-only change (current embeddings + SchBenedikt/face hybrid grouper):** pairwise F1 0.9791 → 0.9859, intact identities 13 → 14, noise 1 → 0.
 
-## 1. Exakter Erkennungs- und Embedding-Vergleich
+## 1. Exact detection and embedding comparison
 
-### 1.1 Ende-zu-Ende auf demselben 150-Bilder-Sample
+### 1.1 End-to-end on the same 150-image sample
 
-| System | Bilder eingebettet | Abdeckung | Kein Gesicht | Mehrere Gesichter | Retrieval Top-1 | Top-5 | MRR | mAP | AUC | AP | EER | EER-Threshold | TAR@0.4 | FAR@0.4 | TAR@FAR1% | TAR@FAR0.1% |
+| System | Images embedded | Coverage | No face | Multiple faces | Retrieval Top-1 | Top-5 | MRR | mAP | AUC | AP | EER | EER-Threshold | TAR@0.4 | FAR@0.4 | TAR@FAR1% | TAR@FAR0.1% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | recognize_backend | 150/150 | 100.0% | 0 | 24 | 99.33% | 99.33% | 0.9934 | 0.9877 | 0.9906 | 0.9871 | 1.33% | 0.1547 | 97.78% | 0.095% | 98.67% | 98.67% |
 | SchBenedikt/face | 150/150 | 100.0% | 0 | 32 | 98.67% | 98.67% | 0.9870 | 0.9751 | 0.9813 | 0.9751 | 2.67% | 0.1289 | 90.52% | 0.000% | 97.33% | 96.89% |
 
-### 1.2 Nur auf den gemeinsam eingebetteten Bildern (Embedding-Qualität isoliert)
+### 1.2 Common embedded images only (isolates embedding quality)
 
-Beide Systeme haben 150 Bilder gemeinsam eingebettet (675 Same-Pairs, 10500 Different-Pairs).
+Both systems embedded the same 150 images together (675 same-identity pairs, 10500 different-identity pairs).
 
-| System | Bilder | Retrieval Top-1 | Top-5 | MRR | mAP | AUC | AP | EER | TAR@0.4 | FAR@0.4 | TAR@FAR1% |
+| System | Images | Retrieval Top-1 | Top-5 | MRR | mAP | AUC | AP | EER | TAR@0.4 | FAR@0.4 | TAR@FAR1% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | recognize_backend | 150 | 99.33% | 99.33% | 0.9934 | 0.9877 | 0.9906 | 0.9871 | 1.33% | 97.78% | 0.095% | 98.67% |
 | SchBenedikt/face | 150 | 98.67% | 98.67% | 0.9870 | 0.9751 | 0.9813 | 0.9751 | 2.67% | 90.52% | 0.000% | 97.33% |
 
-Große Grafiken:
+Charts:
 
 ![System metric comparison](system_metric_comparison.png)
 
 ![Verification comparison](verification_comparison.png)
 
-## 2. Gruppierung: aktuelle Gruppen vs. neue Gruppen
+## 2. Grouping: current groups vs. new groups
 
-Aktuell = `recognize_backend`-Embeddings + PHP HDBSCAN aus Nextcloud Recognize (min_cluster_separation=0.7, max_edge_length=1.0). Neu = `SchBenedikt/face`-Embeddings + Hybrid-Grouper (threshold=0.35, margin=0.04, core_min_size=3). Zusätzlich sind die zwei Kreuzkombinationen sowie die gemeinsame Bild-Teilmenge ausgewiesen.
+Current = `recognize_backend` embeddings + PHP HDBSCAN from Nextcloud Recognize (min_cluster_separation=0.7, max_edge_length=1.0). New = `SchBenedikt/face` embeddings + hybrid grouper (threshold=0.35, margin=0.04, core_min_size=3). The two cross-combinations and the common image subset are also listed.
 
-| Konfiguration | Scope | Punkte | Cluster | Noise | Pairwise P | Pairwise R | Pairwise F1 | BCubed F1 | ARI | Intakte Identitäten | Sauber intakt (ohne False Merge) | In 2+ Gruppen gesplittet | Mit ungruppierten Gesichtern | False-Merge-Cluster |
+| Configuration | Scope | Points | Clusters | Noise | Pairwise P | Pairwise R | Pairwise F1 | BCubed F1 | ARI | Intact identities | Clean intact (no false merge) | Split into 2+ groups | With ungrouped faces | False-merge clusters |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| recognize_backend aktuell (PHP HDBSCAN 0.7/1.0) | end_to_end | 150 | 15 | 0.67% | 0.9850 | 0.9733 | 0.9791 | 0.9819 | 0.9778 | 13/15 | 12/15 | 1 | 1 | 1 |
-| SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04) | end_to_end | 150 | 17 | 0.00% | 1.0000 | 0.9733 | 0.9865 | 0.9879 | 0.9856 | 13/15 | 13/15 | 2 | 0 | 0 |
-| recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper | end_to_end | 150 | 15 | 0.00% | 0.9852 | 0.9867 | 0.9859 | 0.9879 | 0.9850 | 14/15 | 13/15 | 1 | 0 | 1 |
-| SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0 | end_to_end | 150 | 15 | 7.33% | 1.0000 | 0.8593 | 0.9243 | 0.9324 | 0.9198 | 7/15 | 7/15 | 0 | 8 | 0 |
-| recognize_backend aktuell (gemeinsame Bild-Teilmenge) | common_subset | 150 | 15 | 0.67% | 0.9850 | 0.9733 | 0.9791 | 0.9819 | 0.9778 | 13/15 | 12/15 | 1 | 1 | 1 |
-| SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge) | common_subset | 150 | 17 | 0.00% | 1.0000 | 0.9733 | 0.9865 | 0.9879 | 0.9856 | 13/15 | 13/15 | 2 | 0 | 0 |
+| recognize_backend current (PHP HDBSCAN 0.7/1.0) | end_to_end | 150 | 15 | 0.67% | 0.9850 | 0.9733 | 0.9791 | 0.9819 | 0.9778 | 13/15 | 12/15 | 1 | 1 | 1 |
+| SchBenedikt/face current (Hybrid grouper 0.35/0.04) | end_to_end | 150 | 17 | 0.00% | 1.0000 | 0.9733 | 0.9865 | 0.9879 | 0.9856 | 13/15 | 13/15 | 2 | 0 | 0 |
+| recognize_backend embeddings + SchBenedikt/face hybrid grouper | end_to_end | 150 | 15 | 0.00% | 0.9852 | 0.9867 | 0.9859 | 0.9879 | 0.9850 | 14/15 | 13/15 | 1 | 0 | 1 |
+| SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0 | end_to_end | 150 | 15 | 7.33% | 1.0000 | 0.8593 | 0.9243 | 0.9324 | 0.9198 | 7/15 | 7/15 | 0 | 8 | 0 |
+| recognize_backend current (common image subset) | common_subset | 150 | 15 | 0.67% | 0.9850 | 0.9733 | 0.9791 | 0.9819 | 0.9778 | 13/15 | 12/15 | 1 | 1 | 1 |
+| SchBenedikt/face current (common image subset) | common_subset | 150 | 17 | 0.00% | 1.0000 | 0.9733 | 0.9865 | 0.9879 | 0.9856 | 13/15 | 13/15 | 2 | 0 | 0 |
 
 ![Grouping outcomes](grouping_outcome_comparison.png)
 
 ![Clustering metric comparison](clustering_metric_comparison.png)
 
-## 3. Problemfall gleiche Person → mehrere Gruppen / nicht gruppiert
+## 3. Failure case: same person → multiple groups / ungrouped faces
 
-Die folgenden Tabellen und Grafiken benennen genau die Identitäten, bei denen eine Person auf mehrere erkannte Gruppen verteilt oder gar nicht gruppiert (Noise) wurde. Spalten: `groups` = Gruppenanzahl ohne Noise; `grouping` = Gruppengrößen plus `noise:n`; `intakt` = alle Gesichter in genau einer Gruppe und kein Noise.
+The following tables and charts name the exact identities where one person was spread across multiple detected groups or not grouped at all (noise). Columns: `groups` = number of groups excluding noise; `grouping` = group sizes plus `noise:n`; `intact` = all faces in exactly one group and no noise.
 
-| Identität | Gesichter | aktuell: Gruppen | aktuell: Noise | aktuell: Gruppierung | neu: Gruppen | neu: Noise | neu: Gruppierung | aktuell intakt? | neu intakt? |
+| Identity | Faces | current: groups | current: noise | current: grouping | new: groups | new: noise | new: grouping | current intact? | new intact? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Arnold Schwarzenegger | 10 | 1 | 1 | 9 + noise:1 | 1 | 0 | 10 | no | yes |
 | Donald Rumsfeld | 10 | 2 | 0 | 9 + 1 | 2 | 0 | 9 + 1 | no | no |
@@ -67,13 +67,13 @@ Die folgenden Tabellen und Grafiken benennen genau die Identitäten, bei denen e
 
 ![Worst identity grouping examples](identity_grouping_examples.png)
 
-Die vollständige Liste pro Identität für alle Konfigurationen liegt in `per_identity_grouping_diagnostics.csv`.
+The full per-identity list for all configurations is in `per_identity_grouping_diagnostics.csv`.
 
-## 4. Schwellwert-Sensitivität des Hybrid-Groupers
+## 4. Threshold sensitivity of the hybrid grouper
 
-Explorativ (nicht zum Tuning auf diesem Sample gedacht): Varianten des SchBenedikt/face-Hybrid-Groupers mit unterschiedlichem `threshold` auf beiden Embedding-Sätzen. Zeigt, ob die Verbesserung von einem einzelnen Schwellwert abhängt.
+Exploratory (not intended for tuning on this sample): variants of the SchBenedikt/face hybrid grouper at different `threshold` values on both embedding sets. Shows whether the improvement depends on one single threshold.
 
-| Embeddings | Threshold | Cluster | Noise | Pairwise F1 | BCubed F1 | ARI | Intakte Identitäten | In 2+ Gruppen | Mit ungruppierten Gesichtern |
+| Embeddings | Threshold | Clusters | Noise | Pairwise F1 | BCubed F1 | ARI | Intact identities | Split into 2+ groups | With ungrouped faces |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | recognize_backend embeddings | 0.25 | 15 | 0.00% | 0.9859 | 0.9879 | 0.9850 | 14 | 1 | 0 |
 | recognize_backend embeddings | 0.30 | 15 | 0.00% | 0.9859 | 0.9879 | 0.9850 | 14 | 1 | 0 |
@@ -90,54 +90,54 @@ Explorativ (nicht zum Tuning auf diesem Sample gedacht): Varianten des SchBenedi
 | SchBenedikt/face embeddings | 0.50 | 22 | 0.00% | 0.9519 | 0.9569 | 0.9489 | 9 | 6 | 0 |
 | SchBenedikt/face embeddings | 0.55 | 24 | 0.00% | 0.9378 | 0.9444 | 0.9341 | 8 | 7 | 0 |
 
-## 5. Konkrete Verbesserungstipps (mit gemessenem Effekt)
+## 5. Concrete improvement tips (with measured effect)
 
-### Tipp 1: Gruppierungsalgorithmus der Nextcloud-Recognize-App durch Hybrid-Grouper ersetzen oder ergänzen
+### Tip 1: Replace or extend the Nextcloud Recognize grouping algorithm with the hybrid grouper
 
-Auf denselben `recognize_backend`-Embeddings verbessert der SchBenedikt/face Hybrid-Grouper (0.35/0.04/core_min_size=3) den Pairwise F1 von 0.9791 → 0.9859 und BCubed F1 von 0.9819 → 0.9879; die Zahl intakter Identitäten steigt von 13 auf 14, während Noise von 1 auf 0 fällt. False-Merge-Cluster bleiben 1 → 1. Konkret: Der Hybrid-Grouper clustert alle Gesichter ohne Noise, nutzt einen Centroid-Margin gegen Mehrdeutigkeit und eine Core-Refinement-Stufe gegen Brücken-Gesichter. In der App wäre das als alternative Grouping-Implementierung mit denselben Review-Mechanismen umsetzbar; die Schwellwerte sind modellabhängig (Buffalo_L 0.35, ArcFace 0.55).
+On the same `recognize_backend` embeddings, the SchBenedikt/face hybrid grouper (0.35/0.04/core_min_size=3) improves pairwise F1 from 0.9791 → 0.9859 and BCubed F1 from 0.9819 → 0.9879; the number of intact identities rises from 13 to 14, while noise falls from 1 to 0. False-merge clusters stay at 1 → 1. In detail, the hybrid grouper clusters all faces without noise, uses a centroid margin against ambiguity and a core-refinement stage against bridge faces. In the app this can be implemented as an alternative grouping implementation with the same review mechanisms; thresholds depend on the model (Buffalo_L 0.35, ArcFace 0.55).
 
-### Tipp 2: Pipeline-/Modellwechsel auf SchBenedikt/face prüfen (oder dessen Detektor-/Alignment-Vorteile übernehmen)
+### Tip 2: Evaluate a pipeline/model switch to SchBenedikt/face (or adopt its detector/alignment advantages)
 
-End-to-End bettet SchBenedikt/face 150/150 Bilder ein gegenüber 150/150 bei `recognize_backend`. Retrieval Top-1: 99.33% vs. 98.67%; Verifikation AUC: 0.9906 vs. 0.9813; EER: 1.33% vs. 2.67%. Auf der gemeinsamen Bild-Teilmenge (150 Bilder) bleibt der Vergleich fair: AUC 0.9906 vs. 0.9813, EER 1.33% vs. 2.67%. Der Wechsel bringt vor allem beim Gruppieren sehr viel (siehe oben), bei der Embedding-Qualität auf LFW ist der Unterschied kleiner. Daher lohnt sich zuerst der Grouping-Wechsel; ein Detektor-/Alignment-Wechsel ist sinnvoll, wenn auch die Bilderfassung/Abdeckung verbessert werden soll.
+End-to-end, SchBenedikt/face embeds 150/150 images versus 150/150 for `recognize_backend`. Retrieval Top-1: 99.33% vs. 98.67%; verification AUC: 0.9906 vs. 0.9813; EER: 1.33% vs. 2.67%. On the common image subset (150 images) the comparison is fair: AUC 0.9906 vs. 0.9813, EER 1.33% vs. 2.67%. The switch helps a lot with grouping (see above); for embedding quality on LFW the difference is smaller. Therefore the grouping change is the first priority; a detector/alignment switch makes sense when image coverage should also improve.
 
-### Tipp 3: Enge Bildausschnitte vor der Detektion mit neutralem Rand/Letterbox behandeln
+### Tip 3: Add a neutral border/letterbox before detection for tight image crops
 
-Der größte Abdeckungs-Engpass sind enge Bildausschnitte. Bei exakt zugeschnittenen LFW-Crops erkannte die Produktions-SCRFD nur 1/300 Bilder. Bei CFP-FP waren es 137/1699 eingebettete Bilder und 0/1000 auswertbare Paare; mit 64-px-Rand 1620/1699 Bilder (AUC 0.9990, EER 0.88%). Tipp: Vor SCRFD eine aspect-preserving Letterbox bzw. neutralen Rand für sehr eng beschnittene Uploads prüfen. Erwarteter Effekt: nahezu vollständige Detektion statt Totalausfall bei engen Crops, ohne Änderung an Modell oder Schwellwert.
+Tight image crops are the largest coverage gap. On exact LFW crops, production SCRFD detected only 1/300 images. On CFP-FP there were 137/1699 embedded images and 0/1000 scorable pairs; with a 64 px border 1620/1699 images (AUC 0.9990, EER 0.88%). Tip: check an aspect-preserving letterbox or neutral border before SCRFD for very tightly cropped uploads. Expected effect: nearly complete detection instead of a total failure on tight crops, without changing the model or threshold.
 
-### Tipp 4: Inkrementelles/Batch-Gruppieren nicht als alleinige Qualitätsquelle verwenden
+### Tip 4: Do not use incremental/batch grouping as the only quality source
 
-Die bestehende Batch-/Inkremental-Emulation der Recognize-App auf dem 300-Bilder-LFW-Sample fällt über 3 Batches von Pairwise F1 0.8302 (Batch 1) auf 0.4571 (Batch 3) und Noise auf 64.5% (Final). Ursache im Harness: Referenz-Sampling/Overlap-Voting behält nur einen Teil der frischen Gesichter in Clustern; viele frische Gesichter bleiben unclustered. Tipp: Regelmäßiges vollständiges Re-Clustering mit dem Hybrid-Grouper oder ein inkrementeller Modus mit Multi-Prototype-/Centroid-Prüfung (wie in SchBenedikt/face `incremental_identity`/Review-Vorschlägen). Erwarteter Effekt: kein Einbruch der Recall-/Noise-Werte über Batches; auf dem Einzelbatch-Sample zeigt der Hybrid-Grouper Pairwise F1 0.9865 und 0 Noise-Gesichter.
+The existing batch/incremental emulation of the Recognize app on the 300-image LFW sample falls over 3 batches from pairwise F1 0.8302 (batch 1) to 0.4571 (batch 3) and noise to 64.5% (final). Cause in the harness: reference sampling/overlap voting keeps only part of the fresh faces in clusters; many fresh faces stay unclustered. Tip: regular full re-clustering with the hybrid grouper or an incremental mode with multi-prototype/centroid checks (as in SchBenedikt/face `incremental_identity`/review suggestions). Expected effect: no collapse of recall/noise values across batches; on the single-batch sample the hybrid grouper shows pairwise F1 0.9865 and 0 noise faces.
 
-### Tipp 5: Manuelle Review-Vorschläge für verbleibende Fragmentierung einbauen
+### Tip 5: Add manual review suggestions for remaining fragmentation
 
-Auch nach der Verbesserung bleiben im 15-Identitäten-Sample noch 2 fragmentierte Identitäten (davon 2 in 2+ Gruppen, 0 mit ungruppierten Gesichtern). SchBenedikt/face bietet dafür `propose_cluster_merges` und `propose_cluster_splits` (Centroid-Nähe bzw. schwächstes Gruppenmitglied). Tipp: Diese Vorschläge in der Nextcloud-Review-Oberfläche anzeigen und nur nach Bestätigung anwenden; so bleibt die automatische Precision hoch, während Nutzer die verbleibenden Fehler schnell korrigieren können. Zusätzlich: `identity_feedback` (same/different) als Must-/Cannot-Link-Constraints nutzen; der Hybrid-Grouper unterstützt sie bereits.
+Even after the improvement, the 15-identity sample still has 2 fragmented identities (2 split into 2+ groups, 0 with ungrouped faces). SchBenedikt/face provides `propose_cluster_merges` and `propose_cluster_splits` (centroid proximity or weakest group member). Tip: show these suggestions in the Nextcloud review UI and apply them only after confirmation; automatic precision stays high while users can quickly fix the remaining errors. Also use `identity_feedback` (same/different) as must/cannot-link constraints; the hybrid grouper already supports them.
 
-### Tipp 6: Schwellwert 0.40 beibehalten, aber pro Modell kalibrieren
+### Tip 6: Keep the 0.40 threshold, but calibrate per model
 
-Für `recognize_backend` auf diesem Sample gilt bei Threshold 0.40: TAR 97.78% bei FAR 0.095%; EER liegt bei 1.33% (Threshold 0.1547). Bei 0.30 wäre TAR 98.52% bei FAR 0.095%. Auf dem 300-Bilder-LFW-Sample bringt 0.30 nur einen kleinen TAR-Gewinn (97.87% → 98.05%, FAR unverändert 0.0116%), bei CFP/Profilbildern ist der Unterschied größer. Tipp: Threshold nicht global ändern, sondern pro Embedding-Modell und Qualitäts-/Pose-Signal kalibrieren; bei unsicheren Grenzfällen lieber Review anzeigen als automatisch zu mergen.
+For `recognize_backend` on this sample at threshold 0.40: TAR 97.78% at FAR 0.095%; EER is 1.33% (threshold 0.1547). At 0.30 TAR would be 98.52% at FAR 0.095%. On the 300-image LFW sample, 0.30 gives only a small TAR gain (97.87% → 98.05%, FAR unchanged at 0.0116%); for CFP/profile images the difference is larger. Tip: do not change the threshold globally, but calibrate per embedding model and quality/pose signal; show review for uncertain borderline cases instead of merging automatically.
 
-### Tipp 7: Detektions-Coverage und Mehrfachgesichter getrennt überwachen
+### Tip 7: Monitor detection coverage and multiple faces separately
 
-Auf diesem 150-Bilder-Sample erkennt `recognize_backend` 150/150 Bilder, davon 24 mit mehreren Gesichtern; SchBenedikt/face erkennt 150/150 bei 32 Mehrfachgesichtern. Die aktuelle Produktion wählt im Retrieval/Verification-Protokoll nur das größte Gesicht pro Bild; für echte Fotoalben sollten alle Gesichter eines Bildes als separate Detektionen in die Gruppierung eingehen (das tut der Produktionspfad bereits, die Evaluation hier nutzt bewusst ein Embedding pro Bild). Tipp: Zusätzlich eine bildbasierte Auswertung mit allen Gesichtern und eine Qualitäts-/Pose-Prüfung ergänzen.
+On this 150-image sample, `recognize_backend` detects 150/150 images, 24 with multiple faces; SchBenedikt/face detects 150/150 with 32 multi-face images. The current production run picks only the largest face per image in the retrieval/verification protocol; for real photo albums, all faces in an image should enter grouping as separate detections (the production path already does this; this evaluation deliberately uses one embedding per image). Tip: also add an image-based evaluation with all faces and a quality/pose check.
 
-## 6. Reproduktion und Artefakte
+## 6. Reproduction and artifacts
 
 ```bash
-# 1) recognize_backend Embeddings (bereits vorhanden):
+# 1) recognize_backend embeddings (already available):
 .venv/bin/python scripts/evaluate_face_recognition.py --protocol lfw-people --lfw-data-home /path/to/lfw --lfw-image-variant full_frame --max-images 300 --seed 2026 --storage-root /path/to/storage --output-dir evaluation/results --run-name lfw_people_seed2026
-# 2) SchBenedikt/face Embeddings auf exakt demselben Manifest:
+# 2) SchBenedikt/face embeddings on the exact same manifest:
 FACE_DATA_DIR=/tmp/face-eval-data /path/to/face/.venv/bin/python scripts/extract_schbenedikt_embeddings.py --face-repo /path/to/face --manifest evaluation/results/lfw_people_seed2026/manifest.json --output-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --output-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json
-# 3) Vergleich, Tabellen, Grafiken, Report:
+# 3) comparison, tables, charts, report:
 .venv/bin/python scripts/compare_face_systems.py --recognize-manifest evaluation/results/lfw_people_seed2026/manifest.json --recognize-summary evaluation/results/lfw_people_seed2026/summary.json --recognize-npz /path/to/cache/lfw_people_full_frame_embeddings.npz --schbenedikt-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --schbenedikt-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json --recognize-root ../recognize --run-name lfw_10_per_identity_system_comparison_seed2026
 ```
 
-Artefakte in diesem Verzeichnis: `REPORT.md`, `clustering_comparison.csv`, `clustering_metric_comparison_algorithm_comparison.png`, `clustering_threshold_sweep.csv`, `grouping_outcome_comparison.png`, `identity_grouping_examples.csv`, `identity_grouping_examples.png`, `per_identity_grouping_diagnostics.csv`, `provenance.json`, `summary.json`, `system_comparison.csv`, `system_metric_comparison.png`, `verification_comparison.png`
+Artifacts in this directory: `REPORT.md`, `clustering_comparison.csv`, `clustering_metric_comparison_algorithm_comparison.png`, `clustering_threshold_sweep.csv`, `grouping_outcome_comparison.png`, `identity_grouping_examples.csv`, `identity_grouping_examples.png`, `per_identity_grouping_diagnostics.csv`, `provenance.json`, `summary.json`, `system_comparison.csv`, `system_metric_comparison.png`, `verification_comparison.png`
 
-## Grenzen und Fairness-Hinweise
+## Limitations and fairness notes
 
-- Das Sample umfasst 150 Bilder von 15 Identitäten (Seed 2026). Es ist ein diagnostischer Ausschnitt, kein offizieller zertifizierter Benchmark.
-- Beide Pipelines nutzen unterschiedliche Detektoren/Alignment (SCRFD-10G + InsightFace vs. DeepFace RetinaFace-first + DeepFace-Alignment) und leicht unterschiedliche Modellgewichte; die gemeinsame Bild-Teilmenge isoliert die Embedding-Qualität, die Ende-zu-Ende-Zeile zeigt das Gesamtsystem.
-- Die Clustering-Metriken behandeln Noise als Singletons; `noise_rate` und `identities_with_ungrouped_faces` zeigen das getrennt.
-- Die Hybrid-Grouper-Auswertung nutzt eine Portierung des aktuellen SchBenedikt/face-Algorithmus ohne Benutzer-Feedback-Constraints (im Evaluation-Sample nicht vorhanden).
-- Alle Messungen laufen auf einer CPU (kein GPU-Nachweis); Zeiten sind nur grobe Orientierung.
+- The sample covers 150 images of 15 identities (seed 2026). It is a diagnostic subset, not an official certified benchmark.
+- Both pipelines use different detectors/alignment (SCRFD-10G + InsightFace vs. DeepFace RetinaFace-first + DeepFace alignment) and slightly different model weights; the common image subset isolates embedding quality, the end-to-end row shows the overall system.
+- Clustering metrics treat noise as singletons; `noise_rate` and `identities_with_ungrouped_faces` report noise separately.
+- The hybrid grouper evaluation ports the current SchBenedikt/face algorithm without user-feedback constraints (none exist in this evaluation sample).
+- All measurements ran on a CPU (no GPU available); timings are a rough guide only.
 

@@ -1,6 +1,6 @@
 {
   "run_name": "lfw_10_per_identity_system_comparison_seed2026",
-  "generated_at_utc": "2026-12-19T18:16:38.713192+00:00",
+  "generated_at_utc": "2026-12-19T18:30:58.262584+00:00",
   "threshold": 0.4,
   "dataset": {
     "description": "LFW 10-pictures-per-identity sample (full-frame 250x250)",
@@ -10,7 +10,7 @@
     "manifest": "/home/schaechner/work/recognize_backend/evaluation/results/lfw_10_per_identity_seed2026/manifest.json"
   },
   "provenance": {
-    "repo_commit": "fc22951a5ddc8172870218de008d6be9c535a64e",
+    "repo_commit": "35deeb9aa95a9bd4a211204fb78e18a64b228f14",
     "recognize_npz": "/home/schaechner/datasets/cache/lfw_10_per_identity_embeddings.npz",
     "recognize_metadata": {
       "cache_signature": "c24765103ae2b6e60ece0a6f52f1021160ce485421930174010825550f37cbb5",
@@ -395,7 +395,7 @@
   ],
   "clustering_rows": [
     {
-      "name": "recognize_backend aktuell (PHP HDBSCAN 0.7/1.0)",
+      "name": "recognize_backend current (PHP HDBSCAN 0.7/1.0)",
       "system": "recognize_backend",
       "scope": "end_to_end",
       "kind": "current",
@@ -415,8 +415,8 @@
         "max_edge_length": 1.0
       },
       "runtime": {
-        "php_seconds": 0.1149449348449707,
-        "wall_seconds": 0.25229837000370026,
+        "php_seconds": 0.11108994483947754,
+        "wall_seconds": 0.19669223204255104,
         "peak_memory_bytes": 10485760,
         "php_version": "8.5.9"
       },
@@ -843,7 +843,7 @@
       }
     },
     {
-      "name": "SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04)",
+      "name": "SchBenedikt/face current (Hybrid grouper 0.35/0.04)",
       "system": "SchBenedikt/face",
       "scope": "end_to_end",
       "kind": "new",
@@ -856,7 +856,7 @@
         "merge_margin": 0.05
       },
       "runtime": {
-        "wall_seconds": 0.020014864043332636
+        "wall_seconds": 0.0037325400626286864
       },
       "metrics": {
         "points": 150,
@@ -1282,7 +1282,7 @@
       }
     },
     {
-      "name": "recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper",
+      "name": "recognize_backend embeddings + SchBenedikt/face hybrid grouper",
       "system": "recognize_backend",
       "scope": "end_to_end",
       "kind": "grouping_only_improvement",
@@ -1295,7 +1295,7 @@
         "merge_margin": 0.05
       },
       "runtime": {
-        "wall_seconds": 0.002597874030470848
+        "wall_seconds": 0.0021745819831267
       },
       "metrics": {
         "points": 150,
@@ -1720,7 +1720,7 @@
       }
     },
     {
-      "name": "SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0",
+      "name": "SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0",
       "system": "SchBenedikt/face",
       "scope": "end_to_end",
       "kind": "embedding_only_change",
@@ -1740,8 +1740,8 @@
         "max_edge_length": 1.0
       },
       "runtime": {
-        "php_seconds": 0.1064760684967041,
-        "wall_seconds": 0.17926086601801217,
+        "php_seconds": 0.10227298736572266,
+        "wall_seconds": 0.17881040798965842,
         "peak_memory_bytes": 10485760,
         "php_version": "8.5.9"
       },
@@ -2167,7 +2167,7 @@
       }
     },
     {
-      "name": "recognize_backend aktuell (gemeinsame Bild-Teilmenge)",
+      "name": "recognize_backend current (common image subset)",
       "system": "recognize_backend",
       "scope": "common_subset",
       "kind": "current_common",
@@ -2187,8 +2187,8 @@
         "max_edge_length": 1.0
       },
       "runtime": {
-        "php_seconds": 0.11580991744995117,
-        "wall_seconds": 0.20054152107331902,
+        "php_seconds": 0.10796403884887695,
+        "wall_seconds": 0.18265144689939916,
         "peak_memory_bytes": 10485760,
         "php_version": "8.5.9"
       },
@@ -2615,7 +2615,7 @@
       }
     },
     {
-      "name": "SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge)",
+      "name": "SchBenedikt/face current (common image subset)",
       "system": "SchBenedikt/face",
       "scope": "common_subset",
       "kind": "new_common",
@@ -2628,7 +2628,7 @@
         "merge_margin": 0.05
       },
       "runtime": {
-        "wall_seconds": 0.003440081956796348
+        "wall_seconds": 0.002724415040574968
       },
       "metrics": {
         "points": 150,
@@ -3721,40 +3721,40 @@
   ],
   "tips": [
     {
-      "title": "Gruppierungsalgorithmus der Nextcloud-Recognize-App durch Hybrid-Grouper ersetzen oder ergänzen",
-      "body": "Auf denselben `recognize_backend`-Embeddings verbessert der SchBenedikt/face Hybrid-Grouper (0.35/0.04/core_min_size=3) den Pairwise F1 von 0.9791 → 0.9859 und BCubed F1 von 0.9819 → 0.9879; die Zahl intakter Identitäten steigt von 13 auf 14, während Noise von 1 auf 0 fällt. False-Merge-Cluster bleiben 1 → 1. Konkret: Der Hybrid-Grouper clustert alle Gesichter ohne Noise, nutzt einen Centroid-Margin gegen Mehrdeutigkeit und eine Core-Refinement-Stufe gegen Brücken-Gesichter. In der App wäre das als alternative Grouping-Implementierung mit denselben Review-Mechanismen umsetzbar; die Schwellwerte sind modellabhängig (Buffalo_L 0.35, ArcFace 0.55)."
+      "title": "Replace or extend the Nextcloud Recognize grouping algorithm with the hybrid grouper",
+      "body": "On the same `recognize_backend` embeddings, the SchBenedikt/face hybrid grouper (0.35/0.04/core_min_size=3) improves pairwise F1 from 0.9791 → 0.9859 and BCubed F1 from 0.9819 → 0.9879; the number of intact identities rises from 13 to 14, while noise falls from 1 to 0. False-merge clusters stay at 1 → 1. In detail, the hybrid grouper clusters all faces without noise, uses a centroid margin against ambiguity and a core-refinement stage against bridge faces. In the app this can be implemented as an alternative grouping implementation with the same review mechanisms; thresholds depend on the model (Buffalo_L 0.35, ArcFace 0.55)."
     },
     {
-      "title": "Pipeline-/Modellwechsel auf SchBenedikt/face prüfen (oder dessen Detektor-/Alignment-Vorteile übernehmen)",
-      "body": "End-to-End bettet SchBenedikt/face 150/150 Bilder ein gegenüber 150/150 bei `recognize_backend`. Retrieval Top-1: 99.33% vs. 98.67%; Verifikation AUC: 0.9906 vs. 0.9813; EER: 1.33% vs. 2.67%. Auf der gemeinsamen Bild-Teilmenge (150 Bilder) bleibt der Vergleich fair: AUC 0.9906 vs. 0.9813, EER 1.33% vs. 2.67%. Der Wechsel bringt vor allem beim Gruppieren sehr viel (siehe oben), bei der Embedding-Qualität auf LFW ist der Unterschied kleiner. Daher lohnt sich zuerst der Grouping-Wechsel; ein Detektor-/Alignment-Wechsel ist sinnvoll, wenn auch die Bilderfassung/Abdeckung verbessert werden soll."
+      "title": "Evaluate a pipeline/model switch to SchBenedikt/face (or adopt its detector/alignment advantages)",
+      "body": "End-to-end, SchBenedikt/face embeds 150/150 images versus 150/150 for `recognize_backend`. Retrieval Top-1: 99.33% vs. 98.67%; verification AUC: 0.9906 vs. 0.9813; EER: 1.33% vs. 2.67%. On the common image subset (150 images) the comparison is fair: AUC 0.9906 vs. 0.9813, EER 1.33% vs. 2.67%. The switch helps a lot with grouping (see above); for embedding quality on LFW the difference is smaller. Therefore the grouping change is the first priority; a detector/alignment switch makes sense when image coverage should also improve."
     },
     {
-      "title": "Enge Bildausschnitte vor der Detektion mit neutralem Rand/Letterbox behandeln",
-      "body": "Der größte Abdeckungs-Engpass sind enge Bildausschnitte. Bei exakt zugeschnittenen LFW-Crops erkannte die Produktions-SCRFD nur 1/300 Bilder. Bei CFP-FP waren es 137/1699 eingebettete Bilder und 0/1000 auswertbare Paare; mit 64-px-Rand 1620/1699 Bilder (AUC 0.9990, EER 0.88%). Tipp: Vor SCRFD eine aspect-preserving Letterbox bzw. neutralen Rand für sehr eng beschnittene Uploads prüfen. Erwarteter Effekt: nahezu vollständige Detektion statt Totalausfall bei engen Crops, ohne Änderung an Modell oder Schwellwert."
+      "title": "Add a neutral border/letterbox before detection for tight image crops",
+      "body": "Tight image crops are the largest coverage gap. On exact LFW crops, production SCRFD detected only 1/300 images. On CFP-FP there were 137/1699 embedded images and 0/1000 scorable pairs; with a 64 px border 1620/1699 images (AUC 0.9990, EER 0.88%). Tip: check an aspect-preserving letterbox or neutral border before SCRFD for very tightly cropped uploads. Expected effect: nearly complete detection instead of a total failure on tight crops, without changing the model or threshold."
     },
     {
-      "title": "Inkrementelles/Batch-Gruppieren nicht als alleinige Qualitätsquelle verwenden",
-      "body": "Die bestehende Batch-/Inkremental-Emulation der Recognize-App auf dem 300-Bilder-LFW-Sample fällt über 3 Batches von Pairwise F1 0.8302 (Batch 1) auf 0.4571 (Batch 3) und Noise auf 64.5% (Final). Ursache im Harness: Referenz-Sampling/Overlap-Voting behält nur einen Teil der frischen Gesichter in Clustern; viele frische Gesichter bleiben unclustered. Tipp: Regelmäßiges vollständiges Re-Clustering mit dem Hybrid-Grouper oder ein inkrementeller Modus mit Multi-Prototype-/Centroid-Prüfung (wie in SchBenedikt/face `incremental_identity`/Review-Vorschlägen). Erwarteter Effekt: kein Einbruch der Recall-/Noise-Werte über Batches; auf dem Einzelbatch-Sample zeigt der Hybrid-Grouper Pairwise F1 0.9865 und 0 Noise-Gesichter."
+      "title": "Do not use incremental/batch grouping as the only quality source",
+      "body": "The existing batch/incremental emulation of the Recognize app on the 300-image LFW sample falls over 3 batches from pairwise F1 0.8302 (batch 1) to 0.4571 (batch 3) and noise to 64.5% (final). Cause in the harness: reference sampling/overlap voting keeps only part of the fresh faces in clusters; many fresh faces stay unclustered. Tip: regular full re-clustering with the hybrid grouper or an incremental mode with multi-prototype/centroid checks (as in SchBenedikt/face `incremental_identity`/review suggestions). Expected effect: no collapse of recall/noise values across batches; on the single-batch sample the hybrid grouper shows pairwise F1 0.9865 and 0 noise faces."
     },
     {
-      "title": "Manuelle Review-Vorschläge für verbleibende Fragmentierung einbauen",
-      "body": "Auch nach der Verbesserung bleiben im 15-Identitäten-Sample noch 2 fragmentierte Identitäten (davon 2 in 2+ Gruppen, 0 mit ungruppierten Gesichtern). SchBenedikt/face bietet dafür `propose_cluster_merges` und `propose_cluster_splits` (Centroid-Nähe bzw. schwächstes Gruppenmitglied). Tipp: Diese Vorschläge in der Nextcloud-Review-Oberfläche anzeigen und nur nach Bestätigung anwenden; so bleibt die automatische Precision hoch, während Nutzer die verbleibenden Fehler schnell korrigieren können. Zusätzlich: `identity_feedback` (same/different) als Must-/Cannot-Link-Constraints nutzen; der Hybrid-Grouper unterstützt sie bereits."
+      "title": "Add manual review suggestions for remaining fragmentation",
+      "body": "Even after the improvement, the 15-identity sample still has 2 fragmented identities (2 split into 2+ groups, 0 with ungrouped faces). SchBenedikt/face provides `propose_cluster_merges` and `propose_cluster_splits` (centroid proximity or weakest group member). Tip: show these suggestions in the Nextcloud review UI and apply them only after confirmation; automatic precision stays high while users can quickly fix the remaining errors. Also use `identity_feedback` (same/different) as must/cannot-link constraints; the hybrid grouper already supports them."
     },
     {
-      "title": "Schwellwert 0.40 beibehalten, aber pro Modell kalibrieren",
-      "body": "Für `recognize_backend` auf diesem Sample gilt bei Threshold 0.40: TAR 97.78% bei FAR 0.095%; EER liegt bei 1.33% (Threshold 0.1547). Bei 0.30 wäre TAR 98.52% bei FAR 0.095%. Auf dem 300-Bilder-LFW-Sample bringt 0.30 nur einen kleinen TAR-Gewinn (97.87% → 98.05%, FAR unverändert 0.0116%), bei CFP/Profilbildern ist der Unterschied größer. Tipp: Threshold nicht global ändern, sondern pro Embedding-Modell und Qualitäts-/Pose-Signal kalibrieren; bei unsicheren Grenzfällen lieber Review anzeigen als automatisch zu mergen."
+      "title": "Keep the 0.40 threshold, but calibrate per model",
+      "body": "For `recognize_backend` on this sample at threshold 0.40: TAR 97.78% at FAR 0.095%; EER is 1.33% (threshold 0.1547). At 0.30 TAR would be 98.52% at FAR 0.095%. On the 300-image LFW sample, 0.30 gives only a small TAR gain (97.87% → 98.05%, FAR unchanged at 0.0116%); for CFP/profile images the difference is larger. Tip: do not change the threshold globally, but calibrate per embedding model and quality/pose signal; show review for uncertain borderline cases instead of merging automatically."
     },
     {
-      "title": "Detektions-Coverage und Mehrfachgesichter getrennt überwachen",
-      "body": "Auf diesem 150-Bilder-Sample erkennt `recognize_backend` 150/150 Bilder, davon 24 mit mehreren Gesichtern; SchBenedikt/face erkennt 150/150 bei 32 Mehrfachgesichtern. Die aktuelle Produktion wählt im Retrieval/Verification-Protokoll nur das größte Gesicht pro Bild; für echte Fotoalben sollten alle Gesichter eines Bildes als separate Detektionen in die Gruppierung eingehen (das tut der Produktionspfad bereits, die Evaluation hier nutzt bewusst ein Embedding pro Bild). Tipp: Zusätzlich eine bildbasierte Auswertung mit allen Gesichtern und eine Qualitäts-/Pose-Prüfung ergänzen."
+      "title": "Monitor detection coverage and multiple faces separately",
+      "body": "On this 150-image sample, `recognize_backend` detects 150/150 images, 24 with multiple faces; SchBenedikt/face detects 150/150 with 32 multi-face images. The current production run picks only the largest face per image in the retrieval/verification protocol; for real photo albums, all faces in an image should enter grouping as separate detections (the production path already does this; this evaluation deliberately uses one embedding per image). Tip: also add an image-based evaluation with all faces and a quality/pose check."
     }
   ],
   "commands": [
-    "# 1) recognize_backend Embeddings (bereits vorhanden):",
+    "# 1) recognize_backend embeddings (already available):",
     ".venv/bin/python scripts/evaluate_face_recognition.py --protocol lfw-people --lfw-data-home /path/to/lfw --lfw-image-variant full_frame --max-images 300 --seed 2026 --storage-root /path/to/storage --output-dir evaluation/results --run-name lfw_people_seed2026",
-    "# 2) SchBenedikt/face Embeddings auf exakt demselben Manifest:",
+    "# 2) SchBenedikt/face embeddings on the exact same manifest:",
     "FACE_DATA_DIR=/tmp/face-eval-data /path/to/face/.venv/bin/python scripts/extract_schbenedikt_embeddings.py --face-repo /path/to/face --manifest evaluation/results/lfw_people_seed2026/manifest.json --output-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --output-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json",
-    "# 3) Vergleich, Tabellen, Grafiken, Report:",
+    "# 3) comparison, tables, charts, report:",
     ".venv/bin/python scripts/compare_face_systems.py --recognize-manifest evaluation/results/lfw_people_seed2026/manifest.json --recognize-summary evaluation/results/lfw_people_seed2026/summary.json --recognize-npz /path/to/cache/lfw_people_full_frame_embeddings.npz --schbenedikt-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --schbenedikt-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json --recognize-root ../recognize --run-name lfw_10_per_identity_system_comparison_seed2026"
   ],
   "artifacts": [

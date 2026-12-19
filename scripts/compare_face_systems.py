@@ -483,56 +483,56 @@ def _write_report(
     common_current_cluster = next(row for row in clustering_rows if row["kind"] == "current_common")
     common_new_cluster = next(row for row in clustering_rows if row["kind"] == "new_common")
 
-    lines.append("## Kurzfassung der Messergebnisse")
+    lines.append("## Executive summary")
     lines.append("")
     lines.append(
-        f"- **Erkennung / Einbettung:** `recognize_backend` bettet {current_row['images_embedded']}/{current_row['images_considered']} Bilder ein "
-        f"({_pct(current_row['detection_coverage'], 1)}), `SchBenedikt/face` {new_row['images_embedded']}/{new_row['images_considered']} "
+        f"- **Detection / embedding:** `recognize_backend` embeds {current_row['images_embedded']}/{current_row['images_considered']} images "
+        f"({_pct(current_row['detection_coverage'], 1)}), `SchBenedikt/face` embeds {new_row['images_embedded']}/{new_row['images_considered']} "
         f"({_pct(new_row['detection_coverage'], 1)})."
     )
     lines.append(
-        f"- **Retrieval Top-1:** aktuell {_pct(current_row['top1'])} vs. neu {_pct(new_row['top1'])}; "
-        f"Verifikation AUC {_num(current_row['auc'])} vs. {_num(new_row['auc'])}; "
+        f"- **Retrieval Top-1:** current {_pct(current_row['top1'])} vs. new {_pct(new_row['top1'])}; "
+        f"verification AUC {_num(current_row['auc'])} vs. {_num(new_row['auc'])}; "
         f"EER {_pct(current_row['eer'])} vs. {_pct(new_row['eer'])}."
     )
     lines.append(
-        f"- **Gruppierung (End-to-End):** aktuell bleiben {current_cluster['diagnostics']['summary']['identities_intact_single_group']}/{current_cluster['diagnostics']['summary']['identities']} "
-        f"Identitäten in genau einer Gruppe (ohne ungruppierte Gesichter), neu "
+        f"- **Grouping (end-to-end):** current keeps {current_cluster['diagnostics']['summary']['identities_intact_single_group']}/{current_cluster['diagnostics']['summary']['identities']} "
+        f"identities in exactly one group (no ungrouped faces); new keeps "
         f"{new_cluster['diagnostics']['summary']['identities_intact_single_group']}/{new_cluster['diagnostics']['summary']['identities']}."
     )
     lines.append(
-        f"- **Unclustered/Noise:** aktuell {current_cluster['diagnostics']['summary']['noise_points']} "
-        f"{'Gesicht' if current_cluster['diagnostics']['summary']['noise_points'] == 1 else 'Gesichter'} "
-        f"({_pct(current_cluster['diagnostics']['summary']['noise_rate'])}), neu {new_cluster['diagnostics']['summary']['noise_points']} "
+        f"- **Unclustered / noise:** current has {current_cluster['diagnostics']['summary']['noise_points']} "
+        f"{'face' if current_cluster['diagnostics']['summary']['noise_points'] == 1 else 'faces'} "
+        f"({_pct(current_cluster['diagnostics']['summary']['noise_rate'])}); new has {new_cluster['diagnostics']['summary']['noise_points']} "
         f"({_pct(new_cluster['diagnostics']['summary']['noise_rate'])})."
     )
     lines.append(
-        f"- **Falsch zusammengeführte Cluster:** aktuell {current_cluster['diagnostics']['summary']['false_merge_clusters']}, "
-        f"neu {new_cluster['diagnostics']['summary']['false_merge_clusters']}."
+        f"- **False-merge clusters:** current {current_cluster['diagnostics']['summary']['false_merge_clusters']}, "
+        f"new {new_cluster['diagnostics']['summary']['false_merge_clusters']}."
     )
     lines.append(
-        f"- **Nur Gruppierungswechsel (aktuelle Embeddings + SchBenedikt/face Hybrid-Grouper):** "
-        f"Pairwise F1 {_num(current_cluster['metrics'].get('pairwise_f1'))} → {_num(hybrid_on_current['metrics'].get('pairwise_f1'))}, "
-        f"intakte Identitäten {current_cluster['diagnostics']['summary']['identities_intact_single_group']} → "
+        f"- **Grouping-only change (current embeddings + SchBenedikt/face hybrid grouper):** "
+        f"pairwise F1 {_num(current_cluster['metrics'].get('pairwise_f1'))} → {_num(hybrid_on_current['metrics'].get('pairwise_f1'))}, "
+        f"intact identities {current_cluster['diagnostics']['summary']['identities_intact_single_group']} → "
         f"{hybrid_on_current['diagnostics']['summary']['identities_intact_single_group']}, "
-        f"Noise {current_cluster['diagnostics']['summary']['noise_points']} → "
+        f"noise {current_cluster['diagnostics']['summary']['noise_points']} → "
         f"{hybrid_on_current['diagnostics']['summary']['noise_points']}."
     )
     lines.append("")
 
-    lines.append("## 1. Exakter Erkennungs- und Embedding-Vergleich")
+    lines.append("## 1. Exact detection and embedding comparison")
     lines.append("")
-    lines.append(f"### 1.1 Ende-zu-Ende auf demselben {summary['dataset']['items']}-Bilder-Sample")
+    lines.append(f"### 1.1 End-to-end on the same {summary['dataset']['items']}-image sample")
     lines.append("")
     end_to_end_rows = [row for row in system_rows if row["scope"] == "end_to_end"]
     lines.append(
         markdown_table(
             [
                 "System",
-                "Bilder eingebettet",
-                "Abdeckung",
-                "Kein Gesicht",
-                "Mehrere Gesichter",
+                "Images embedded",
+                "Coverage",
+                "No face",
+                "Multiple faces",
                 "Retrieval Top-1",
                 "Top-5",
                 "MRR",
@@ -571,18 +571,18 @@ def _write_report(
         )
     )
     lines.append("")
-    lines.append("### 1.2 Nur auf den gemeinsam eingebetteten Bildern (Embedding-Qualität isoliert)")
+    lines.append("### 1.2 Common embedded images only (isolates embedding quality)")
     lines.append("")
     lines.append(
-        f"Beide Systeme haben {current_common['images_embedded']} Bilder gemeinsam eingebettet "
-        f"({current_common['same_pairs']} Same-Pairs, {current_common['different_pairs']} Different-Pairs)."
+        f"Both systems embedded the same {current_common['images_embedded']} images together "
+        f"({current_common['same_pairs']} same-identity pairs, {current_common['different_pairs']} different-identity pairs)."
     )
     lines.append("")
     lines.append(
         markdown_table(
             [
                 "System",
-                "Bilder",
+                "Images",
                 "Retrieval Top-1",
                 "Top-5",
                 "MRR",
@@ -614,42 +614,42 @@ def _write_report(
         )
     )
     lines.append("")
-    lines.append("Große Grafiken:")
+    lines.append("Charts:")
     lines.append("")
     lines.append("![System metric comparison](system_metric_comparison.png)")
     lines.append("")
     lines.append("![Verification comparison](verification_comparison.png)")
     lines.append("")
 
-    lines.append("## 2. Gruppierung: aktuelle Gruppen vs. neue Gruppen")
+    lines.append("## 2. Grouping: current groups vs. new groups")
     lines.append("")
     lines.append(
-        "Aktuell = `recognize_backend`-Embeddings + PHP HDBSCAN aus Nextcloud Recognize "
+        "Current = `recognize_backend` embeddings + PHP HDBSCAN from Nextcloud Recognize "
         f"(min_cluster_separation={RECOGNIZE_TASKPROCESSING_MIN_CLUSTER_SEPARATION}, "
         f"max_edge_length={RECOGNIZE_TASKPROCESSING_MAX_CLUSTER_EDGE_LENGTH}). "
-        "Neu = `SchBenedikt/face`-Embeddings + Hybrid-Grouper "
+        "New = `SchBenedikt/face` embeddings + hybrid grouper "
         f"(threshold={DEFAULT_GROUPING_THRESHOLD}, margin={DEFAULT_GROUPING_MARGIN}, core_min_size={DEFAULT_CORE_MIN_SIZE}). "
-        "Zusätzlich sind die zwei Kreuzkombinationen sowie die gemeinsame Bild-Teilmenge ausgewiesen."
+        "The two cross-combinations and the common image subset are also listed."
     )
     lines.append("")
     lines.append(
         markdown_table(
             [
-                "Konfiguration",
+                "Configuration",
                 "Scope",
-                "Punkte",
-                "Cluster",
+                "Points",
+                "Clusters",
                 "Noise",
                 "Pairwise P",
                 "Pairwise R",
                 "Pairwise F1",
                 "BCubed F1",
                 "ARI",
-                "Intakte Identitäten",
-                "Sauber intakt (ohne False Merge)",
-                "In 2+ Gruppen gesplittet",
-                "Mit ungruppierten Gesichtern",
-                "False-Merge-Cluster",
+                "Intact identities",
+                "Clean intact (no false merge)",
+                "Split into 2+ groups",
+                "With ungrouped faces",
+                "False-merge clusters",
             ],
             [
                 [
@@ -679,13 +679,13 @@ def _write_report(
     lines.append("![Clustering metric comparison](clustering_metric_comparison.png)")
     lines.append("")
 
-    lines.append("## 3. Problemfall gleiche Person → mehrere Gruppen / nicht gruppiert")
+    lines.append("## 3. Failure case: same person → multiple groups / ungrouped faces")
     lines.append("")
     lines.append(
-        "Die folgenden Tabellen und Grafiken benennen genau die Identitäten, bei denen eine Person "
-        "auf mehrere erkannte Gruppen verteilt oder gar nicht gruppiert (Noise) wurde. "
-        "Spalten: `groups` = Gruppenanzahl ohne Noise; `grouping` = Gruppengrößen plus `noise:n`; "
-        "`intakt` = alle Gesichter in genau einer Gruppe und kein Noise."
+        "The following tables and charts name the exact identities where one person was spread "
+        "across multiple detected groups or not grouped at all (noise). "
+        "Columns: `groups` = number of groups excluding noise; `grouping` = group sizes plus `noise:n`; "
+        "`intact` = all faces in exactly one group and no noise."
     )
     lines.append("")
     examples = summary["identity_examples"]
@@ -693,16 +693,16 @@ def _write_report(
         lines.append(
             markdown_table(
                 [
-                    "Identität",
-                    "Gesichter",
-                    "aktuell: Gruppen",
-                    "aktuell: Noise",
-                    "aktuell: Gruppierung",
-                    "neu: Gruppen",
-                    "neu: Noise",
-                    "neu: Gruppierung",
-                    "aktuell intakt?",
-                    "neu intakt?",
+                    "Identity",
+                    "Faces",
+                    "current: groups",
+                    "current: noise",
+                    "current: grouping",
+                    "new: groups",
+                    "new: noise",
+                    "new: grouping",
+                    "current intact?",
+                    "new intact?",
                 ],
                 [
                     [
@@ -725,18 +725,18 @@ def _write_report(
         lines.append("![Worst identity grouping examples](identity_grouping_examples.png)")
         lines.append("")
         lines.append(
-            "Die vollständige Liste pro Identität für alle Konfigurationen liegt in "
+            "The full per-identity list for all configurations is in "
             "`per_identity_grouping_diagnostics.csv`."
         )
         lines.append("")
 
     if summary.get("threshold_sweep"):
-        lines.append("## 4. Schwellwert-Sensitivität des Hybrid-Groupers")
+        lines.append("## 4. Threshold sensitivity of the hybrid grouper")
         lines.append("")
         lines.append(
-            "Explorativ (nicht zum Tuning auf diesem Sample gedacht): Varianten des "
-            "SchBenedikt/face-Hybrid-Groupers mit unterschiedlichem `threshold` auf beiden "
-            "Embedding-Sätzen. Zeigt, ob die Verbesserung von einem einzelnen Schwellwert abhängt."
+            "Exploratory (not intended for tuning on this sample): variants of the "
+            "SchBenedikt/face hybrid grouper at different `threshold` values on both "
+            "embedding sets. Shows whether the improvement depends on one single threshold."
         )
         lines.append("")
         selected_thresholds = [0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55]
@@ -750,14 +750,14 @@ def _write_report(
                 [
                     "Embeddings",
                     "Threshold",
-                    "Cluster",
+                    "Clusters",
                     "Noise",
                     "Pairwise F1",
                     "BCubed F1",
                     "ARI",
-                    "Intakte Identitäten",
-                    "In 2+ Gruppen",
-                    "Mit ungruppierten Gesichtern",
+                    "Intact identities",
+                    "Split into 2+ groups",
+                    "With ungrouped faces",
                 ],
                 [
                     [
@@ -779,24 +779,24 @@ def _write_report(
         lines.append("")
 
     if summary.get("framing_rows"):
-        lines.append("## 4b. Enger Bildzuschnitt (Crop) vs. Padding: der größte Detektions-Engpass")
+        lines.append("## 4b. Tight crops vs. padding: the largest detection gap")
         lines.append("")
         lines.append(
-            "Enge Ausschnitte (125×94 LFW-Crops oder CFP-Profilbilder) scheitern bei SCRFD ohne Rand fast vollständig. "
-            "Ein 64-px-Rand ist in der Produktion noch nicht aktiv, zeigt aber das Potenzial. "
-            "Die Zeilen mit `diagnostic_only=yes` sind ausdrücklich Diagnose, keine Produktionseinstellung."
+            "Tight crops (125×94 LFW crops or CFP profile images) almost completely fail SCRFD detection without a border. "
+            "A 64 px border is not active in production yet, but shows the potential. "
+            "Rows with `diagnostic_only=yes` are explicitly diagnostic, not a production setting."
         )
         lines.append("")
         lines.append(
             markdown_table(
                 [
-                    "Variante",
-                    "Bilder eingebettet",
-                    "Abdeckung",
+                    "Variant",
+                    "Images embedded",
+                    "Coverage",
                     "Retrieval Top-1",
                     "AUC",
                     "EER",
-                    "Nur Diagnose?",
+                    "Diagnostic only?",
                 ],
                 [
                     [
@@ -816,42 +816,42 @@ def _write_report(
         lines.append("![Detection coverage by framing](detection_framing_comparison.png)")
         lines.append("")
 
-    lines.append("## 5. Konkrete Verbesserungstipps (mit gemessenem Effekt)")
+    lines.append("## 5. Concrete improvement tips (with measured effect)")
     lines.append("")
     tips = summary["tips"]
     for index, tip in enumerate(tips, start=1):
-        lines.append(f"### Tipp {index}: {tip['title']}")
+        lines.append(f"### Tip {index}: {tip['title']}")
         lines.append("")
         lines.append(tip["body"])
         lines.append("")
 
-    lines.append("## 6. Reproduktion und Artefakte")
+    lines.append("## 6. Reproduction and artifacts")
     lines.append("")
     lines.append("```bash")
     for command in summary["commands"]:
         lines.append(command)
     lines.append("```")
     lines.append("")
-    lines.append("Artefakte in diesem Verzeichnis: " + ", ".join(f"`{name}`" for name in summary["artifacts"]))
+    lines.append("Artifacts in this directory: " + ", ".join(f"`{name}`" for name in summary["artifacts"]))
     lines.append("")
-    lines.append("## Grenzen und Fairness-Hinweise")
+    lines.append("## Limitations and fairness notes")
     lines.append("")
     lines.append(
-        f"- Das Sample umfasst {summary['dataset']['items']} Bilder von {summary['dataset']['identities']} Identitäten (Seed {summary['dataset']['seed']}). "
-        "Es ist ein diagnostischer Ausschnitt, kein offizieller zertifizierter Benchmark."
+        f"- The sample covers {summary['dataset']['items']} images of {summary['dataset']['identities']} identities (seed {summary['dataset']['seed']}). "
+        "It is a diagnostic subset, not an official certified benchmark."
     )
     lines.append(
-        "- Beide Pipelines nutzen unterschiedliche Detektoren/Alignment (SCRFD-10G + InsightFace vs. DeepFace RetinaFace-first + DeepFace-Alignment) "
-        "und leicht unterschiedliche Modellgewichte; die gemeinsame Bild-Teilmenge isoliert die Embedding-Qualität, die Ende-zu-Ende-Zeile zeigt das Gesamtsystem."
+        "- Both pipelines use different detectors/alignment (SCRFD-10G + InsightFace vs. DeepFace RetinaFace-first + DeepFace alignment) "
+        "and slightly different model weights; the common image subset isolates embedding quality, the end-to-end row shows the overall system."
     )
     lines.append(
-        "- Die Clustering-Metriken behandeln Noise als Singletons; `noise_rate` und `identities_with_ungrouped_faces` zeigen das getrennt."
+        "- Clustering metrics treat noise as singletons; `noise_rate` and `identities_with_ungrouped_faces` report noise separately."
     )
     lines.append(
-        "- Die Hybrid-Grouper-Auswertung nutzt eine Portierung des aktuellen SchBenedikt/face-Algorithmus ohne Benutzer-Feedback-Constraints (im Evaluation-Sample nicht vorhanden)."
+        "- The hybrid grouper evaluation ports the current SchBenedikt/face algorithm without user-feedback constraints (none exist in this evaluation sample)."
     )
     lines.append(
-        "- Alle Messungen laufen auf einer CPU (kein GPU-Nachweis); Zeiten sind nur grobe Orientierung."
+        "- All measurements ran on a CPU (no GPU available); timings are a rough guide only."
     )
     lines.append("")
     atomic_write_text(path, "\n".join(lines) + "\n")
@@ -982,7 +982,7 @@ def main(argv: list[str] | None = None) -> int:
     clustering_rows: list[dict[str, Any]] = []
     clustering_rows.append(
         _clustering_config(
-            name="recognize_backend aktuell (PHP HDBSCAN 0.7/1.0)",
+            name="recognize_backend current (PHP HDBSCAN 0.7/1.0)",
             system="recognize_backend",
             scope="end_to_end",
             kind="current",
@@ -994,7 +994,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     clustering_rows.append(
         _clustering_config(
-            name="SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04)",
+            name="SchBenedikt/face current (Hybrid grouper 0.35/0.04)",
             system="SchBenedikt/face",
             scope="end_to_end",
             kind="new",
@@ -1006,7 +1006,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     clustering_rows.append(
         _clustering_config(
-            name="recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper",
+            name="recognize_backend embeddings + SchBenedikt/face hybrid grouper",
             system="recognize_backend",
             scope="end_to_end",
             kind="grouping_only_improvement",
@@ -1018,7 +1018,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     clustering_rows.append(
         _clustering_config(
-            name="SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0",
+            name="SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0",
             system="SchBenedikt/face",
             scope="end_to_end",
             kind="embedding_only_change",
@@ -1030,7 +1030,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     clustering_rows.append(
         _clustering_config(
-            name="recognize_backend aktuell (gemeinsame Bild-Teilmenge)",
+            name="recognize_backend current (common image subset)",
             system="recognize_backend",
             scope="common_subset",
             kind="current_common",
@@ -1042,7 +1042,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     clustering_rows.append(
         _clustering_config(
-            name="SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge)",
+            name="SchBenedikt/face current (common image subset)",
             system="SchBenedikt/face",
             scope="common_subset",
             kind="new_common",
@@ -1118,7 +1118,7 @@ def main(argv: list[str] | None = None) -> int:
         framing_rows.append(
             {
                 "key": "lfw_full_frame",
-                "label": "LFW Full-Frame 250×250 (aktuell, Produktion)",
+                "label": "LFW full frame 250×250 (current, production)",
                 "images_considered": int(current_eval_row["images_considered"]),
                 "images_embedded": int(current_eval_row["images_embedded"]),
                 "detection_coverage": current_eval_row["detection_coverage"],
@@ -1130,10 +1130,10 @@ def main(argv: list[str] | None = None) -> int:
         )
     results_base = Path(args.output_dir).expanduser()
     framing_specs = [
-        ("lfw_crop", "LFW enger Crop 125×94, ohne Rand", args.crop_diagnostic_summary, results_base / "lfw_people_crop_export_seed2026" / "summary.json", False),
-        ("lfw_crop_pad64", "LFW enger Crop + 64 px Rand", args.crop_padded_summary, results_base / "lfw_people_crop_pad64_diagnostic" / "summary.json", True),
-        ("cfp_no_pad", "CFP-FP Profilbilder, ohne Rand", args.cfp_diagnostic_summary, results_base / "cfp_fp_seed20261123" / "summary.json", False),
-        ("cfp_pad64", "CFP-FP Profilbilder + 64 px Rand", args.cfp_padded_summary, results_base / "cfp_fp_seed20261123_pad64_diagnostic" / "summary.json", True),
+        ("lfw_crop", "LFW tight crop 125×94, no border", args.crop_diagnostic_summary, results_base / "lfw_people_crop_export_seed2026" / "summary.json", False),
+        ("lfw_crop_pad64", "LFW tight crop + 64 px border", args.crop_padded_summary, results_base / "lfw_people_crop_pad64_diagnostic" / "summary.json", True),
+        ("cfp_no_pad", "CFP-FP profile images, no border", args.cfp_diagnostic_summary, results_base / "cfp_fp_seed20261123" / "summary.json", False),
+        ("cfp_pad64", "CFP-FP profile images + 64 px border", args.cfp_padded_summary, results_base / "cfp_fp_seed20261123_pad64_diagnostic" / "summary.json", True),
     ]
     for key, label, explicit, default_path, diagnostic_only in framing_specs:
         if explicit is None and len(manifest_items) != 300:
@@ -1169,148 +1169,148 @@ def main(argv: list[str] | None = None) -> int:
 
     if "lfw_crop" in framing_by_key and "lfw_crop_pad64" in framing_by_key:
         framing_lfw_text = (
-            f"LFW-Crop 125×94: ohne Rand {framing_by_key['lfw_crop']['images_embedded']}/{framing_by_key['lfw_crop']['images_considered']} "
-            f"({_pct(framing_by_key['lfw_crop']['detection_coverage'], 1)}), mit 64-px-Rand "
+            f"LFW crop 125×94: without border {framing_by_key['lfw_crop']['images_embedded']}/{framing_by_key['lfw_crop']['images_considered']} "
+            f"({_pct(framing_by_key['lfw_crop']['detection_coverage'], 1)}), with 64 px border "
             f"{framing_by_key['lfw_crop_pad64']['images_embedded']}/{framing_by_key['lfw_crop_pad64']['images_considered']} "
-            f"({_pct(framing_by_key['lfw_crop_pad64']['detection_coverage'], 1)}), dabei Top-1 "
-            f"{_pct(framing_by_key['lfw_crop_pad64'].get('top1'))} und AUC {_num(framing_by_key['lfw_crop_pad64'].get('auc'))} (Rand nur diagnostisch). "
+            f"({_pct(framing_by_key['lfw_crop_pad64']['detection_coverage'], 1)}), with Top-1 "
+            f"{_pct(framing_by_key['lfw_crop_pad64'].get('top1'))} and AUC {_num(framing_by_key['lfw_crop_pad64'].get('auc'))} (border diagnostic only). "
         )
     else:
-        framing_lfw_text = "Bei exakt zugeschnittenen LFW-Crops erkannte die Produktions-SCRFD nur 1/300 Bilder. "
+        framing_lfw_text = "On exact LFW crops, production SCRFD detected only 1/300 images. "
     if "cfp_no_pad" in framing_by_key and "cfp_pad64" in framing_by_key:
         framing_cfp_text = (
-            f"CFP-FP: ohne Rand {framing_by_key['cfp_no_pad']['images_embedded']}/{framing_by_key['cfp_no_pad']['images_considered']} "
-            f"({_pct(framing_by_key['cfp_no_pad']['detection_coverage'], 1)}), mit 64-px-Rand "
+            f"CFP-FP: without border {framing_by_key['cfp_no_pad']['images_embedded']}/{framing_by_key['cfp_no_pad']['images_considered']} "
+            f"({_pct(framing_by_key['cfp_no_pad']['detection_coverage'], 1)}), with 64 px border "
             f"{framing_by_key['cfp_pad64']['images_embedded']}/{framing_by_key['cfp_pad64']['images_considered']} "
             f"({_pct(framing_by_key['cfp_pad64']['detection_coverage'], 1)}), AUC "
             f"{_num(framing_by_key['cfp_pad64'].get('auc'))}, EER {_pct(framing_by_key['cfp_pad64'].get('eer'))}. "
         )
     else:
         framing_cfp_text = (
-            "Bei CFP-FP waren es 137/1699 eingebettete Bilder und 0/1000 auswertbare Paare; "
-            "mit 64-px-Rand 1620/1699 Bilder (AUC 0.9990, EER 0.88%). "
+            "On CFP-FP there were 137/1699 embedded images and 0/1000 scorable pairs; "
+            "with a 64 px border 1620/1699 images (AUC 0.9990, EER 0.88%). "
         )
     framing_tip_body = (
-        "Der größte Abdeckungs-Engpass sind enge Bildausschnitte. "
+        "Tight image crops are the largest coverage gap. "
         + framing_lfw_text
         + framing_cfp_text
-        + "Tipp: Vor SCRFD eine aspect-preserving Letterbox bzw. neutralen Rand für sehr eng beschnittene Uploads prüfen. "
-        "Erwarteter Effekt: nahezu vollständige Detektion statt Totalausfall bei engen Crops, ohne Änderung an Modell oder Schwellwert."
+        + "Tip: check an aspect-preserving letterbox or neutral border before SCRFD for very tightly cropped uploads. "
+        "Expected effect: nearly complete detection instead of a total failure on tight crops, without changing the model or threshold."
     )
 
     tips: list[dict[str, str]] = []
     tips.append(
         {
-            "title": "Gruppierungsalgorithmus der Nextcloud-Recognize-App durch Hybrid-Grouper ersetzen oder ergänzen",
+            "title": "Replace or extend the Nextcloud Recognize grouping algorithm with the hybrid grouper",
             "body": (
-                f"Auf denselben `recognize_backend`-Embeddings verbessert der SchBenedikt/face Hybrid-Grouper "
-                f"(0.35/0.04/core_min_size=3) den Pairwise F1 von {delta_text(current_cluster['metrics']['pairwise_f1'], hybrid_on_current['metrics']['pairwise_f1'])} "
-                f"und BCubed F1 von {delta_text(current_cluster['metrics']['bcubed_f1'], hybrid_on_current['metrics']['bcubed_f1'])}; "
-                f"die Zahl intakter Identitäten steigt von {current_cluster['diagnostics']['summary']['identities_intact_single_group']} auf "
+                f"On the same `recognize_backend` embeddings, the SchBenedikt/face hybrid grouper "
+                f"(0.35/0.04/core_min_size=3) improves pairwise F1 from {delta_text(current_cluster['metrics']['pairwise_f1'], hybrid_on_current['metrics']['pairwise_f1'])} "
+                f"and BCubed F1 from {delta_text(current_cluster['metrics']['bcubed_f1'], hybrid_on_current['metrics']['bcubed_f1'])}; "
+                f"the number of intact identities rises from {current_cluster['diagnostics']['summary']['identities_intact_single_group']} to "
                 f"{hybrid_on_current['diagnostics']['summary']['identities_intact_single_group']}, "
-                f"während Noise von {current_cluster['diagnostics']['summary']['noise_points']} auf "
-                f"{hybrid_on_current['diagnostics']['summary']['noise_points']} fällt. "
-                f"False-Merge-Cluster bleiben {current_cluster['diagnostics']['summary']['false_merge_clusters']} → "
+                f"while noise falls from {current_cluster['diagnostics']['summary']['noise_points']} to "
+                f"{hybrid_on_current['diagnostics']['summary']['noise_points']}. "
+                f"False-merge clusters stay at {current_cluster['diagnostics']['summary']['false_merge_clusters']} → "
                 f"{hybrid_on_current['diagnostics']['summary']['false_merge_clusters']}. "
-                "Konkret: Der Hybrid-Grouper clustert alle Gesichter ohne Noise, nutzt einen Centroid-Margin gegen Mehrdeutigkeit "
-                "und eine Core-Refinement-Stufe gegen Brücken-Gesichter. In der App wäre das als alternative Grouping-Implementierung "
-                "mit denselben Review-Mechanismen umsetzbar; die Schwellwerte sind modellabhängig (Buffalo_L 0.35, ArcFace 0.55)."
+                "In detail, the hybrid grouper clusters all faces without noise, uses a centroid margin against ambiguity "
+                "and a core-refinement stage against bridge faces. In the app this can be implemented as an alternative grouping "
+                "implementation with the same review mechanisms; thresholds depend on the model (Buffalo_L 0.35, ArcFace 0.55)."
             ),
         }
     )
     tips.append(
         {
-            "title": "Pipeline-/Modellwechsel auf SchBenedikt/face prüfen (oder dessen Detektor-/Alignment-Vorteile übernehmen)",
+            "title": "Evaluate a pipeline/model switch to SchBenedikt/face (or adopt its detector/alignment advantages)",
             "body": (
-                f"End-to-End bettet SchBenedikt/face {new_processing['images_embedded']}/{new_processing['images_considered']} Bilder ein "
-                f"gegenüber {recognize_processing['images_embedded']}/{recognize_processing['images_considered']} bei `recognize_backend`. "
+                f"End-to-end, SchBenedikt/face embeds {new_processing['images_embedded']}/{new_processing['images_considered']} images "
+                f"versus {recognize_processing['images_embedded']}/{recognize_processing['images_considered']} for `recognize_backend`. "
                 f"Retrieval Top-1: {_pct(recognize_eval['retrieval'].get('top1'))} vs. {_pct(new_eval['retrieval'].get('top1'))}; "
-                f"Verifikation AUC: {_num(recognize_eval['verification'].get('auc'))} vs. {_num(new_eval['verification'].get('auc'))}; "
+                f"verification AUC: {_num(recognize_eval['verification'].get('auc'))} vs. {_num(new_eval['verification'].get('auc'))}; "
                 f"EER: {_pct(recognize_eval['verification'].get('eer'))} vs. {_pct(new_eval['verification'].get('eer'))}. "
-                f"Auf der gemeinsamen Bild-Teilmenge ({len(common_ids)} Bilder) bleibt der Vergleich fair: "
+                f"On the common image subset ({len(common_ids)} images) the comparison is fair: "
                 f"AUC {_num(recognize_common_eval['verification'].get('auc'))} vs. {_num(new_common_eval['verification'].get('auc'))}, "
                 f"EER {_pct(recognize_common_eval['verification'].get('eer'))} vs. {_pct(new_common_eval['verification'].get('eer'))}. "
-                "Der Wechsel bringt vor allem beim Gruppieren sehr viel (siehe oben), bei der Embedding-Qualität auf LFW ist der Unterschied kleiner. "
-                "Daher lohnt sich zuerst der Grouping-Wechsel; ein Detektor-/Alignment-Wechsel ist sinnvoll, wenn auch die Bilderfassung/Abdeckung verbessert werden soll."
+                "The switch helps a lot with grouping (see above); for embedding quality on LFW the difference is smaller. "
+                "Therefore the grouping change is the first priority; a detector/alignment switch makes sense when image coverage should also improve."
             ),
         }
     )
     tips.append(
         {
-            "title": "Enge Bildausschnitte vor der Detektion mit neutralem Rand/Letterbox behandeln",
+            "title": "Add a neutral border/letterbox before detection for tight image crops",
             "body": framing_tip_body,
         }
     )
     tips.append(
         {
-            "title": "Inkrementelles/Batch-Gruppieren nicht als alleinige Qualitätsquelle verwenden",
+            "title": "Do not use incremental/batch grouping as the only quality source",
             "body": (
-                "Die bestehende Batch-/Inkremental-Emulation der Recognize-App auf dem 300-Bilder-LFW-Sample fällt über 3 Batches "
-                "von Pairwise F1 0.8302 (Batch 1) auf 0.4571 (Batch 3) und Noise auf 64.5% (Final). "
-                "Ursache im Harness: Referenz-Sampling/Overlap-Voting behält nur einen Teil der frischen Gesichter in Clustern; "
-                "viele frische Gesichter bleiben unclustered. "
-                "Tipp: Regelmäßiges vollständiges Re-Clustering mit dem Hybrid-Grouper oder ein inkrementeller Modus mit "
-                "Multi-Prototype-/Centroid-Prüfung (wie in SchBenedikt/face `incremental_identity`/Review-Vorschlägen). "
-                "Erwarteter Effekt: kein Einbruch der Recall-/Noise-Werte über Batches; auf dem Einzelbatch-Sample zeigt der Hybrid-Grouper "
-                f"Pairwise F1 {_num(new_cluster['metrics']['pairwise_f1'])} und 0 Noise-Gesichter."
+                "The existing batch/incremental emulation of the Recognize app on the 300-image LFW sample falls over 3 batches "
+                "from pairwise F1 0.8302 (batch 1) to 0.4571 (batch 3) and noise to 64.5% (final). "
+                "Cause in the harness: reference sampling/overlap voting keeps only part of the fresh faces in clusters; "
+                "many fresh faces stay unclustered. "
+                "Tip: regular full re-clustering with the hybrid grouper or an incremental mode with "
+                "multi-prototype/centroid checks (as in SchBenedikt/face `incremental_identity`/review suggestions). "
+                "Expected effect: no collapse of recall/noise values across batches; on the single-batch sample the hybrid grouper shows "
+                f"pairwise F1 {_num(new_cluster['metrics']['pairwise_f1'])} and 0 noise faces."
             ),
         }
     )
     tips.append(
         {
-            "title": "Manuelle Review-Vorschläge für verbleibende Fragmentierung einbauen",
+            "title": "Add manual review suggestions for remaining fragmentation",
             "body": (
-                f"Auch nach der Verbesserung bleiben im {new_cluster['diagnostics']['summary']['identities']}-Identitäten-Sample noch "
-                f"{new_cluster['diagnostics']['summary']['identities_fragmented']} fragmentierte Identitäten "
-                f"(davon {new_cluster['diagnostics']['summary']['identities_split_into_multiple_groups']} in 2+ Gruppen, "
-                f"{new_cluster['diagnostics']['summary']['identities_with_ungrouped_faces']} mit ungruppierten Gesichtern). "
-                "SchBenedikt/face bietet dafür `propose_cluster_merges` und `propose_cluster_splits` "
-                "(Centroid-Nähe bzw. schwächstes Gruppenmitglied). Tipp: Diese Vorschläge in der Nextcloud-Review-Oberfläche "
-                "anzeigen und nur nach Bestätigung anwenden; so bleibt die automatische Precision hoch, während Nutzer "
-                "die verbleibenden Fehler schnell korrigieren können. "
-                "Zusätzlich: `identity_feedback` (same/different) als Must-/Cannot-Link-Constraints nutzen; der Hybrid-Grouper unterstützt sie bereits."
+                f"Even after the improvement, the {new_cluster['diagnostics']['summary']['identities']}-identity sample still has "
+                f"{new_cluster['diagnostics']['summary']['identities_fragmented']} fragmented identities "
+                f"({new_cluster['diagnostics']['summary']['identities_split_into_multiple_groups']} split into 2+ groups, "
+                f"{new_cluster['diagnostics']['summary']['identities_with_ungrouped_faces']} with ungrouped faces). "
+                "SchBenedikt/face provides `propose_cluster_merges` and `propose_cluster_splits` "
+                "(centroid proximity or weakest group member). Tip: show these suggestions in the Nextcloud review UI "
+                "and apply them only after confirmation; automatic precision stays high while users can quickly fix "
+                "the remaining errors. Also use `identity_feedback` (same/different) as must/cannot-link constraints; "
+                "the hybrid grouper already supports them."
             ),
         }
     )
     tips.append(
         {
-            "title": "Schwellwert 0.40 beibehalten, aber pro Modell kalibrieren",
+            "title": "Keep the 0.40 threshold, but calibrate per model",
             "body": (
-                f"Für `recognize_backend` auf diesem Sample gilt bei Threshold 0.40: TAR {_pct(current_eval_row['tar_at_threshold'])} "
-                f"bei FAR {_pct(current_eval_row['far_at_threshold'], 3)}; "
-                f"EER liegt bei {_pct(recognize_eval['verification'].get('eer'))} (Threshold {_num(recognize_eval['verification'].get('eer_threshold'))}). "
+                f"For `recognize_backend` on this sample at threshold 0.40: TAR {_pct(current_eval_row['tar_at_threshold'])} "
+                f"at FAR {_pct(current_eval_row['far_at_threshold'], 3)}; "
+                f"EER is {_pct(recognize_eval['verification'].get('eer'))} (threshold {_num(recognize_eval['verification'].get('eer_threshold'))}). "
                 + (
-                    f"Bei 0.30 wäre TAR {_pct(threshold_03.get('true_accept_rate'))} bei FAR {_pct(threshold_03.get('false_accept_rate'), 3)}. "
+                    f"At 0.30 TAR would be {_pct(threshold_03.get('true_accept_rate'))} at FAR {_pct(threshold_03.get('false_accept_rate'), 3)}. "
                     if threshold_03 else ""
                 )
-                + "Auf dem 300-Bilder-LFW-Sample bringt 0.30 nur einen kleinen TAR-Gewinn (97.87% → 98.05%, FAR unverändert 0.0116%), "
-                "bei CFP/Profilbildern ist der Unterschied größer. Tipp: Threshold nicht global ändern, sondern pro Embedding-Modell "
-                "und Qualitäts-/Pose-Signal kalibrieren; bei unsicheren Grenzfällen lieber Review anzeigen als automatisch zu mergen."
+                + "On the 300-image LFW sample, 0.30 gives only a small TAR gain (97.87% → 98.05%, FAR unchanged at 0.0116%); "
+                "for CFP/profile images the difference is larger. Tip: do not change the threshold globally, but calibrate per "
+                "embedding model and quality/pose signal; show review for uncertain borderline cases instead of merging automatically."
             ),
         }
     )
     tips.append(
         {
-            "title": "Detektions-Coverage und Mehrfachgesichter getrennt überwachen",
+            "title": "Monitor detection coverage and multiple faces separately",
             "body": (
-                f"Auf diesem {recognize_processing['images_considered']}-Bilder-Sample erkennt `recognize_backend` {recognize_processing['images_embedded']}/{recognize_processing['images_considered']} Bilder, "
-                f"davon {recognize_processing.get('multiple_faces')} mit mehreren Gesichtern; SchBenedikt/face erkennt "
-                f"{new_processing['images_embedded']}/{new_processing['images_considered']} bei {new_processing.get('multiple_faces')} Mehrfachgesichtern. "
-                "Die aktuelle Produktion wählt im Retrieval/Verification-Protokoll nur das größte Gesicht pro Bild; für echte "
-                "Fotoalben sollten alle Gesichter eines Bildes als separate Detektionen in die Gruppierung eingehen "
-                "(das tut der Produktionspfad bereits, die Evaluation hier nutzt bewusst ein Embedding pro Bild). "
-                "Tipp: Zusätzlich eine bildbasierte Auswertung mit allen Gesichtern und eine Qualitäts-/Pose-Prüfung ergänzen."
+                f"On this {recognize_processing['images_considered']}-image sample, `recognize_backend` detects {recognize_processing['images_embedded']}/{recognize_processing['images_considered']} images, "
+                f"{recognize_processing.get('multiple_faces')} with multiple faces; SchBenedikt/face detects "
+                f"{new_processing['images_embedded']}/{new_processing['images_considered']} with {new_processing.get('multiple_faces')} multi-face images. "
+                "The current production run picks only the largest face per image in the retrieval/verification protocol; for real "
+                "photo albums, all faces in an image should enter grouping as separate detections "
+                "(the production path already does this; this evaluation deliberately uses one embedding per image). "
+                "Tip: also add an image-based evaluation with all faces and a quality/pose check."
             ),
         }
     )
 
     generated_at = datetime.now(timezone.utc).isoformat()
     commands = [
-        "# 1) recognize_backend Embeddings (bereits vorhanden):",
+        "# 1) recognize_backend embeddings (already available):",
         f".venv/bin/python scripts/evaluate_face_recognition.py --protocol lfw-people --lfw-data-home {recognize_summary.get('dataset', {}).get('data_home', '/path/to/lfw')} --lfw-image-variant full_frame --max-images 300 --seed 2026 --storage-root /path/to/storage --output-dir evaluation/results --run-name lfw_people_seed2026",
-        "# 2) SchBenedikt/face Embeddings auf exakt demselben Manifest:",
+        "# 2) SchBenedikt/face embeddings on the exact same manifest:",
         f"FACE_DATA_DIR=/tmp/face-eval-data /path/to/face/.venv/bin/python scripts/extract_schbenedikt_embeddings.py --face-repo /path/to/face --manifest evaluation/results/lfw_people_seed2026/manifest.json --output-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --output-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json",
-        "# 3) Vergleich, Tabellen, Grafiken, Report:",
+        "# 3) comparison, tables, charts, report:",
         f".venv/bin/python scripts/compare_face_systems.py --recognize-manifest evaluation/results/lfw_people_seed2026/manifest.json --recognize-summary evaluation/results/lfw_people_seed2026/summary.json --recognize-npz /path/to/cache/lfw_people_full_frame_embeddings.npz --schbenedikt-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --schbenedikt-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json --recognize-root ../recognize --run-name {args.run_name}",
     ]
 

@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-19T18:19:31.318947+00:00",
+  "generated_at_utc": "2026-12-19T18:30:55.990425+00:00",
   "run_name": "lfw_system_comparison_seed2026",
-  "repo_commit": "fc22951a5ddc8172870218de008d6be9c535a64e",
+  "repo_commit": "35deeb9aa95a9bd4a211204fb78e18a64b228f14",
   "recognize_manifest": "/home/schaechner/work/recognize_backend/evaluation/results/lfw_people_seed2026/manifest.json",
   "recognize_npz": "/home/schaechner/datasets/cache/lfw_people_full_frame_embeddings.npz",
   "recognize_npz_metadata": {

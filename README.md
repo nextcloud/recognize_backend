@@ -84,7 +84,7 @@ verification, clustering and CPU/GPU performance is documented in
 datasets, model weights and embedding/detection caches outside the repository.
 It includes a head-to-head comparison with the current SchBenedikt/face
 pipeline, per-identity fragmentation/unclustered-face diagnostics, and charts
-and improvement recommendations (`evaluation/results/lfw_system_comparison_seed2026/REPORT.md`).
+and improvement recommendations (`evaluation/results/lfw_fair_comparison_redo2026/REPORT.md` and the large 100,000-image anonymized grouping benchmark in `evaluation/results/large_face_grouping_100k/REPORT.md`).
 
 ## How it works
 

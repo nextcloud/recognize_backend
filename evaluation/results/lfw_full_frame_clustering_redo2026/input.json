@@ -1,0 +1,140 @@
+{
+  "input": {
+    "points": 296,
+    "dimensions": 512,
+    "identities": 62,
+    "non_unit_input_rows_normalized": 0,
+    "embeddings_artifact_sha256": "8605e8d1e3b4e746b5d5c9b28164d1c240eab44710565cd8f174e758e6d21e57",
+    "embeddings_artifact_size": 715942,
+    "source_protocol": "lfw-people",
+    "source_run_name": "lfw_people_redo2026",
+    "source_manifest_summary": {
+      "content_sha256": "f332282c26557c903ff8eccdc4e309ceef4f3e59bdfcb99926eff058b6ee9e2f",
+      "item_count": 300,
+      "pairs_count": 0,
+      "pairs_sha256": null,
+      "protocol_sha256": null,
+      "selection_sha256": "042feb69a10bfba95c5bac7c75f10179e0a62a131d08b708c7cd8a5548955a22"
+    },
+    "source_pipeline": {
+      "adapter": "classifiers.face.FacePipeline",
+      "decode_size": 1600,
+      "det_size": 640,
+      "evaluation_image_padding_pixels": 0,
+      "evaluation_preprocessing": "production_exact",
+      "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3",
+      "model_files": [
+        {
+          "name": "1k3d68.onnx",
+          "sha256": "df5c06b8a0c12e422b2ed8947b8869faa4105387f199c477af038aa01f9a45cc",
+          "size": 143607619
+        },
+        {
+          "name": "2d106det.onnx",
+          "sha256": "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf",
+          "size": 5030888
+        },
+        {
+          "name": "det_10g.onnx",
+          "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "size": 16923827
+        },
+        {
+          "name": "genderage.onnx",
+          "sha256": "4fde69b1c810857b88c64a335084f1c3fe8f01246c9a191b48c7bb756d6652fb",
+          "size": 1322532
+        },
+        {
+          "name": "w600k_r50.onnx",
+          "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+          "size": 174383860
+        }
+      ],
+      "model_pack": "buffalo_l",
+      "providers": {
+        "detection": [
+          "CPUExecutionProvider"
+        ],
+        "recognition": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "recognition_size": 112,
+      "storage_root": "/home/schaechner/datasets/models/insightface"
+    }
+  },
+  "artifact_metadata": {
+    "cache_signature": "c24765103ae2b6e60ece0a6f52f1021160ce485421930174010825550f37cbb5",
+    "dataset": {
+      "available_identities_in_filter": 62,
+      "available_people_in_filter": 3023,
+      "data_home": "/home/schaechner/datasets/lfw/sklearn",
+      "dataset": "LFW people retrieval sample",
+      "evaluation_crop": "full frame (original 250x250 LFW funneled image)",
+      "image_variant": "full_frame",
+      "min_faces_per_person": 20,
+      "requested_max_images": 300,
+      "sampled_identities": 62,
+      "sampled_images": 300,
+      "seed": 2026
+    },
+    "generated_at_utc": "2026-12-19T18:59:50.068920+00:00",
+    "item_count": 296,
+    "manifest_summary": {
+      "content_sha256": "f332282c26557c903ff8eccdc4e309ceef4f3e59bdfcb99926eff058b6ee9e2f",
+      "item_count": 300,
+      "pairs_count": 0,
+      "pairs_sha256": null,
+      "protocol_sha256": null,
+      "selection_sha256": "042feb69a10bfba95c5bac7c75f10179e0a62a131d08b708c7cd8a5548955a22"
+    },
+    "pipeline": {
+      "adapter": "classifiers.face.FacePipeline",
+      "decode_size": 1600,
+      "det_size": 640,
+      "evaluation_image_padding_pixels": 0,
+      "evaluation_preprocessing": "production_exact",
+      "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3",
+      "model_files": [
+        {
+          "name": "1k3d68.onnx",
+          "sha256": "df5c06b8a0c12e422b2ed8947b8869faa4105387f199c477af038aa01f9a45cc",
+          "size": 143607619
+        },
+        {
+          "name": "2d106det.onnx",
+          "sha256": "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf",
+          "size": 5030888
+        },
+        {
+          "name": "det_10g.onnx",
+          "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "size": 16923827
+        },
+        {
+          "name": "genderage.onnx",
+          "sha256": "4fde69b1c810857b88c64a335084f1c3fe8f01246c9a191b48c7bb756d6652fb",
+          "size": 1322532
+        },
+        {
+          "name": "w600k_r50.onnx",
+          "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+          "size": 174383860
+        }
+      ],
+      "model_pack": "buffalo_l",
+      "providers": {
+        "detection": [
+          "CPUExecutionProvider"
+        ],
+        "recognition": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "recognition_size": 112,
+      "storage_root": "/home/schaechner/datasets/models/insightface"
+    },
+    "protocol": "lfw-people",
+    "run_name": "lfw_people_redo2026"
+  }
+}

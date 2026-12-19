@@ -1,0 +1,705 @@
+{
+  "run_name": "lfw_people_redo2026",
+  "protocol": "lfw-people",
+  "generated_at_utc": "2026-12-19T18:59:50.068920+00:00",
+  "dataset": {
+    "dataset": "LFW people retrieval sample",
+    "data_home": "/home/schaechner/datasets/lfw/sklearn",
+    "seed": 2026,
+    "min_faces_per_person": 20,
+    "requested_max_images": 300,
+    "sampled_images": 300,
+    "sampled_identities": 62,
+    "image_variant": "full_frame",
+    "available_people_in_filter": 3023,
+    "available_identities_in_filter": 62,
+    "evaluation_crop": "full frame (original 250x250 LFW funneled image)"
+  },
+  "processing": {
+    "images_considered": 300,
+    "images_embedded": 296,
+    "identities_embedded": 62,
+    "unreadable": 0,
+    "no_face": 4,
+    "multiple_faces": 46,
+    "embedding_errors": 0,
+    "images_loaded_from_cache": 0,
+    "images_processed": 300,
+    "elapsed_seconds": 310.808,
+    "embedding_cache_status": "empty"
+  },
+  "preprocessing": {
+    "image_padding_pixels": 0,
+    "diagnostic_only": false,
+    "description": "production exact (no evaluation input preprocessing)"
+  },
+  "score_transform": "clip(cosine, 0, 1) (SchBenedikt/face v1.2.0 convention)",
+  "manifest_summary": {
+    "item_count": 300,
+    "selection_sha256": "042feb69a10bfba95c5bac7c75f10179e0a62a131d08b708c7cd8a5548955a22",
+    "content_sha256": "f332282c26557c903ff8eccdc4e309ceef4f3e59bdfcb99926eff058b6ee9e2f",
+    "protocol_sha256": null,
+    "pairs_count": 0,
+    "pairs_sha256": null
+  },
+  "artifacts": [
+    "manifest.json",
+    "provenance.json",
+    "summary.json",
+    "retrieval_per_identity.csv",
+    "retrieval_errors.csv",
+    "threshold_sweep.csv",
+    "tar_at_far.csv",
+    "roc.csv",
+    "pr.csv",
+    "verification_pairs.csv",
+    "bootstrap.json",
+    "verification_roc_pr.png",
+    "verification_thresholds.png",
+    "verification_score_summary.png",
+    "REPORT.md"
+  ],
+  "embeddings_artifact": "/home/schaechner/datasets/cache/redo2026/lfw_people_full_frame_redo.npz",
+  "retrieval": {
+    "usable_images": 296,
+    "identities": 62,
+    "queries": 296,
+    "top_k": 5,
+    "top1": 0.9898648648648649,
+    "top5": 0.9898648648648649,
+    "top1_error_count": 3,
+    "top5_error_count": 3,
+    "mrr": 0.9901164836711711,
+    "map": 0.9807361226067451,
+    "top1_errors": [
+      {
+        "query_id": "George W Bush/George_W_Bush_0109.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0109.jpg",
+        "true_identity": "George W Bush",
+        "top1_id": "Colin Powell/Colin_Powell_0047.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0047.jpg",
+        "top1_identity": "Colin Powell",
+        "top1_cosine": 0.6624425053596497,
+        "best_same_identity_cosine": 0.10393130779266357
+      },
+      {
+        "query_id": "Mahmoud Abbas/Mahmoud_Abbas_0012.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Mahmoud_Abbas/Mahmoud_Abbas_0012.jpg",
+        "true_identity": "Mahmoud Abbas",
+        "top1_id": "Vicente Fox/Vicente_Fox_0022.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Vicente_Fox/Vicente_Fox_0022.jpg",
+        "top1_identity": "Vicente Fox",
+        "top1_cosine": 0.1835613250732422,
+        "best_same_identity_cosine": 0.0371159166097641
+      },
+      {
+        "query_id": "Winona Ryder/Winona_Ryder_0022.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Winona_Ryder/Winona_Ryder_0022.jpg",
+        "true_identity": "Winona Ryder",
+        "top1_id": "Igor Ivanov/Igor_Ivanov_0017.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Igor_Ivanov/Igor_Ivanov_0017.jpg",
+        "top1_identity": "Igor Ivanov",
+        "top1_cosine": 0.1679641604423523,
+        "best_same_identity_cosine": 0.018455512821674347
+      }
+    ],
+    "per_identity": {
+      "Alejandro Toledo": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Alvaro Uribe": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Amelie Mauresmo": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Andre Agassi": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Angelina Jolie": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Ariel Sharon": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Arnold Schwarzenegger": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Atal Bihari Vajpayee": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Bill Clinton": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Carlos Menem": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Colin Powell": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "David Beckham": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Donald Rumsfeld": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "George Robertson": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "George W Bush": {
+        "queries": 5,
+        "top1_hits": 4
+      },
+      "Gerhard Schroeder": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Gloria Macapagal Arroyo": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Gray Davis": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Guillermo Coria": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Hamid Karzai": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Hans Blix": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Hugo Chavez": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Igor Ivanov": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jack Straw": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jacques Chirac": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jean Chretien": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jennifer Aniston": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jennifer Capriati": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jennifer Lopez": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jeremy Greenstock": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jiang Zemin": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "John Ashcroft": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "John Negroponte": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Jose Maria Aznar": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Juan Carlos Ferrero": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Junichiro Koizumi": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Kofi Annan": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Laura Bush": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Lindsay Davenport": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Lleyton Hewitt": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Luiz Inacio Lula da Silva": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Mahmoud Abbas": {
+        "queries": 5,
+        "top1_hits": 4
+      },
+      "Megawati Sukarnoputri": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Michael Bloomberg": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Naomi Watts": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Nestor Kirchner": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Paul Bremer": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Pete Sampras": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Recep Tayyip Erdogan": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Ricardo Lagos": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Roh Moo-hyun": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Rudolph Giuliani": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Saddam Hussein": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Serena Williams": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Silvio Berlusconi": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Tiger Woods": {
+        "queries": 4,
+        "top1_hits": 4
+      },
+      "Tom Daschle": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Tom Ridge": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Tony Blair": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Vicente Fox": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Vladimir Putin": {
+        "queries": 5,
+        "top1_hits": 5
+      },
+      "Winona Ryder": {
+        "queries": 4,
+        "top1_hits": 3
+      }
+    }
+  },
+  "verification": {
+    "pairs_scored": 43660,
+    "same_pairs": 564,
+    "different_pairs": 43096,
+    "auc": 0.991430767463568,
+    "average_precision": 0.9803096660571009,
+    "eer": 0.019509059108676362,
+    "eer_threshold": 0.13181394338607788,
+    "eer_fpr": 0.019514572118062002,
+    "eer_fnr": 0.019503546099290725,
+    "tar_at_far": [
+      {
+        "target_far": 0.01,
+        "tar": 0.9804964539007093,
+        "observed_far": 0.00011602004826434008,
+        "threshold": 0.3526451289653778,
+        "n_positive": 564,
+        "n_negative": 43096,
+        "empirical_far_resolution": 2.3204009652868016e-05,
+        "required_negative_pairs": 100,
+        "supported": true
+      },
+      {
+        "target_far": 0.001,
+        "tar": 0.9804964539007093,
+        "observed_far": 0.00011602004826434008,
+        "threshold": 0.3526451289653778,
+        "n_positive": 564,
+        "n_negative": 43096,
+        "empirical_far_resolution": 2.3204009652868016e-05,
+        "required_negative_pairs": 1000,
+        "supported": true
+      },
+      {
+        "target_far": 0.0001,
+        "tar": 0.9556737588652482,
+        "observed_far": 9.281603861147207e-05,
+        "threshold": 0.486650288105011,
+        "n_positive": 564,
+        "n_negative": 43096,
+        "empirical_far_resolution": 2.3204009652868016e-05,
+        "required_negative_pairs": 10000,
+        "supported": true
+      },
+      {
+        "target_far": 1e-05,
+        "tar": 0.5638297872340425,
+        "observed_far": 0.0,
+        "threshold": 0.6624699831008911,
+        "n_positive": 564,
+        "n_negative": 43096,
+        "empirical_far_resolution": 2.3204009652868016e-05,
+        "required_negative_pairs": 100000,
+        "supported": false,
+        "caveat": "Only 43096 negative pairs are available (empirical FAR resolution 2.3204e-05); target FAR 1e-05 needs at least 100000 negative pairs. The observed operating point is reported for completeness but is not statistically resolved."
+      }
+    ],
+    "threshold_sweep": [
+      {
+        "cosine_threshold": 0.1,
+        "accuracy": 0.9425790196976638,
+        "balanced_accuracy": 0.9621645457214439,
+        "true_accept_rate": 0.9822695035460993,
+        "false_accept_rate": 0.057940412103211436,
+        "false_reject_rate": 0.01773049645390068,
+        "precision": 0.18157980989839398,
+        "f1": 0.30650069156293225,
+        "accepted_same": 554,
+        "same_pairs": 564,
+        "accepted_different": 2497,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.15,
+        "accuracy": 0.9900595510765002,
+        "balanced_accuracy": 0.985340578908773,
+        "true_accept_rate": 0.9804964539007093,
+        "false_accept_rate": 0.00981529608316317,
+        "false_reject_rate": 0.019503546099290725,
+        "precision": 0.5665983606557377,
+        "f1": 0.7181818181818181,
+        "accepted_same": 553,
+        "same_pairs": 564,
+        "accepted_different": 423,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.2,
+        "accuracy": 0.9979386165826843,
+        "balanced_accuracy": 0.9893316685690663,
+        "true_accept_rate": 0.9804964539007093,
+        "false_accept_rate": 0.0018331167625765732,
+        "false_reject_rate": 0.019503546099290725,
+        "precision": 0.875,
+        "f1": 0.9247491638795986,
+        "accepted_same": 553,
+        "same_pairs": 564,
+        "accepted_different": 79,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.25,
+        "accuracy": 0.9994502977553825,
+        "balanced_accuracy": 0.990097400887611,
+        "true_accept_rate": 0.9804964539007093,
+        "false_accept_rate": 0.0003016521254872842,
+        "false_reject_rate": 0.019503546099290725,
+        "precision": 0.9770318021201413,
+        "f1": 0.9787610619469026,
+        "accepted_same": 553,
+        "same_pairs": 564,
+        "accepted_different": 13,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.3,
+        "accuracy": 0.9996335318369217,
+        "balanced_accuracy": 0.9901902169262224,
+        "true_accept_rate": 0.9804964539007093,
+        "false_accept_rate": 0.00011602004826434008,
+        "false_reject_rate": 0.019503546099290725,
+        "precision": 0.9910394265232975,
+        "f1": 0.9857397504456328,
+        "accepted_same": 553,
+        "same_pairs": 564,
+        "accepted_different": 5,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.35,
+        "accuracy": 0.9996335318369217,
+        "balanced_accuracy": 0.9901902169262224,
+        "true_accept_rate": 0.9804964539007093,
+        "false_accept_rate": 0.00011602004826434008,
+        "false_reject_rate": 0.019503546099290725,
+        "precision": 0.9910394265232975,
+        "f1": 0.9857397504456328,
+        "accepted_same": 553,
+        "same_pairs": 564,
+        "accepted_different": 5,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.4,
+        "accuracy": 0.9996106275767292,
+        "balanced_accuracy": 0.9893036921035274,
+        "true_accept_rate": 0.9787234042553191,
+        "false_accept_rate": 0.00011602004826434008,
+        "false_reject_rate": 0.021276595744680882,
+        "precision": 0.9910233393177738,
+        "f1": 0.9848349687778768,
+        "accepted_same": 552,
+        "same_pairs": 564,
+        "accepted_different": 5,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.45,
+        "accuracy": 0.99942739349519,
+        "balanced_accuracy": 0.982211493521967,
+        "true_accept_rate": 0.9645390070921985,
+        "false_accept_rate": 0.00011602004826434008,
+        "false_reject_rate": 0.03546099290780147,
+        "precision": 0.9908925318761385,
+        "f1": 0.9775381850853548,
+        "accepted_same": 544,
+        "same_pairs": 564,
+        "accepted_different": 5,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.5,
+        "accuracy": 0.9992212551534585,
+        "balanced_accuracy": 0.9733578472998432,
+        "true_accept_rate": 0.9468085106382979,
+        "false_accept_rate": 9.281603861147207e-05,
+        "false_reject_rate": 0.05319148936170215,
+        "precision": 0.9925650557620818,
+        "f1": 0.969147005444646,
+        "accepted_same": 534,
+        "same_pairs": 564,
+        "accepted_different": 4,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.55,
+        "accuracy": 0.9986944571690335,
+        "balanced_accuracy": 0.9512179307421202,
+        "true_accept_rate": 0.9024822695035462,
+        "false_accept_rate": 4.640801930573603e-05,
+        "false_reject_rate": 0.09751773049645385,
+        "precision": 0.9960861056751468,
+        "f1": 0.9469767441860465,
+        "accepted_same": 509,
+        "same_pairs": 564,
+        "accepted_different": 2,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.6,
+        "accuracy": 0.9974805313788364,
+        "balanced_accuracy": 0.9033571923214148,
+        "true_accept_rate": 0.8067375886524822,
+        "false_accept_rate": 2.3204009652868016e-05,
+        "false_reject_rate": 0.19326241134751776,
+        "precision": 0.9978070175438597,
+        "f1": 0.8921568627450981,
+        "accepted_same": 455,
+        "same_pairs": 564,
+        "accepted_different": 1,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.65,
+        "accuracy": 0.9950755840586349,
+        "balanced_accuracy": 0.810272085938436,
+        "true_accept_rate": 0.6205673758865248,
+        "false_accept_rate": 2.3204009652868016e-05,
+        "false_reject_rate": 0.3794326241134752,
+        "precision": 0.9971509971509972,
+        "f1": 0.7650273224043715,
+        "accepted_same": 350,
+        "same_pairs": 564,
+        "accepted_different": 1,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.7,
+        "accuracy": 0.9921896472743931,
+        "balanced_accuracy": 0.6976950354609929,
+        "true_accept_rate": 0.3953900709219858,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.6046099290780143,
+        "precision": 1.0,
+        "f1": 0.5667090216010165,
+        "accepted_same": 223,
+        "same_pairs": 564,
+        "accepted_different": 0,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.75,
+        "accuracy": 0.9891433806688044,
+        "balanced_accuracy": 0.5797872340425532,
+        "true_accept_rate": 0.1595744680851064,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.8404255319148937,
+        "precision": 1.0,
+        "f1": 0.27522935779816515,
+        "accepted_same": 90,
+        "same_pairs": 564,
+        "accepted_different": 0,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.8,
+        "accuracy": 0.9877233165368758,
+        "balanced_accuracy": 0.524822695035461,
+        "true_accept_rate": 0.04964539007092199,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.950354609929078,
+        "precision": 1.0,
+        "f1": 0.0945945945945946,
+        "accepted_same": 28,
+        "same_pairs": 564,
+        "accepted_different": 0,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.85,
+        "accuracy": 0.9871278057718735,
+        "balanced_accuracy": 0.50177304964539,
+        "true_accept_rate": 0.0035460992907801418,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.9964539007092199,
+        "precision": 1.0,
+        "f1": 0.007067137809187279,
+        "accepted_same": 2,
+        "same_pairs": 564,
+        "accepted_different": 0,
+        "different_pairs": 43096
+      },
+      {
+        "cosine_threshold": 0.9,
+        "accuracy": 0.9870819972514888,
+        "balanced_accuracy": 0.5,
+        "true_accept_rate": 0.0,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 1.0,
+        "precision": null,
+        "f1": 0.0,
+        "accepted_same": 0,
+        "same_pairs": 564,
+        "accepted_different": 0,
+        "different_pairs": 43096
+      }
+    ],
+    "score_summary": {
+      "total_pairs": 43660,
+      "same_proportion": 0.012918002748511223,
+      "same": {
+        "count": 564,
+        "mean": 0.6595679364755009,
+        "std": 0.12064082467039652,
+        "min": 0.0,
+        "p05": 0.4983291864395142,
+        "median": 0.6767383217811584,
+        "p95": 0.7971636295318604,
+        "max": 0.8833311796188354
+      },
+      "different": {
+        "count": 43096,
+        "mean": 0.02648326253959759,
+        "std": 0.03775091005373075,
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.004472043598070741,
+        "p95": 0.10468749329447746,
+        "max": 0.6624425053596497
+      }
+    }
+  },
+  "bootstrap": {
+    "n_bootstrap_requested": 1000,
+    "n_bootstrap_valid": 1000,
+    "seed": 42,
+    "confidence": 0.95,
+    "unit": "groups",
+    "group_count": 1953,
+    "threshold": 0.4,
+    "auc_ci": [
+      0.9790452071634427,
+      0.9999844012384516
+    ],
+    "eer_ci": [
+      5.779541693978047e-05,
+      0.04578719421296184
+    ],
+    "tar_at_threshold_ci": [
+      0.9531231660798122,
+      0.9981215056872952
+    ],
+    "far_at_threshold_ci": [
+      0.0,
+      0.0003506450737111635
+    ],
+    "note": "Identity-pair group bootstrap resamples all pairs between each identity pair together, preserving within-identity and cross-identity pair correlation."
+  }
+}

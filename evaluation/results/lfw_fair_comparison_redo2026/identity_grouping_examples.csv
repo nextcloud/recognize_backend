@@ -1,0 +1,27 @@
+variant,comparison,identity,faces,current_grouping,current_noise_points,current_intact_single_group,new_grouping,new_noise_points,new_intact_single_group
+lfw_full,current_vs_new,subject_062,5,noise:4,4,False,4 + 1,0,False
+lfw_full,current_vs_new,subject_028,5,noise:5,5,False,5,0,True
+lfw_full,current_vs_new,subject_027,5,3 + noise:2,2,False,4 + 1,0,False
+lfw_full,current_vs_new,subject_042,5,4 + noise:1,1,False,4 + 1,0,False
+lfw_full,current_vs_new,subject_015,5,4 + 1,0,False,5,0,True
+lfw_full,current_vs_new,subject_007,5,4 + noise:1,1,False,5,0,True
+lfw_full,current_vs_new,subject_030,5,4 + noise:1,1,False,5,0,True
+lfw_full,current_vs_new,subject_054,5,4 + noise:1,1,False,5,0,True
+lfw_full,current_vs_new,subject_011,5,5,0,True,4 + 1,0,False
+lfw_full,current_vs_new,subject_012,5,5,0,True,4 + 1,0,False
+lfw_full,current_vs_new,subject_043,5,5,0,True,4 + 1,0,False
+lfw_full,current_vs_new,subject_061,5,5,0,True,3 + 2,0,False
+lfw_full,current_vs_grouping_only,subject_062,4,noise:4,4,False,3 + 1,0,False
+lfw_full,current_vs_grouping_only,subject_028,5,noise:5,5,False,5,0,True
+lfw_full,current_vs_grouping_only,subject_015,5,4 + 1,0,False,4 + 1,0,False
+lfw_full,current_vs_grouping_only,subject_042,5,4 + noise:1,1,False,4 + 1,0,False
+lfw_full,current_vs_grouping_only,subject_007,5,4 + noise:1,1,False,5,0,True
+lfw_full,current_vs_grouping_only,subject_027,5,3 + noise:2,2,False,5,0,True
+lfw_full,current_vs_grouping_only,subject_030,5,4 + noise:1,1,False,5,0,True
+lfw_full,current_vs_grouping_only,subject_054,5,4 + noise:1,1,False,5,0,True
+lfw_10_per_identity,current_vs_new,subject_013,10,9 + 1,0,False,9 + 1,0,False
+lfw_10_per_identity,current_vs_new,subject_007,10,9 + noise:1,1,False,10,0,True
+lfw_10_per_identity,current_vs_new,subject_005,10,10,0,True,9 + 1,0,False
+lfw_10_per_identity,current_vs_new,subject_012,10,10,0,True,9 + 1,0,False
+lfw_10_per_identity,current_vs_grouping_only,subject_013,10,9 + 1,0,False,9 + 1,0,False
+lfw_10_per_identity,current_vs_grouping_only,subject_007,10,9 + noise:1,1,False,10,0,True

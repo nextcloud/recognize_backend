@@ -62,14 +62,21 @@ def _git_info(repo: Path) -> dict[str, Any]:
             capture_output=True,
             text=True,
         ).stdout.strip()
-        info["dirty"] = bool(
-            subprocess.run(
-                ["git", "-C", str(repo), "status", "--porcelain"],
-                check=True,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-        )
+        status = subprocess.run(
+            ["git", "-C", str(repo), "status", "--porcelain"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        info["dirty"] = bool(status)
+        info["dirty_files"] = [line for line in status.splitlines() if line.strip()]
+        diff = subprocess.run(
+            ["git", "-C", str(repo), "diff"],
+            check=False,
+            capture_output=True,
+        ).stdout
+        if diff:
+            info["tracked_diff_sha256"] = hashlib.sha256(diff).hexdigest()
         info["describe"] = subprocess.run(
             ["git", "-C", str(repo), "describe", "--tags", "--always", "--dirty"],
             check=False,
@@ -82,18 +89,44 @@ def _git_info(repo: Path) -> dict[str, Any]:
 
 
 def _model_files(deepface_home: Path) -> list[dict[str, Any]]:
+    """Hash only the weights used by the configured active pipeline.
+
+    Older helper versions hashed every file in ``~/.deepface/weights``
+    (several unused 0.5 GB age/gender/race models).  That added minutes of
+    CPU time per extraction process without improving provenance, so the
+    manifest is limited to the active Buffalo_L model directory, the
+    RetinaFace detector weights and an explicitly configured SCRFD model.
+    """
     files: list[dict[str, Any]] = []
-    if not deepface_home.is_dir():
-        return files
-    for path in sorted(deepface_home.rglob("*")):
-        if path.is_file() and path.suffix.lower() in {".onnx", ".h5", ".pb", ".tflite", ".bin"}:
-            files.append(
-                {
-                    "name": str(path.relative_to(deepface_home)),
-                    "size": int(path.stat().st_size),
-                    "sha256": _sha256_file(path),
-                }
-            )
+    candidates: list[Path] = []
+    if deepface_home.is_dir():
+        for name in ("buffalo_l", "retinaface.h5"):
+            path = deepface_home / name
+            if path.is_dir():
+                candidates.extend(sorted(path.rglob("*")))
+            elif path.is_file():
+                candidates.append(path)
+    scrfd_path = os.environ.get("FACE_SCRFD_MODEL_PATH")
+    if scrfd_path:
+        candidates.append(Path(scrfd_path).expanduser())
+    seen: set[Path] = set()
+    for path in candidates:
+        if path in seen or not path.is_file():
+            continue
+        if path.suffix.lower() not in {".onnx", ".h5", ".pb", ".tflite", ".bin"}:
+            continue
+        seen.add(path)
+        try:
+            name = str(path.relative_to(deepface_home))
+        except ValueError:
+            name = str(path)
+        files.append(
+            {
+                "name": name,
+                "size": int(path.stat().st_size),
+                "sha256": _sha256_file(path),
+            }
+        )
     return files
 
 
@@ -104,6 +137,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--output-npz", required=True, help="Output embeddings NPZ path")
     parser.add_argument("--output-status", default=None, help="Optional output JSON status path")
     parser.add_argument("--limit", type=int, default=0, help="Smoke-test aid: process at most N items")
+    parser.add_argument(
+        "--pad-pixels",
+        type=int,
+        default=0,
+        help="Evaluation-only diagnostic: add a neutral gray (128) border of N pixels before detection",
+    )
     return parser.parse_args(argv)
 
 
@@ -132,8 +171,21 @@ def main(argv: list[str] | None = None) -> int:
     items = manifest.get("items", [])
     if args.limit > 0:
         items = items[: args.limit]
+    if args.pad_pixels < 0:
+        raise SystemExit("--pad-pixels must be zero or greater")
+    pad_pixels = int(args.pad_pixels)
 
     engine = FaceRecognitionEngine()
+    try:
+        from face_core.settings_store import (
+            active_detection_policy,
+            active_grouping_margin,
+            active_grouping_threshold,
+            active_recognition_policy,
+        )
+    except Exception:  # noqa: BLE001 - older face revisions lack these helpers
+        active_detection_policy = active_grouping_margin = None
+        active_grouping_threshold = active_recognition_policy = None
     vectors: list[np.ndarray] = []
     labels: list[str] = []
     ids: list[str] = []
@@ -161,10 +213,21 @@ def main(argv: list[str] | None = None) -> int:
             if image is None:
                 record["status"] = "unreadable"
             else:
+                if pad_pixels > 0:
+                    image = np.pad(
+                        image,
+                        ((pad_pixels, pad_pixels), (pad_pixels, pad_pixels), (0, 0)),
+                        mode="constant",
+                        constant_values=128,
+                    )
                 faces = engine.detect_faces(image)
                 record["face_count"] = len(faces)
                 record["multiple_faces"] = len(faces) > 1
                 record["face_boxes"] = [list(map(int, face)) for face in faces]
+                diagnostics = dict(getattr(engine, "last_detection_diagnostics", {}) or {})
+                record["detection_profile"] = diagnostics.get("profile")
+                record["detectors_used"] = list(diagnostics.get("detectors_used") or [])
+                record["detection_passes"] = len(diagnostics.get("passes") or [])
                 if not faces:
                     record["status"] = "no_face"
                 else:
@@ -221,6 +284,15 @@ def main(argv: list[str] | None = None) -> int:
         "configured_detector_backends": list(FACE_DETECTION_BACKENDS),
         "active_detector_backends": active_detector_backends(),
         "active_tiled_detection": active_tiled_detection(),
+        "active_detection_policy": active_detection_policy().to_dict() if active_detection_policy else None,
+        "active_recognition_profile": (
+            active_recognition_policy().name if active_recognition_policy else None
+        ),
+        "active_grouping_threshold": (
+            active_grouping_threshold() if active_grouping_threshold else None
+        ),
+        "active_grouping_margin": active_grouping_margin() if active_grouping_margin else None,
+        "pad_pixels": pad_pixels,
         "deepface_version": getattr(deepface, "__version__", None),
         "opencv_version": getattr(cv2, "__version__", None),
         "numpy_version": np.__version__,

@@ -1,25 +1,37 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Compare recognize_backend with SchBenedikt/face on identical LFW images.
+"""Fair head-to-head comparison of recognize_backend and SchBenedikt/face.
 
-This script combines external embedding caches extracted with both real
-pipelines, evaluates retrieval and all-pairs verification for both systems on
-the same 300-image LFW people sample, compares the production Recognize PHP
-HDBSCAN clustering with the current SchBenedikt/face hybrid grouping (on each
-system's own embeddings and cross-combined), and writes detailed per-identity
-fragmentation diagnostics, tables, charts and a Markdown report.
+The script evaluates both real pipelines on identical images for several
+input variants (for example LFW full frames, exact LFW center crops, padded
+diagnostic crops and a 10-images-per-identity sample), using the grouping
+defaults recorded in the external extraction provenance.  It writes JSON/CSV
+results, charts and a detailed Markdown report.
 
-Example::
+Input is a JSON specification::
 
-    .venv/bin/python scripts/compare_face_systems.py \
-        --recognize-manifest evaluation/results/lfw_people_seed2026/manifest.json \
-        --recognize-summary evaluation/results/lfw_people_seed2026/summary.json \
-        --recognize-npz /path/to/lfw_people_full_frame_embeddings.npz \
-        --schbenedikt-npz /path/to/schbenedikt_lfw_people_full_frame_embeddings.npz \
-        --schbenedikt-status /path/to/schbenedikt_lfw_people_full_frame_embeddings_status.json \
-        --recognize-root ../recognize \
-        --run-name lfw_system_comparison_seed2026
+    {
+      "variants": [
+        {
+          "key": "lfw_full",
+          "label": "LFW full frame 250x250",
+          "description": "...",
+          "manifest": "evaluation/results/lfw_people_redo2026/manifest.json",
+          "recognize_npz": "/path/cache/lfw_full.npz",
+          "recognize_summary": "evaluation/results/lfw_people_redo2026/summary.json",
+          "sch_npz": "/path/cache/sch_lfw_full.npz",
+          "sch_status": "/path/cache/sch_lfw_full_status.json",
+          "pad_pixels": 0,
+          "run_grouping": true,
+          "include_in_framing": true,
+          "diagnostic_only": false
+        }
+      ]
+    }
+
+Run from the recognize_backend repository root.  External datasets, model
+weights and embedding caches stay outside git.
 """
 
 from __future__ import annotations
@@ -29,7 +41,7 @@ import json
 import os
 import subprocess
 import sys
-from collections import Counter
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -56,7 +68,6 @@ from evaluation.clustering.schbenedikt_hybrid import (  # noqa: E402
 from evaluation.comparison import (  # noqa: E402
     clustering_bundle,
     evaluate_vector_system,
-    format_group_sizes,
 )
 from evaluation.reporting import (  # noqa: E402
     atomic_write_json,
@@ -104,78 +115,7 @@ RUN_SUMMARY_KEYS = [
 ]
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--recognize-manifest", required=True)
-    parser.add_argument("--recognize-summary", default=None)
-    parser.add_argument("--recognize-npz", required=True)
-    parser.add_argument("--schbenedikt-npz", required=True)
-    parser.add_argument("--schbenedikt-status", required=True)
-    parser.add_argument("--recognize-root", default=None)
-    parser.add_argument("--output-dir", default="evaluation/results")
-    parser.add_argument("--run-name", default="lfw_system_comparison_seed2026")
-    parser.add_argument("--threshold", type=float, default=0.4)
-    parser.add_argument("--crop-diagnostic-summary", default=None)
-    parser.add_argument("--crop-padded-summary", default=None)
-    parser.add_argument("--cfp-diagnostic-summary", default=None)
-    parser.add_argument("--cfp-padded-summary", default=None)
-    parser.add_argument("--skip-plots", action="store_true")
-    parser.add_argument("--skip-sweeps", action="store_true")
-    return parser.parse_args(argv)
-
-
-def _resolve_recognize_root(argument: str | None) -> str:
-    candidates: list[str | None] = [argument, os.environ.get("RECOGNIZE_APP_ROOT")]
-    for relative in ("recognize", "../recognize"):
-        candidate = (_REPO_ROOT / relative).resolve()
-        if candidate.is_dir():
-            candidates.append(str(candidate))
-    for candidate in candidates:
-        if not candidate:
-            continue
-        root = Path(candidate).expanduser().resolve()
-        if (root / "vendor" / "autoload.php").is_file():
-            return str(root)
-    raise SystemExit(
-        "Nextcloud Recognize checkout not found. Pass --recognize-root or set RECOGNIZE_APP_ROOT "
-        "to a checkout containing vendor/autoload.php."
-    )
-
-
-def _load_npz(path: str | Path) -> tuple[np.ndarray, list[str], list[str], dict[str, Any]]:
-    with np.load(Path(path).expanduser(), allow_pickle=False) as archive:
-        if "vectors" not in archive.files or "labels" not in archive.files:
-            raise SystemExit(f"{path} is not an evaluation embeddings cache")
-        vectors = np.asarray(archive["vectors"], dtype=np.float32)
-        labels = [str(value) for value in archive["labels"].tolist()]
-        ids = (
-            [str(value) for value in archive["ids"].tolist()]
-            if "ids" in archive.files
-            else [str(index) for index in range(len(labels))]
-        )
-        metadata: dict[str, Any] = {}
-        if "metadata" in archive.files:
-            raw = archive["metadata"]
-            try:
-                metadata = json.loads(str(raw.item() if getattr(raw, "ndim", 0) == 0 else raw))
-            except Exception:  # noqa: BLE001
-                metadata = {}
-    return vectors, labels, ids, metadata
-
-
-def _git_commit() -> str | None:
-    try:
-        return subprocess.run(
-            ["git", "-C", str(_REPO_ROOT), "rev-parse", "HEAD"],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-    except Exception:  # noqa: BLE001
-        return None
-
-
-def _pct(value: float | None, digits: int = 2) -> str:
+def _pct(value: Any, digits: int = 2) -> str:
     if value is None:
         return "n/a"
     return f"{100.0 * float(value):.{digits}f}%"
@@ -194,82 +134,107 @@ def _num(value: Any, digits: int = 4) -> str:
         return str(value)
 
 
-def _aligned_system(
-    manifest_items: list[dict[str, Any]],
-    vectors: np.ndarray,
-    labels: list[str],
-    ids: list[str],
-) -> dict[str, Any]:
-    by_id = {
-        str(item_id): np.asarray(vector, dtype=np.float32)
-        for item_id, vector in zip(ids, vectors)
-    }
+def _git_state(repo: Path) -> dict[str, Any]:
+    state: dict[str, Any] = {}
+    try:
+        state["commit"] = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        status = subprocess.run(
+            ["git", "-C", str(repo), "status", "--porcelain"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        state["dirty"] = bool(status)
+        state["dirty_files"] = [line for line in status.splitlines() if line.strip()]
+    except Exception:  # noqa: BLE001
+        pass
+    return state
+
+
+def _resolve_recognize_root(argument: str | None) -> str:
+    candidates: list[str | None] = [argument, os.environ.get("RECOGNIZE_APP_ROOT")]
+    for relative in ("recognize", "../recognize"):
+        candidate = (_REPO_ROOT / relative).resolve()
+        if candidate.is_dir():
+            candidates.append(str(candidate))
+    for candidate in candidates:
+        if not candidate:
+            continue
+        root = Path(candidate).expanduser().resolve()
+        if (root / "vendor" / "autoload.php").is_file():
+            return str(root)
+    raise SystemExit("Nextcloud Recognize checkout not found (needs vendor/autoload.php).")
+
+
+def _load_npz(path: str | Path) -> tuple[np.ndarray, list[str], list[str], dict[str, Any]]:
+    with np.load(Path(path).expanduser(), allow_pickle=False) as archive:
+        vectors = np.asarray(archive["vectors"], dtype=np.float32)
+        labels = [str(value) for value in archive["labels"].tolist()]
+        ids = (
+            [str(value) for value in archive["ids"].tolist()]
+            if "ids" in archive.files
+            else [str(index) for index in range(len(labels))]
+        )
+        metadata: dict[str, Any] = {}
+        if "metadata" in archive.files:
+            raw = archive["metadata"]
+            try:
+                metadata = json.loads(str(raw.item() if getattr(raw, "ndim", 0) == 0 else raw))
+            except Exception:  # noqa: BLE001
+                metadata = {}
+    return vectors, labels, ids, metadata
+
+
+def _align(manifest_items: list[dict[str, Any]], vectors: np.ndarray, labels: list[str], ids: list[str]) -> dict[str, Any]:
+    by_id = {str(item_id): np.asarray(vector, dtype=np.float32) for item_id, vector in zip(ids, vectors)}
     label_by_id = {str(item_id): str(label) for item_id, label in zip(ids, labels)}
-    selected_ids: list[str] = []
-    selected_labels: list[str] = []
-    selected_vectors: list[np.ndarray] = []
+    out_ids: list[str] = []
+    out_labels: list[str] = []
+    out_vectors: list[np.ndarray] = []
     for item in manifest_items:
         item_id = str(item["id"])
         if item_id in by_id:
-            selected_ids.append(item_id)
-            selected_labels.append(label_by_id.get(item_id, str(item.get("label"))))
-            selected_vectors.append(by_id[item_id])
-    matrix = (
-        np.stack(selected_vectors).astype(np.float32)
-        if selected_vectors
-        else np.zeros((0, 512), dtype=np.float32)
-    )
-    return {"ids": selected_ids, "labels": selected_labels, "vectors": matrix}
+            out_ids.append(item_id)
+            out_labels.append(label_by_id.get(item_id, str(item.get("label"))))
+            out_vectors.append(by_id[item_id])
+    matrix = np.stack(out_vectors).astype(np.float32) if out_vectors else np.zeros((0, 512), dtype=np.float32)
+    return {"ids": out_ids, "labels": out_labels, "vectors": matrix}
 
 
-def _subset_system(system: dict[str, Any], keep_ids: set[str]) -> dict[str, Any]:
+def _subset(system: dict[str, Any], keep: set[str]) -> dict[str, Any]:
     ids: list[str] = []
     labels: list[str] = []
     vectors: list[np.ndarray] = []
     for item_id, label, vector in zip(system["ids"], system["labels"], system["vectors"]):
-        if item_id in keep_ids:
+        if item_id in keep:
             ids.append(item_id)
             labels.append(label)
             vectors.append(vector)
-    matrix = (
-        np.stack(vectors).astype(np.float32) if vectors else np.zeros((0, 512), dtype=np.float32)
-    )
+    matrix = np.stack(vectors).astype(np.float32) if vectors else np.zeros((0, 512), dtype=np.float32)
     return {"ids": ids, "labels": labels, "vectors": matrix}
 
 
-def _system_processing_row(
-    name: str,
-    scope: str,
-    processing: dict[str, Any],
-    evaluation: dict[str, Any],
-    threshold: float,
-) -> dict[str, Any]:
+def _system_row(name: str, processing: dict[str, Any], evaluation: dict[str, Any], threshold: float) -> dict[str, Any]:
     retrieval = evaluation["retrieval"]
     verification = evaluation["verification"]
-    tar_far = {float(row["target_far"]): row for row in verification.get("tar_at_far") or []}
     sweep = verification.get("threshold_sweep") or []
     at_threshold = next(
-        (
-            row
-            for row in sweep
-            if abs(float(row.get("cosine_threshold", -1.0)) - threshold) < 1e-9
-        ),
+        (row for row in sweep if abs(float(row.get("cosine_threshold", -1.0)) - threshold) < 1e-9),
         {},
     )
+    tar_far = {float(row["target_far"]): row for row in verification.get("tar_at_far") or []}
+    considered = processing.get("images_considered")
+    embedded = processing.get("images_embedded")
     return {
         "system": name,
-        "scope": scope,
-        "images_considered": processing.get("images_considered"),
-        "images_embedded": processing.get("images_embedded"),
-        "detection_coverage": (
-            processing.get("images_embedded", 0) / processing.get("images_considered")
-            if processing.get("images_considered")
-            else None
-        ),
+        "images_considered": considered,
+        "images_embedded": embedded,
+        "detection_coverage": (embedded / considered) if considered else None,
         "no_face": processing.get("no_face"),
+        "multiple_faces": processing.get("multiple_faces"),
         "unreadable": processing.get("unreadable"),
         "embedding_errors": processing.get("embedding_errors"),
-        "multiple_faces": processing.get("multiple_faces"),
         "elapsed_seconds": processing.get("elapsed_seconds"),
         "retrieval_queries": retrieval.get("queries"),
         "top1": retrieval.get("top1"),
@@ -287,14 +252,8 @@ def _system_processing_row(
         "tar_at_threshold": at_threshold.get("true_accept_rate"),
         "far_at_threshold": at_threshold.get("false_accept_rate"),
         "balanced_accuracy_at_threshold": (
-            (
-                float(at_threshold.get("true_accept_rate", 0.0))
-                + 1.0
-                - float(at_threshold.get("false_accept_rate", 0.0))
-            )
-            / 2.0
-            if at_threshold.get("true_accept_rate") is not None
-            else None
+            (float(at_threshold.get("true_accept_rate", 0.0)) + 1.0 - float(at_threshold.get("false_accept_rate", 0.0))) / 2.0
+            if at_threshold.get("true_accept_rate") is not None else None
         ),
         "tar_at_far_1pct": (tar_far.get(0.01) or {}).get("tar"),
         "far_observed_at_far_1pct": (tar_far.get(0.01) or {}).get("observed_far"),
@@ -307,97 +266,54 @@ def _clustering_config(
     *,
     name: str,
     system: str,
-    scope: str,
     kind: str,
     algorithm: str,
-    system_data: dict[str, Any],
-    labels: list[Any],
+    data: dict[str, Any],
     recognize_root: str,
+    threshold: float,
+    margin: float,
 ) -> dict[str, Any]:
-    n = len(system_data["vectors"])
+    n = len(data["vectors"])
     if algorithm == "recognize_hdbscan":
         result = recognize_hdbscan(
-            system_data["vectors"],
+            data["vectors"],
             min_cluster_size=recognize_min_cluster_size(max(n, 1)),
             min_sample_size=recognize_min_sample_size(max(n, 1)),
             min_cluster_separation=RECOGNIZE_TASKPROCESSING_MIN_CLUSTER_SEPARATION,
             max_edge_length=RECOGNIZE_TASKPROCESSING_MAX_CLUSTER_EDGE_LENGTH,
             recognize_root=recognize_root,
         )
-        parameters = {
-            **result.get("parameters", {}),
-        }
-        runtime = result.get("runtime", {})
-        implementation = result.get("implementation", {})
+        parameters = dict(result.get("parameters") or {})
+        implementation = result.get("implementation")
     elif algorithm == "schbenedikt_hybrid":
         result = run_schbenedikt_hybrid(
-            system_data["ids"],
-            system_data["vectors"],
-            threshold=DEFAULT_GROUPING_THRESHOLD,
-            margin=DEFAULT_GROUPING_MARGIN,
-            core_min_size=DEFAULT_CORE_MIN_SIZE,
+            data["ids"], data["vectors"],
+            threshold=threshold, margin=margin, core_min_size=DEFAULT_CORE_MIN_SIZE,
         )
-        parameters = result.get("parameters", {})
-        runtime = result.get("runtime", {})
+        parameters = dict(result.get("parameters") or {})
         implementation = result.get("implementation")
     else:
-        raise ValueError(f"Unknown clustering algorithm: {algorithm}")
-    bundle = clustering_bundle(labels, result["labels"])
-    metrics = bundle["metrics"]
-    diagnostics = bundle["diagnostics"]
+        raise ValueError(algorithm)
+    bundle = clustering_bundle(data["labels"], result["labels"])
     return {
         "name": name,
         "system": system,
-        "scope": scope,
         "kind": kind,
         "algorithm": algorithm,
         "implementation": implementation,
         "parameters": parameters,
-        "runtime": runtime,
-        "metrics": metrics,
-        "diagnostics": diagnostics,
+        "runtime": result.get("runtime") or {},
+        "metrics": bundle["metrics"],
+        "diagnostics": bundle["diagnostics"],
         "labels": result["labels"],
     }
 
 
-def _threshold_sweep(
-    system_name: str,
-    system_data: dict[str, Any],
-    labels: list[Any],
-    thresholds: list[float],
-) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    for threshold in thresholds:
-        result = run_schbenedikt_hybrid(
-            system_data["ids"],
-            system_data["vectors"],
-            threshold=threshold,
-            margin=DEFAULT_GROUPING_MARGIN,
-            core_min_size=DEFAULT_CORE_MIN_SIZE,
-        )
-        bundle = clustering_bundle(labels, result["labels"])
-        combined = {**bundle["metrics"], **bundle["diagnostics"]["summary"]}
-        row = {
-            "system": system_name,
-            "algorithm": "schbenedikt_hybrid",
-            "threshold": threshold,
-            "margin": DEFAULT_GROUPING_MARGIN,
-            "core_min_size": DEFAULT_CORE_MIN_SIZE,
-        }
-        row.update({key: combined.get(key) for key in RUN_SUMMARY_KEYS})
-        rows.append(row)
-    return rows
-
-
-def _build_examples(
-    current_rows: list[dict[str, Any]],
-    new_rows: list[dict[str, Any]],
-    limit: int = 12,
-) -> list[dict[str, Any]]:
-    new_by_identity = {row["identity"]: row for row in new_rows}
+def _examples(current_rows: list[dict[str, Any]], improved_rows: list[dict[str, Any]], limit: int = 12) -> list[dict[str, Any]]:
+    other_by_identity = {row["identity"]: row for row in improved_rows}
     candidates: list[dict[str, Any]] = []
     for row in current_rows:
-        other = new_by_identity.get(row["identity"])
+        other = other_by_identity.get(row["identity"])
         if other is None:
             continue
         if row["intact_single_group"] and other["intact_single_group"]:
@@ -408,45 +324,32 @@ def _build_examples(
             + int(row["all_faces_ungrouped"]) * 20
             + int(not other["intact_single_group"]) * 3
         )
-        candidates.append(
-            {
-                "severity": severity,
-                "current_fragmented": row["fragmented"],
-                "improved": row["fragmented"] and other["intact_single_group"],
-                "identity": row["identity"],
-                "faces": max(int(row["faces"]), int(other["faces"])),
-                "current": {
-                    "faces": row["faces"],
-                    "predicted_groups_excluding_noise": row["predicted_groups_excluding_noise"],
-                    "noise_points": row["noise_points"],
-                    "group_sizes": row["group_sizes"],
-                    "group_sizes_list": row["group_sizes_list"],
-                    "intact_single_group": row["intact_single_group"],
-                },
-                "new": {
-                    "faces": other["faces"],
-                    "predicted_groups_excluding_noise": other["predicted_groups_excluding_noise"],
-                    "noise_points": other["noise_points"],
-                    "group_sizes": other["group_sizes"],
-                    "group_sizes_list": other["group_sizes_list"],
-                    "intact_single_group": other["intact_single_group"],
-                },
-            }
-        )
-    candidates.sort(
-        key=lambda item: (
-            -int(item["severity"]),
-            -int(item["current_fragmented"]),
-            str(item["identity"]),
-        )
-    )
-    # Prefer examples that show a current problem and are either improved or
-    # clearly illustrate fragmentation.
-    improved = [item for item in candidates if item["improved"]]
-    fragmented = [item for item in candidates if item["current_fragmented"]]
+        candidates.append({
+            "severity": severity,
+            "improved": bool(row["fragmented"] and other["intact_single_group"]),
+            "identity": row["identity"],
+            "faces": max(int(row["faces"]), int(other["faces"])),
+            "current": {
+                "faces": row["faces"],
+                "predicted_groups_excluding_noise": row["predicted_groups_excluding_noise"],
+                "noise_points": row["noise_points"],
+                "group_sizes": row["group_sizes"],
+                "group_sizes_list": row["group_sizes_list"],
+                "intact_single_group": row["intact_single_group"],
+            },
+            "new": {
+                "faces": other["faces"],
+                "predicted_groups_excluding_noise": other["predicted_groups_excluding_noise"],
+                "noise_points": other["noise_points"],
+                "group_sizes": other["group_sizes"],
+                "group_sizes_list": other["group_sizes_list"],
+                "intact_single_group": other["intact_single_group"],
+            },
+        })
+    candidates.sort(key=lambda item: (-item["severity"], -int(item["improved"]), item["identity"]))
     selected: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for item in improved + fragmented + candidates:
+    for item in candidates:
         if item["identity"] in seen:
             continue
         selected.append(item)
@@ -456,1105 +359,729 @@ def _build_examples(
     return selected
 
 
-def _write_report(
-    *,
-    path: Path,
-    run_name: str,
-    summary: dict[str, Any],
-) -> None:
-    lines: list[str] = [f"# Head-to-head face system comparison: `{run_name}`", ""]
-    lines.append(f"- Generated (UTC): {summary['generated_at_utc']}")
-    lines.append(f"- Dataset: {summary['dataset']['description']} ({summary['dataset']['items']} images, {summary['dataset']['identities']} identities, seed {summary['dataset']['seed']})")
-    lines.append(f"- Threshold for TAR/FAR: {summary['threshold']}")
-    lines.append(f"- Scope: diagnostic on the same {summary['dataset']['items']}-image sample; not a guarantee for other collections.")
-    lines.append("")
-
-    system_rows = summary["system_rows"]
-    current_row = next(row for row in system_rows if row["scope"] == "end_to_end" and row["system"] == "recognize_backend")
-    new_row = next(row for row in system_rows if row["scope"] == "end_to_end" and row["system"] == "SchBenedikt/face")
-    common_rows = [row for row in system_rows if row["scope"] == "common_subset"]
-    current_common = next(row for row in common_rows if row["system"] == "recognize_backend")
-    new_common = next(row for row in common_rows if row["system"] == "SchBenedikt/face")
-
-    clustering_rows = summary["clustering_rows"]
-    current_cluster = next(row for row in clustering_rows if row["kind"] == "current")
-    hybrid_on_current = next(row for row in clustering_rows if row["kind"] == "grouping_only_improvement")
-    new_cluster = next(row for row in clustering_rows if row["kind"] == "new")
-    common_current_cluster = next(row for row in clustering_rows if row["kind"] == "current_common")
-    common_new_cluster = next(row for row in clustering_rows if row["kind"] == "new_common")
-
-    lines.append("## Executive summary")
-    lines.append("")
-    lines.append(
-        f"- **Detection / embedding:** `recognize_backend` embeds {current_row['images_embedded']}/{current_row['images_considered']} images "
-        f"({_pct(current_row['detection_coverage'], 1)}), `SchBenedikt/face` embeds {new_row['images_embedded']}/{new_row['images_considered']} "
-        f"({_pct(new_row['detection_coverage'], 1)})."
-    )
-    lines.append(
-        f"- **Retrieval Top-1:** current {_pct(current_row['top1'])} vs. new {_pct(new_row['top1'])}; "
-        f"verification AUC {_num(current_row['auc'])} vs. {_num(new_row['auc'])}; "
-        f"EER {_pct(current_row['eer'])} vs. {_pct(new_row['eer'])}."
-    )
-    lines.append(
-        f"- **Grouping (end-to-end):** current keeps {current_cluster['diagnostics']['summary']['identities_intact_single_group']}/{current_cluster['diagnostics']['summary']['identities']} "
-        f"identities in exactly one group (no ungrouped faces); new keeps "
-        f"{new_cluster['diagnostics']['summary']['identities_intact_single_group']}/{new_cluster['diagnostics']['summary']['identities']}."
-    )
-    lines.append(
-        f"- **Unclustered / noise:** current has {current_cluster['diagnostics']['summary']['noise_points']} "
-        f"{'face' if current_cluster['diagnostics']['summary']['noise_points'] == 1 else 'faces'} "
-        f"({_pct(current_cluster['diagnostics']['summary']['noise_rate'])}); new has {new_cluster['diagnostics']['summary']['noise_points']} "
-        f"({_pct(new_cluster['diagnostics']['summary']['noise_rate'])})."
-    )
-    lines.append(
-        f"- **False-merge clusters:** current {current_cluster['diagnostics']['summary']['false_merge_clusters']}, "
-        f"new {new_cluster['diagnostics']['summary']['false_merge_clusters']}."
-    )
-    lines.append(
-        f"- **Grouping-only change (current embeddings + SchBenedikt/face hybrid grouper):** "
-        f"pairwise F1 {_num(current_cluster['metrics'].get('pairwise_f1'))} → {_num(hybrid_on_current['metrics'].get('pairwise_f1'))}, "
-        f"intact identities {current_cluster['diagnostics']['summary']['identities_intact_single_group']} → "
-        f"{hybrid_on_current['diagnostics']['summary']['identities_intact_single_group']}, "
-        f"noise {current_cluster['diagnostics']['summary']['noise_points']} → "
-        f"{hybrid_on_current['diagnostics']['summary']['noise_points']}."
-    )
-    lines.append("")
-
-    lines.append("## 1. Exact detection and embedding comparison")
-    lines.append("")
-    lines.append(f"### 1.1 End-to-end on the same {summary['dataset']['items']}-image sample")
-    lines.append("")
-    end_to_end_rows = [row for row in system_rows if row["scope"] == "end_to_end"]
-    lines.append(
-        markdown_table(
-            [
-                "System",
-                "Images embedded",
-                "Coverage",
-                "No face",
-                "Multiple faces",
-                "Retrieval Top-1",
-                "Top-5",
-                "MRR",
-                "mAP",
-                "AUC",
-                "AP",
-                "EER",
-                "EER-Threshold",
-                "TAR@0.4",
-                "FAR@0.4",
-                f"TAR@FAR1%",
-                f"TAR@FAR0.1%",
-            ],
-            [
-                [
-                    row["system"],
-                    f"{row['images_embedded']}/{row['images_considered']}",
-                    _pct(row["detection_coverage"], 1),
-                    row["no_face"],
-                    row["multiple_faces"],
-                    _pct(row["top1"]),
-                    _pct(row["top5"]),
-                    _num(row["mrr"]),
-                    _num(row["map"]),
-                    _num(row["auc"]),
-                    _num(row["average_precision"]),
-                    _pct(row["eer"]),
-                    _num(row["eer_threshold"]),
-                    _pct(row["tar_at_threshold"]),
-                    _pct(row["far_at_threshold"], 3),
-                    _pct(row["tar_at_far_1pct"]),
-                    _pct(row["tar_at_far_0_1pct"]),
-                ]
-                for row in end_to_end_rows
-            ],
-        )
-    )
-    lines.append("")
-    lines.append("### 1.2 Common embedded images only (isolates embedding quality)")
-    lines.append("")
-    lines.append(
-        f"Both systems embedded the same {current_common['images_embedded']} images together "
-        f"({current_common['same_pairs']} same-identity pairs, {current_common['different_pairs']} different-identity pairs)."
-    )
-    lines.append("")
-    lines.append(
-        markdown_table(
-            [
-                "System",
-                "Images",
-                "Retrieval Top-1",
-                "Top-5",
-                "MRR",
-                "mAP",
-                "AUC",
-                "AP",
-                "EER",
-                "TAR@0.4",
-                "FAR@0.4",
-                "TAR@FAR1%",
-            ],
-            [
-                [
-                    row["system"],
-                    row["images_embedded"],
-                    _pct(row["top1"]),
-                    _pct(row["top5"]),
-                    _num(row["mrr"]),
-                    _num(row["map"]),
-                    _num(row["auc"]),
-                    _num(row["average_precision"]),
-                    _pct(row["eer"]),
-                    _pct(row["tar_at_threshold"]),
-                    _pct(row["far_at_threshold"], 3),
-                    _pct(row["tar_at_far_1pct"]),
-                ]
-                for row in common_rows
-            ],
-        )
-    )
-    lines.append("")
-    lines.append("Charts:")
-    lines.append("")
-    lines.append("![System metric comparison](system_metric_comparison.png)")
-    lines.append("")
-    lines.append("![Verification comparison](verification_comparison.png)")
-    lines.append("")
-
-    lines.append("## 2. Grouping: current groups vs. new groups")
-    lines.append("")
-    lines.append(
-        "Current = `recognize_backend` embeddings + PHP HDBSCAN from Nextcloud Recognize "
-        f"(min_cluster_separation={RECOGNIZE_TASKPROCESSING_MIN_CLUSTER_SEPARATION}, "
-        f"max_edge_length={RECOGNIZE_TASKPROCESSING_MAX_CLUSTER_EDGE_LENGTH}). "
-        "New = `SchBenedikt/face` embeddings + hybrid grouper "
-        f"(threshold={DEFAULT_GROUPING_THRESHOLD}, margin={DEFAULT_GROUPING_MARGIN}, core_min_size={DEFAULT_CORE_MIN_SIZE}). "
-        "The two cross-combinations and the common image subset are also listed."
-    )
-    lines.append("")
-    lines.append(
-        markdown_table(
-            [
-                "Configuration",
-                "Scope",
-                "Points",
-                "Clusters",
-                "Noise",
-                "Pairwise P",
-                "Pairwise R",
-                "Pairwise F1",
-                "BCubed F1",
-                "ARI",
-                "Intact identities",
-                "Clean intact (no false merge)",
-                "Split into 2+ groups",
-                "With ungrouped faces",
-                "False-merge clusters",
-            ],
-            [
-                [
-                    row["name"],
-                    row["scope"],
-                    row["metrics"]["points"],
-                    row["metrics"]["predicted_clusters_excluding_noise"],
-                    _pct(row["diagnostics"]["summary"]["noise_rate"]),
-                    _num(row["metrics"]["pairwise_precision"]),
-                    _num(row["metrics"]["pairwise_recall"]),
-                    _num(row["metrics"]["pairwise_f1"]),
-                    _num(row["metrics"]["bcubed_f1"]),
-                    _num(row["metrics"]["ari"]),
-                    f"{row['diagnostics']['summary']['identities_intact_single_group']}/{row['diagnostics']['summary']['identities']}",
-                    f"{row['diagnostics']['summary']['identities_clean_single_group']}/{row['diagnostics']['summary']['identities']}",
-                    row["diagnostics"]["summary"]["identities_split_into_multiple_groups"],
-                    row["diagnostics"]["summary"]["identities_with_ungrouped_faces"],
-                    row["diagnostics"]["summary"]["false_merge_clusters"],
-                ]
-                for row in clustering_rows
-            ],
-        )
-    )
-    lines.append("")
-    lines.append("![Grouping outcomes](grouping_outcome_comparison.png)")
-    lines.append("")
-    lines.append("![Clustering metric comparison](clustering_metric_comparison.png)")
-    lines.append("")
-
-    lines.append("## 3. Failure case: same person → multiple groups / ungrouped faces")
-    lines.append("")
-    lines.append(
-        "The following tables and charts name the exact identities where one person was spread "
-        "across multiple detected groups or not grouped at all (noise). "
-        "Columns: `groups` = number of groups excluding noise; `grouping` = group sizes plus `noise:n`; "
-        "`intact` = all faces in exactly one group and no noise."
-    )
-    lines.append("")
-    examples = summary["identity_examples"]
-    if examples:
-        lines.append(
-            markdown_table(
-                [
-                    "Identity",
-                    "Faces",
-                    "current: groups",
-                    "current: noise",
-                    "current: grouping",
-                    "new: groups",
-                    "new: noise",
-                    "new: grouping",
-                    "current intact?",
-                    "new intact?",
-                ],
-                [
-                    [
-                        item["identity"],
-                        item["faces"],
-                        item["current"]["predicted_groups_excluding_noise"],
-                        item["current"]["noise_points"],
-                        item["current"]["group_sizes"],
-                        item["new"]["predicted_groups_excluding_noise"],
-                        item["new"]["noise_points"],
-                        item["new"]["group_sizes"],
-                        _num(item["current"]["intact_single_group"]),
-                        _num(item["new"]["intact_single_group"]),
-                    ]
-                    for item in examples
-                ],
-            )
-        )
-        lines.append("")
-        lines.append("![Worst identity grouping examples](identity_grouping_examples.png)")
-        lines.append("")
-        lines.append(
-            "The full per-identity list for all configurations is in "
-            "`per_identity_grouping_diagnostics.csv`."
-        )
-        lines.append("")
-
-    if summary.get("threshold_sweep"):
-        lines.append("## 4. Threshold sensitivity of the hybrid grouper")
-        lines.append("")
-        lines.append(
-            "Exploratory (not intended for tuning on this sample): variants of the "
-            "SchBenedikt/face hybrid grouper at different `threshold` values on both "
-            "embedding sets. Shows whether the improvement depends on one single threshold."
-        )
-        lines.append("")
-        selected_thresholds = [0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55]
-        sweep_rows = [
-            row
-            for row in summary["threshold_sweep"]
-            if any(abs(float(row["threshold"]) - value) < 1e-9 for value in selected_thresholds)
-        ]
-        lines.append(
-            markdown_table(
-                [
-                    "Embeddings",
-                    "Threshold",
-                    "Clusters",
-                    "Noise",
-                    "Pairwise F1",
-                    "BCubed F1",
-                    "ARI",
-                    "Intact identities",
-                    "Split into 2+ groups",
-                    "With ungrouped faces",
-                ],
-                [
-                    [
-                        row["system"],
-                        _num(row["threshold"], 2),
-                        row.get("predicted_clusters_excluding_noise"),
-                        _pct(row.get("noise_rate")),
-                        _num(row.get("pairwise_f1")),
-                        _num(row.get("bcubed_f1")),
-                        _num(row.get("ari")),
-                        row.get("identities_intact_single_group"),
-                        row.get("identities_split_into_multiple_groups"),
-                        row.get("identities_with_ungrouped_faces"),
-                    ]
-                    for row in sweep_rows
-                ],
-            )
-        )
-        lines.append("")
-
-    if summary.get("framing_rows"):
-        lines.append("## 4b. Tight crops vs. padding: the largest detection gap")
-        lines.append("")
-        lines.append(
-            "Tight crops (125×94 LFW crops or CFP profile images) almost completely fail SCRFD detection without a border. "
-            "A 64 px border is not active in production yet, but shows the potential. "
-            "Rows with `diagnostic_only=yes` are explicitly diagnostic, not a production setting."
-        )
-        lines.append("")
-        lines.append(
-            markdown_table(
-                [
-                    "Variant",
-                    "Images embedded",
-                    "Coverage",
-                    "Retrieval Top-1",
-                    "AUC",
-                    "EER",
-                    "Diagnostic only?",
-                ],
-                [
-                    [
-                        row["label"],
-                        f"{row['images_embedded']}/{row['images_considered']}",
-                        _pct(row["detection_coverage"], 1),
-                        _pct(row.get("top1")),
-                        _num(row.get("auc")),
-                        _pct(row.get("eer")),
-                        _num(bool(row.get("diagnostic_only"))),
-                    ]
-                    for row in summary["framing_rows"]
-                ],
-            )
-        )
-        lines.append("")
-        lines.append("![Detection coverage by framing](detection_framing_comparison.png)")
-        lines.append("")
-
-    lines.append("## 5. Concrete improvement tips (with measured effect)")
-    lines.append("")
-    tips = summary["tips"]
-    for index, tip in enumerate(tips, start=1):
-        lines.append(f"### Tip {index}: {tip['title']}")
-        lines.append("")
-        lines.append(tip["body"])
-        lines.append("")
-
-    lines.append("## 6. Reproduction and artifacts")
-    lines.append("")
-    lines.append("```bash")
-    for command in summary["commands"]:
-        lines.append(command)
-    lines.append("```")
-    lines.append("")
-    lines.append("Artifacts in this directory: " + ", ".join(f"`{name}`" for name in summary["artifacts"]))
-    lines.append("")
-    lines.append("## Limitations and fairness notes")
-    lines.append("")
-    lines.append(
-        f"- The sample covers {summary['dataset']['items']} images of {summary['dataset']['identities']} identities (seed {summary['dataset']['seed']}). "
-        "It is a diagnostic subset, not an official certified benchmark."
-    )
-    lines.append(
-        "- Both pipelines use different detectors/alignment (SCRFD-10G + InsightFace vs. DeepFace RetinaFace-first + DeepFace alignment) "
-        "and slightly different model weights; the common image subset isolates embedding quality, the end-to-end row shows the overall system."
-    )
-    lines.append(
-        "- Clustering metrics treat noise as singletons; `noise_rate` and `identities_with_ungrouped_faces` report noise separately."
-    )
-    lines.append(
-        "- The hybrid grouper evaluation ports the current SchBenedikt/face algorithm without user-feedback constraints (none exist in this evaluation sample)."
-    )
-    lines.append(
-        "- All measurements ran on a CPU (no GPU available); timings are a rough guide only."
-    )
-    lines.append("")
-    atomic_write_text(path, "\n".join(lines) + "\n")
+def _compact_example(examples: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows = []
+    for item in examples:
+        rows.append({
+            "identity": item["identity"],
+            "faces": item["faces"],
+            "current_grouping": item["current"]["group_sizes"],
+            "current_noise_points": item["current"]["noise_points"],
+            "current_intact_single_group": item["current"]["intact_single_group"],
+            "new_grouping": item["new"]["group_sizes"],
+            "new_noise_points": item["new"]["noise_points"],
+            "new_intact_single_group": item["new"]["intact_single_group"],
+        })
+    return rows
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = parse_args(argv)
-    manifest = json.loads(Path(args.recognize_manifest).expanduser().read_text(encoding="utf-8"))
-    manifest_items = manifest.get("items") or []
-    if not manifest_items:
-        raise SystemExit("Manifest contains no items")
-    recognize_summary = {}
-    if args.recognize_summary:
-        recognize_summary = json.loads(Path(args.recognize_summary).expanduser().read_text(encoding="utf-8"))
-
-    recognize_vectors, recognize_labels, recognize_ids, recognize_metadata = _load_npz(args.recognize_npz)
-    new_vectors, new_labels, new_ids, new_metadata = _load_npz(args.schbenedikt_npz)
-    new_status = json.loads(Path(args.schbenedikt_status).expanduser().read_text(encoding="utf-8"))
-    new_provenance = new_status.get("provenance") or {}
-    new_records = new_status.get("records") or []
-
-    manifest_by_id = {str(item["id"]): item for item in manifest_items}
-    recognize_system = _aligned_system(manifest_items, recognize_vectors, recognize_labels, recognize_ids)
-    new_system = _aligned_system(manifest_items, new_vectors, new_labels, new_ids)
-
-    # Processing counters on the identical 300-image manifest.
-    recognize_processing = dict(recognize_summary.get("processing") or {})
-    if not recognize_processing:
-        recognize_processing = {
-            "images_considered": len(manifest_items),
-            "images_embedded": len(recognize_system["ids"]),
-            "identities_embedded": len({str(label) for label in recognize_system["labels"]}),
-            "no_face": len(manifest_items) - len(recognize_system["ids"]),
-            "unreadable": 0,
-            "embedding_errors": 0,
-            "multiple_faces": None,
-        }
-    # Count multiple faces from the recognize manifest/cache metadata if present.
-    if recognize_processing.get("images_considered") is None:
-        recognize_processing["images_considered"] = len(manifest_items)
-    if recognize_processing.get("images_embedded") is None:
-        recognize_processing["images_embedded"] = len(recognize_system["ids"])
-    if recognize_processing.get("no_face") is None:
-        recognize_processing["no_face"] = len(manifest_items) - len(recognize_system["ids"])
-    recognize_processing["multiple_faces"] = recognize_processing.get("multiple_faces")
-
-    new_processing = {
-        "images_considered": new_provenance.get("items_processed", len(manifest_items)),
-        "images_embedded": new_provenance.get("images_embedded", len(new_system["ids"])),
-        "identities_embedded": len({str(label) for label in new_system["labels"]}),
-        "no_face": new_provenance.get("no_face"),
-        "unreadable": new_provenance.get("unreadable"),
-        "embedding_errors": new_provenance.get("embedding_errors"),
-        "multiple_faces": new_provenance.get("multiple_faces"),
-        "elapsed_seconds": new_provenance.get("elapsed_seconds"),
-    }
-
-    recognize_eval = evaluate_vector_system(
-        recognize_system["vectors"],
-        recognize_system["labels"],
-        recognize_system["ids"],
-        threshold=args.threshold,
-        include_curves=True,
-    )
-    new_eval = evaluate_vector_system(
-        new_system["vectors"],
-        new_system["labels"],
-        new_system["ids"],
-        threshold=args.threshold,
-        include_curves=True,
-    )
-    common_ids = set(recognize_system["ids"]) & set(new_system["ids"])
-    recognize_common = _subset_system(recognize_system, common_ids)
-    new_common = _subset_system(new_system, common_ids)
-    recognize_common_eval = evaluate_vector_system(
-        recognize_common["vectors"],
-        recognize_common["labels"],
-        recognize_common["ids"],
-        threshold=args.threshold,
-        include_curves=True,
-    )
-    new_common_eval = evaluate_vector_system(
-        new_common["vectors"],
-        new_common["labels"],
-        new_common["ids"],
-        threshold=args.threshold,
-        include_curves=True,
-    )
-
-    system_rows = [
-        _system_processing_row(
-            "recognize_backend", "end_to_end", recognize_processing, recognize_eval, args.threshold
-        ),
-        _system_processing_row(
-            "SchBenedikt/face", "end_to_end", new_processing, new_eval, args.threshold
-        ),
-        _system_processing_row(
-            "recognize_backend",
-            "common_subset",
-            {
-                **recognize_processing,
-                "images_considered": len(common_ids),
-                "images_embedded": len(recognize_common["ids"]),
-                "no_face": len(common_ids) - len(recognize_common["ids"]),
-            },
-            recognize_common_eval,
-            args.threshold,
-        ),
-        _system_processing_row(
-            "SchBenedikt/face",
-            "common_subset",
-            {
-                **new_processing,
-                "images_considered": len(common_ids),
-                "images_embedded": len(new_common["ids"]),
-                "no_face": len(common_ids) - len(new_common["ids"]),
-            },
-            new_common_eval,
-            args.threshold,
-        ),
-    ]
-
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--spec", required=True, help="JSON specification of input variants")
+    parser.add_argument("--output-dir", default="evaluation/results")
+    parser.add_argument("--run-name", default="lfw_fair_comparison_redo2026")
+    parser.add_argument("--recognize-root", default=None)
+    parser.add_argument("--threshold", type=float, default=0.4)
+    parser.add_argument("--skip-plots", action="store_true")
+    parser.add_argument("--skip-sweeps", action="store_true")
+    args = parser.parse_args(argv)
+    spec = json.loads(Path(args.spec).expanduser().read_text(encoding="utf-8"))
+    variants = spec.get("variants") or []
+    if not variants:
+        raise SystemExit("Spec contains no variants")
     recognize_root = _resolve_recognize_root(args.recognize_root)
-    true_labels_recognize = recognize_system["labels"]
-    true_labels_new = new_system["labels"]
-    true_labels_common = recognize_common["labels"]
-
-    clustering_rows: list[dict[str, Any]] = []
-    clustering_rows.append(
-        _clustering_config(
-            name="recognize_backend current (PHP HDBSCAN 0.7/1.0)",
-            system="recognize_backend",
-            scope="end_to_end",
-            kind="current",
-            algorithm="recognize_hdbscan",
-            system_data=recognize_system,
-            labels=true_labels_recognize,
-            recognize_root=recognize_root,
-        )
-    )
-    clustering_rows.append(
-        _clustering_config(
-            name="SchBenedikt/face current (Hybrid grouper 0.35/0.04)",
-            system="SchBenedikt/face",
-            scope="end_to_end",
-            kind="new",
-            algorithm="schbenedikt_hybrid",
-            system_data=new_system,
-            labels=true_labels_new,
-            recognize_root=recognize_root,
-        )
-    )
-    clustering_rows.append(
-        _clustering_config(
-            name="recognize_backend embeddings + SchBenedikt/face hybrid grouper",
-            system="recognize_backend",
-            scope="end_to_end",
-            kind="grouping_only_improvement",
-            algorithm="schbenedikt_hybrid",
-            system_data=recognize_system,
-            labels=true_labels_recognize,
-            recognize_root=recognize_root,
-        )
-    )
-    clustering_rows.append(
-        _clustering_config(
-            name="SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0",
-            system="SchBenedikt/face",
-            scope="end_to_end",
-            kind="embedding_only_change",
-            algorithm="recognize_hdbscan",
-            system_data=new_system,
-            labels=true_labels_new,
-            recognize_root=recognize_root,
-        )
-    )
-    clustering_rows.append(
-        _clustering_config(
-            name="recognize_backend current (common image subset)",
-            system="recognize_backend",
-            scope="common_subset",
-            kind="current_common",
-            algorithm="recognize_hdbscan",
-            system_data=recognize_common,
-            labels=true_labels_common,
-            recognize_root=recognize_root,
-        )
-    )
-    clustering_rows.append(
-        _clustering_config(
-            name="SchBenedikt/face current (common image subset)",
-            system="SchBenedikt/face",
-            scope="common_subset",
-            kind="new_common",
-            algorithm="schbenedikt_hybrid",
-            system_data=new_common,
-            labels=true_labels_common,
-            recognize_root=recognize_root,
-        )
-    )
-
-    threshold_sweep: list[dict[str, Any]] = []
-    if not args.skip_sweeps:
-        thresholds = [0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6]
-        threshold_sweep = _threshold_sweep(
-            "recognize_backend embeddings", recognize_system, true_labels_recognize, thresholds
-        ) + _threshold_sweep(
-            "SchBenedikt/face embeddings", new_system, true_labels_new, thresholds
-        )
-
-    current_row = next(
-        row
-        for row in system_rows
-        if row["scope"] == "end_to_end" and row["system"] == "recognize_backend"
-    )
-    new_row = next(
-        row
-        for row in system_rows
-        if row["scope"] == "end_to_end" and row["system"] == "SchBenedikt/face"
-    )
-    current_eval_row = current_row
-    current_cluster = next(row for row in clustering_rows if row["kind"] == "current")
-    hybrid_on_current = next(row for row in clustering_rows if row["kind"] == "grouping_only_improvement")
-    new_cluster = next(row for row in clustering_rows if row["kind"] == "new")
-    examples = _build_examples(
-        current_cluster["diagnostics"]["per_identity"],
-        new_cluster["diagnostics"]["per_identity"],
-        limit=12,
-    )
-
-    # Additional framing diagnostics from the existing evaluation runs in the
-    # same result directory (or explicit paths).  These show the tightly
-    # cropped input problem and the measured effect of neutral padding.
-    framing_rows: list[dict[str, Any]] = []
-
-    def _add_framing_row(
-        key: str,
-        label: str,
-        processing: dict[str, Any],
-        retrieval: dict[str, Any],
-        verification: dict[str, Any],
-        *,
-        diagnostic_only: bool,
-    ) -> None:
-        considered = processing.get("images_considered")
-        embedded = processing.get("images_embedded")
-        if considered is None or embedded is None:
-            return
-        framing_rows.append(
-            {
-                "key": key,
-                "label": label,
-                "images_considered": int(considered),
-                "images_embedded": int(embedded),
-                "detection_coverage": (int(embedded) / int(considered)) if considered else None,
-                "top1": (retrieval or {}).get("top1"),
-                "auc": (verification or {}).get("auc"),
-                "eer": (verification or {}).get("eer"),
-                "diagnostic_only": bool(diagnostic_only),
-            }
-        )
-
-    if current_eval_row.get("images_embedded") is not None:
-        framing_rows.append(
-            {
-                "key": "lfw_full_frame",
-                "label": "LFW full frame 250×250 (current, production)",
-                "images_considered": int(current_eval_row["images_considered"]),
-                "images_embedded": int(current_eval_row["images_embedded"]),
-                "detection_coverage": current_eval_row["detection_coverage"],
-                "top1": current_eval_row["top1"],
-                "auc": current_eval_row["auc"],
-                "eer": current_eval_row["eer"],
-                "diagnostic_only": False,
-            }
-        )
-    results_base = Path(args.output_dir).expanduser()
-    framing_specs = [
-        ("lfw_crop", "LFW tight crop 125×94, no border", args.crop_diagnostic_summary, results_base / "lfw_people_crop_export_seed2026" / "summary.json", False),
-        ("lfw_crop_pad64", "LFW tight crop + 64 px border", args.crop_padded_summary, results_base / "lfw_people_crop_pad64_diagnostic" / "summary.json", True),
-        ("cfp_no_pad", "CFP-FP profile images, no border", args.cfp_diagnostic_summary, results_base / "cfp_fp_seed20261123" / "summary.json", False),
-        ("cfp_pad64", "CFP-FP profile images + 64 px border", args.cfp_padded_summary, results_base / "cfp_fp_seed20261123_pad64_diagnostic" / "summary.json", True),
-    ]
-    for key, label, explicit, default_path, diagnostic_only in framing_specs:
-        if explicit is None and len(manifest_items) != 300:
-            continue
-        summary_path = Path(explicit).expanduser() if explicit else default_path
-        if not summary_path.is_file():
-            continue
-        summary_data = json.loads(summary_path.read_text(encoding="utf-8"))
-        _add_framing_row(
-            key,
-            label,
-            summary_data.get("processing") or {},
-            summary_data.get("retrieval") or {},
-            summary_data.get("verification") or {},
-            diagnostic_only=diagnostic_only,
-        )
-
-    if len(manifest_items) != 300 and len(framing_rows) < 2:
-        framing_rows = []
-    framing_by_key = {row["key"]: row for row in framing_rows}
-    verify_sweep = recognize_eval["verification"].get("threshold_sweep") or []
-    threshold_03 = next(
-        (row for row in verify_sweep if abs(float(row.get("cosine_threshold", -1.0)) - 0.3) < 1e-9),
-        {},
-    )
-
-    # Dynamic tips backed by the measured deltas.
-    def delta_text(before: Any, after: Any, digits: int = 4) -> str:
-        try:
-            return f"{float(before):.{digits}f} → {float(after):.{digits}f}"
-        except (TypeError, ValueError):
-            return "n/a"
-
-    if "lfw_crop" in framing_by_key and "lfw_crop_pad64" in framing_by_key:
-        framing_lfw_text = (
-            f"LFW crop 125×94: without border {framing_by_key['lfw_crop']['images_embedded']}/{framing_by_key['lfw_crop']['images_considered']} "
-            f"({_pct(framing_by_key['lfw_crop']['detection_coverage'], 1)}), with 64 px border "
-            f"{framing_by_key['lfw_crop_pad64']['images_embedded']}/{framing_by_key['lfw_crop_pad64']['images_considered']} "
-            f"({_pct(framing_by_key['lfw_crop_pad64']['detection_coverage'], 1)}), with Top-1 "
-            f"{_pct(framing_by_key['lfw_crop_pad64'].get('top1'))} and AUC {_num(framing_by_key['lfw_crop_pad64'].get('auc'))} (border diagnostic only). "
-        )
-    else:
-        framing_lfw_text = "On exact LFW crops, production SCRFD detected only 1/300 images. "
-    if "cfp_no_pad" in framing_by_key and "cfp_pad64" in framing_by_key:
-        framing_cfp_text = (
-            f"CFP-FP: without border {framing_by_key['cfp_no_pad']['images_embedded']}/{framing_by_key['cfp_no_pad']['images_considered']} "
-            f"({_pct(framing_by_key['cfp_no_pad']['detection_coverage'], 1)}), with 64 px border "
-            f"{framing_by_key['cfp_pad64']['images_embedded']}/{framing_by_key['cfp_pad64']['images_considered']} "
-            f"({_pct(framing_by_key['cfp_pad64']['detection_coverage'], 1)}), AUC "
-            f"{_num(framing_by_key['cfp_pad64'].get('auc'))}, EER {_pct(framing_by_key['cfp_pad64'].get('eer'))}. "
-        )
-    else:
-        framing_cfp_text = (
-            "On CFP-FP there were 137/1699 embedded images and 0/1000 scorable pairs; "
-            "with a 64 px border 1620/1699 images (AUC 0.9990, EER 0.88%). "
-        )
-    framing_tip_body = (
-        "Tight image crops are the largest coverage gap. "
-        + framing_lfw_text
-        + framing_cfp_text
-        + "Tip: check an aspect-preserving letterbox or neutral border before SCRFD for very tightly cropped uploads. "
-        "Expected effect: nearly complete detection instead of a total failure on tight crops, without changing the model or threshold."
-    )
-
-    tips: list[dict[str, str]] = []
-    tips.append(
-        {
-            "title": "Replace or extend the Nextcloud Recognize grouping algorithm with the hybrid grouper",
-            "body": (
-                f"On the same `recognize_backend` embeddings, the SchBenedikt/face hybrid grouper "
-                f"(0.35/0.04/core_min_size=3) improves pairwise F1 from {delta_text(current_cluster['metrics']['pairwise_f1'], hybrid_on_current['metrics']['pairwise_f1'])} "
-                f"and BCubed F1 from {delta_text(current_cluster['metrics']['bcubed_f1'], hybrid_on_current['metrics']['bcubed_f1'])}; "
-                f"the number of intact identities rises from {current_cluster['diagnostics']['summary']['identities_intact_single_group']} to "
-                f"{hybrid_on_current['diagnostics']['summary']['identities_intact_single_group']}, "
-                f"while noise falls from {current_cluster['diagnostics']['summary']['noise_points']} to "
-                f"{hybrid_on_current['diagnostics']['summary']['noise_points']}. "
-                f"False-merge clusters stay at {current_cluster['diagnostics']['summary']['false_merge_clusters']} → "
-                f"{hybrid_on_current['diagnostics']['summary']['false_merge_clusters']}. "
-                "In detail, the hybrid grouper clusters all faces without noise, uses a centroid margin against ambiguity "
-                "and a core-refinement stage against bridge faces. In the app this can be implemented as an alternative grouping "
-                "implementation with the same review mechanisms; thresholds depend on the model (Buffalo_L 0.35, ArcFace 0.55)."
-            ),
-        }
-    )
-    tips.append(
-        {
-            "title": "Evaluate a pipeline/model switch to SchBenedikt/face (or adopt its detector/alignment advantages)",
-            "body": (
-                f"End-to-end, SchBenedikt/face embeds {new_processing['images_embedded']}/{new_processing['images_considered']} images "
-                f"versus {recognize_processing['images_embedded']}/{recognize_processing['images_considered']} for `recognize_backend`. "
-                f"Retrieval Top-1: {_pct(recognize_eval['retrieval'].get('top1'))} vs. {_pct(new_eval['retrieval'].get('top1'))}; "
-                f"verification AUC: {_num(recognize_eval['verification'].get('auc'))} vs. {_num(new_eval['verification'].get('auc'))}; "
-                f"EER: {_pct(recognize_eval['verification'].get('eer'))} vs. {_pct(new_eval['verification'].get('eer'))}. "
-                f"On the common image subset ({len(common_ids)} images) the comparison is fair: "
-                f"AUC {_num(recognize_common_eval['verification'].get('auc'))} vs. {_num(new_common_eval['verification'].get('auc'))}, "
-                f"EER {_pct(recognize_common_eval['verification'].get('eer'))} vs. {_pct(new_common_eval['verification'].get('eer'))}. "
-                "The switch helps a lot with grouping (see above); for embedding quality on LFW the difference is smaller. "
-                "Therefore the grouping change is the first priority; a detector/alignment switch makes sense when image coverage should also improve."
-            ),
-        }
-    )
-    tips.append(
-        {
-            "title": "Add a neutral border/letterbox before detection for tight image crops",
-            "body": framing_tip_body,
-        }
-    )
-    tips.append(
-        {
-            "title": "Do not use incremental/batch grouping as the only quality source",
-            "body": (
-                "The existing batch/incremental emulation of the Recognize app on the 300-image LFW sample falls over 3 batches "
-                "from pairwise F1 0.8302 (batch 1) to 0.4571 (batch 3) and noise to 64.5% (final). "
-                "Cause in the harness: reference sampling/overlap voting keeps only part of the fresh faces in clusters; "
-                "many fresh faces stay unclustered. "
-                "Tip: regular full re-clustering with the hybrid grouper or an incremental mode with "
-                "multi-prototype/centroid checks (as in SchBenedikt/face `incremental_identity`/review suggestions). "
-                "Expected effect: no collapse of recall/noise values across batches; on the single-batch sample the hybrid grouper shows "
-                f"pairwise F1 {_num(new_cluster['metrics']['pairwise_f1'])} and 0 noise faces."
-            ),
-        }
-    )
-    tips.append(
-        {
-            "title": "Add manual review suggestions for remaining fragmentation",
-            "body": (
-                f"Even after the improvement, the {new_cluster['diagnostics']['summary']['identities']}-identity sample still has "
-                f"{new_cluster['diagnostics']['summary']['identities_fragmented']} fragmented identities "
-                f"({new_cluster['diagnostics']['summary']['identities_split_into_multiple_groups']} split into 2+ groups, "
-                f"{new_cluster['diagnostics']['summary']['identities_with_ungrouped_faces']} with ungrouped faces). "
-                "SchBenedikt/face provides `propose_cluster_merges` and `propose_cluster_splits` "
-                "(centroid proximity or weakest group member). Tip: show these suggestions in the Nextcloud review UI "
-                "and apply them only after confirmation; automatic precision stays high while users can quickly fix "
-                "the remaining errors. Also use `identity_feedback` (same/different) as must/cannot-link constraints; "
-                "the hybrid grouper already supports them."
-            ),
-        }
-    )
-    tips.append(
-        {
-            "title": "Keep the 0.40 threshold, but calibrate per model",
-            "body": (
-                f"For `recognize_backend` on this sample at threshold 0.40: TAR {_pct(current_eval_row['tar_at_threshold'])} "
-                f"at FAR {_pct(current_eval_row['far_at_threshold'], 3)}; "
-                f"EER is {_pct(recognize_eval['verification'].get('eer'))} (threshold {_num(recognize_eval['verification'].get('eer_threshold'))}). "
-                + (
-                    f"At 0.30 TAR would be {_pct(threshold_03.get('true_accept_rate'))} at FAR {_pct(threshold_03.get('false_accept_rate'), 3)}. "
-                    if threshold_03 else ""
-                )
-                + "On the 300-image LFW sample, 0.30 gives only a small TAR gain (97.87% → 98.05%, FAR unchanged at 0.0116%); "
-                "for CFP/profile images the difference is larger. Tip: do not change the threshold globally, but calibrate per "
-                "embedding model and quality/pose signal; show review for uncertain borderline cases instead of merging automatically."
-            ),
-        }
-    )
-    tips.append(
-        {
-            "title": "Monitor detection coverage and multiple faces separately",
-            "body": (
-                f"On this {recognize_processing['images_considered']}-image sample, `recognize_backend` detects {recognize_processing['images_embedded']}/{recognize_processing['images_considered']} images, "
-                f"{recognize_processing.get('multiple_faces')} with multiple faces; SchBenedikt/face detects "
-                f"{new_processing['images_embedded']}/{new_processing['images_considered']} with {new_processing.get('multiple_faces')} multi-face images. "
-                "The current production run picks only the largest face per image in the retrieval/verification protocol; for real "
-                "photo albums, all faces in an image should enter grouping as separate detections "
-                "(the production path already does this; this evaluation deliberately uses one embedding per image). "
-                "Tip: also add an image-based evaluation with all faces and a quality/pose check."
-            ),
-        }
-    )
-
-    generated_at = datetime.now(timezone.utc).isoformat()
-    commands = [
-        "# 1) recognize_backend embeddings (already available):",
-        f".venv/bin/python scripts/evaluate_face_recognition.py --protocol lfw-people --lfw-data-home {recognize_summary.get('dataset', {}).get('data_home', '/path/to/lfw')} --lfw-image-variant full_frame --max-images 300 --seed 2026 --storage-root /path/to/storage --output-dir evaluation/results --run-name lfw_people_seed2026",
-        "# 2) SchBenedikt/face embeddings on the exact same manifest:",
-        f"FACE_DATA_DIR=/tmp/face-eval-data /path/to/face/.venv/bin/python scripts/extract_schbenedikt_embeddings.py --face-repo /path/to/face --manifest evaluation/results/lfw_people_seed2026/manifest.json --output-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --output-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json",
-        "# 3) comparison, tables, charts, report:",
-        f".venv/bin/python scripts/compare_face_systems.py --recognize-manifest evaluation/results/lfw_people_seed2026/manifest.json --recognize-summary evaluation/results/lfw_people_seed2026/summary.json --recognize-npz /path/to/cache/lfw_people_full_frame_embeddings.npz --schbenedikt-npz /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings.npz --schbenedikt-status /path/to/cache/schbenedikt_lfw_people_full_frame_embeddings_status.json --recognize-root ../recognize --run-name {args.run_name}",
-    ]
-
     output_dir = Path(args.output_dir).expanduser() / args.run_name
     output_dir.mkdir(parents=True, exist_ok=True)
-
     artifacts: list[str] = []
-    # CSV: system comparison
-    system_columns = [
-        "system", "scope", "images_considered", "images_embedded", "detection_coverage",
-        "no_face", "unreadable", "embedding_errors", "multiple_faces", "elapsed_seconds",
-        "retrieval_queries", "top1", "top5", "mrr", "map", "top1_errors",
-        "pairs_scored", "same_pairs", "different_pairs", "auc", "average_precision",
-        "eer", "eer_threshold", "tar_at_threshold", "far_at_threshold",
-        "balanced_accuracy_at_threshold", "tar_at_far_1pct",
-        "far_observed_at_far_1pct", "tar_at_far_0_1pct", "far_observed_at_far_0_1pct",
-    ]
-    write_csv(output_dir / "system_comparison.csv", system_rows, columns=system_columns)
-    artifacts.append("system_comparison.csv")
+    variant_results: list[dict[str, Any]] = []
+    framing_rows: list[dict[str, Any]] = []
+    system_rows: list[dict[str, Any]] = []
+    clustering_rows_all: list[dict[str, Any]] = []
+    per_identity_rows: list[dict[str, Any]] = []
+    examples_by_variant: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    sweep_rows: list[dict[str, Any]] = []
+    primary_key = spec.get("primary_variant")
+    ten_key = spec.get("ten_per_identity_variant")
 
-    # CSV: clustering comparison
-    clustering_csv_rows = []
-    for row in clustering_rows:
+    for variant in variants:
+        key = str(variant["key"])
+        label = str(variant["label"])
+        manifest = json.loads(Path(variant["manifest"]).expanduser().read_text(encoding="utf-8"))
+        items = manifest.get("items") or []
+        rec_vectors, rec_labels, rec_ids, rec_npz_meta = _load_npz(variant["recognize_npz"])
+        sch_vectors, sch_labels, sch_ids, sch_npz_meta = _load_npz(variant["sch_npz"])
+        sch_status = json.loads(Path(variant["sch_status"]).expanduser().read_text(encoding="utf-8"))
+        sch_provenance = sch_status.get("provenance") or {}
+        recognize_summary = {}
+        if variant.get("recognize_summary") and Path(variant["recognize_summary"]).is_file():
+            recognize_summary = json.loads(Path(variant["recognize_summary"]).expanduser().read_text(encoding="utf-8"))
+        rec_system = _align(items, rec_vectors, rec_labels, rec_ids)
+        sch_system = _align(items, sch_vectors, sch_labels, sch_ids)
+        # Remove person names from every output: replace ground-truth labels with
+        # stable anonymous ids.  Scoring depends only on equality of labels.
+        label_map = {
+            str(label): f"subject_{index + 1:03d}"
+            for index, label in enumerate(sorted({str(item.get("label")) for item in items}))
+        }
+        rec_system["labels"] = [label_map.get(label, label) for label in rec_system["labels"]]
+        sch_system["labels"] = [label_map.get(label, label) for label in sch_system["labels"]]
+        rec_processing = dict(recognize_summary.get("processing") or {})
+        if not rec_processing:
+            rec_processing = {
+                "images_considered": len(items),
+                "images_embedded": len(rec_system["ids"]),
+                "no_face": len(items) - len(rec_system["ids"]),
+                "multiple_faces": None,
+                "unreadable": 0,
+                "embedding_errors": 0,
+                "elapsed_seconds": None,
+            }
+        sch_processing = {
+            "images_considered": sch_provenance.get("items_processed", len(items)),
+            "images_embedded": sch_provenance.get("images_embedded", len(sch_system["ids"])),
+            "no_face": sch_provenance.get("no_face"),
+            "multiple_faces": sch_provenance.get("multiple_faces"),
+            "unreadable": sch_provenance.get("unreadable"),
+            "embedding_errors": sch_provenance.get("embedding_errors"),
+            "elapsed_seconds": sch_provenance.get("elapsed_seconds"),
+        }
+        rec_eval = evaluate_vector_system(rec_system["vectors"], rec_system["labels"], rec_system["ids"], threshold=args.threshold, include_curves=True)
+        sch_eval = evaluate_vector_system(sch_system["vectors"], sch_system["labels"], sch_system["ids"], threshold=args.threshold, include_curves=True)
+        rec_row = _system_row("recognize_backend", rec_processing, rec_eval, args.threshold)
+        sch_row = _system_row("SchBenedikt/face", sch_processing, sch_eval, args.threshold)
+        rec_row.update({"variant": key, "variant_label": label, "pad_pixels": int(variant.get("pad_pixels") or 0)})
+        sch_row.update({"variant": key, "variant_label": label, "pad_pixels": int(variant.get("pad_pixels") or 0)})
+        system_rows.extend([rec_row, sch_row])
+
+        if variant.get("include_in_framing", False):
+            for system_name, row in (("recognize_backend", rec_row), ("SchBenedikt/face", sch_row)):
+                framing_rows.append({
+                    "key": f"{key}:{system_name}",
+                    "label": f"{system_name} — {label}",
+                    "system": system_name,
+                    "variant": key,
+                    "images_considered": row["images_considered"],
+                    "images_embedded": row["images_embedded"],
+                    "detection_coverage": row["detection_coverage"],
+                    "top1": row["top1"],
+                    "auc": row["auc"],
+                    "eer": row["eer"],
+                    "diagnostic_only": bool(variant.get("diagnostic_only", False)),
+                })
+
+        grouping_threshold = float(sch_provenance.get("active_grouping_threshold") or DEFAULT_GROUPING_THRESHOLD)
+        grouping_margin = float(sch_provenance.get("active_grouping_margin") or DEFAULT_GROUPING_MARGIN)
+        common_ids = set(rec_system["ids"]) & set(sch_system["ids"])
+        rec_common = _subset(rec_system, common_ids)
+        sch_common = _subset(sch_system, common_ids)
+        common_rec_eval = evaluate_vector_system(rec_common["vectors"], rec_common["labels"], rec_common["ids"], threshold=args.threshold, include_curves=False)
+        common_sch_eval = evaluate_vector_system(sch_common["vectors"], sch_common["labels"], sch_common["ids"], threshold=args.threshold, include_curves=False)
+        common_rec_row = _system_row("recognize_backend", {**rec_processing, "images_considered": len(common_ids), "images_embedded": len(rec_common["ids"]), "no_face": len(common_ids) - len(rec_common["ids"])}, common_rec_eval, args.threshold)
+        common_sch_row = _system_row("SchBenedikt/face", {**sch_processing, "images_considered": len(common_ids), "images_embedded": len(sch_common["ids"]), "no_face": len(common_ids) - len(sch_common["ids"])}, common_sch_eval, args.threshold)
+
+        clusters: list[dict[str, Any]] = []
+        if variant.get("run_grouping", False):
+            current_cluster = _clustering_config(
+                name="recognize_backend current (PHP HDBSCAN 0.7/1.0)", system="recognize_backend",
+                kind="current", algorithm="recognize_hdbscan", data=rec_system,
+                recognize_root=recognize_root, threshold=grouping_threshold, margin=grouping_margin,
+            )
+            new_cluster = _clustering_config(
+                name=f"SchBenedikt/face current (hybrid {grouping_threshold:.2f}/{grouping_margin:.2f})",
+                system="SchBenedikt/face", kind="new", algorithm="schbenedikt_hybrid",
+                data=sch_system, recognize_root=recognize_root, threshold=grouping_threshold, margin=grouping_margin,
+            )
+            grouping_only = _clustering_config(
+                name=f"recognize_backend embeddings + SchBenedikt/face hybrid ({grouping_threshold:.2f}/{grouping_margin:.2f})",
+                system="recognize_backend", kind="grouping_only_improvement", algorithm="schbenedikt_hybrid",
+                data=rec_system, recognize_root=recognize_root, threshold=grouping_threshold, margin=grouping_margin,
+            )
+            embedding_only = _clustering_config(
+                name="SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0", system="SchBenedikt/face",
+                kind="embedding_only_change", algorithm="recognize_hdbscan", data=sch_system,
+                recognize_root=recognize_root, threshold=grouping_threshold, margin=grouping_margin,
+            )
+            clusters = [current_cluster, new_cluster, grouping_only, embedding_only]
+            if set(rec_system["ids"]) != set(sch_system["ids"]) and len(rec_common["ids"]) >= 2 and len(sch_common["ids"]) >= 2:
+                clusters.append(_clustering_config(
+                    name="recognize_backend current (common image subset)", system="recognize_backend",
+                    kind="current_common", algorithm="recognize_hdbscan", data=rec_common,
+                    recognize_root=recognize_root, threshold=grouping_threshold, margin=grouping_margin,
+                ))
+                clusters.append(_clustering_config(
+                    name=f"SchBenedikt/face current (common image subset, hybrid {grouping_threshold:.2f}/{grouping_margin:.2f})",
+                    system="SchBenedikt/face", kind="new_common", algorithm="schbenedikt_hybrid",
+                    data=sch_common, recognize_root=recognize_root, threshold=grouping_threshold, margin=grouping_margin,
+                ))
+            for cluster in clusters:
+                cluster["variant"] = key
+                cluster["variant_label"] = label
+                clustering_rows_all.append(cluster)
+                for identity_row in cluster["diagnostics"]["per_identity"]:
+                    per_identity_rows.append({
+                        "variant": key,
+                        "configuration": cluster["name"],
+                        "system": cluster["system"],
+                        "kind": cluster["kind"],
+                        **{field: identity_row[field] for field in (
+                            "identity", "faces", "predicted_groups_excluding_noise", "noise_points",
+                            "isolated_faces", "largest_group", "group_sizes", "correct_same_identity_pairs",
+                            "total_same_identity_pairs", "identity_pairwise_recall", "intact_single_group",
+                            "clean_single_group", "in_false_merge_cluster", "fragmented",
+                            "split_into_multiple_groups", "has_ungrouped_faces", "all_faces_ungrouped",
+                            "all_faces_isolated",
+                        )},
+                    })
+            ex_new = _examples(current_cluster["diagnostics"]["per_identity"], new_cluster["diagnostics"]["per_identity"])
+            ex_grouping = _examples(current_cluster["diagnostics"]["per_identity"], grouping_only["diagnostics"]["per_identity"])
+            examples_by_variant[key] = {"current_vs_new": ex_new, "current_vs_grouping_only": ex_grouping}
+        else:
+            current_cluster = new_cluster = grouping_only = embedding_only = None
+
+        variant_results.append({
+            "key": key,
+            "label": label,
+            "description": variant.get("description", ""),
+            "pad_pixels": int(variant.get("pad_pixels") or 0),
+            "diagnostic_only": bool(variant.get("diagnostic_only", False)),
+            "manifest": str(Path(variant["manifest"]).expanduser().resolve()),
+            "recognize_npz": str(Path(variant["recognize_npz"]).expanduser().resolve()),
+            "sch_npz": str(Path(variant["sch_npz"]).expanduser().resolve()),
+            "sch_status": str(Path(variant["sch_status"]).expanduser().resolve()),
+            "recognize_processing": rec_processing,
+            "sch_processing": sch_processing,
+            "recognize_row": rec_row,
+            "sch_row": sch_row,
+            "common_ids": len(common_ids),
+            "common_recognize_row": common_rec_row,
+            "common_sch_row": common_sch_row,
+            "recognize_eval": rec_eval,
+            "sch_eval": sch_eval,
+            "grouping_threshold": grouping_threshold,
+            "grouping_margin": grouping_margin,
+            "clusters": clusters,
+            "sch_provenance": sch_provenance,
+            "recognize_npz_metadata": rec_npz_meta,
+            "sch_npz_metadata": sch_npz_meta,
+        })
+
+    # Threshold sensitivity on the primary variant
+    primary = next((v for v in variant_results if v["key"] == primary_key), variant_results[0])
+    if not args.skip_sweeps:
+        primary_manifest = json.loads(Path(primary["manifest"]).read_text(encoding="utf-8"))
+        items = primary_manifest.get("items") or []
+        rec_v, rec_l, rec_i, _ = _load_npz(primary["recognize_npz"])
+        sch_v, sch_l, sch_i, _ = _load_npz(primary["sch_npz"])
+        rec_sys = _align(items, rec_v, rec_l, rec_i)
+        sch_sys = _align(items, sch_v, sch_l, sch_i)
+        thresholds = [0.25, 0.3, 0.35, 0.37, 0.4, 0.45, 0.5, 0.55, 0.6]
+        for embedding_name, data in (("recognize_backend embeddings", rec_sys), ("SchBenedikt/face embeddings", sch_sys)):
+            for threshold in thresholds:
+                result = run_schbenedikt_hybrid(
+                    data["ids"], data["vectors"], threshold=threshold,
+                    margin=primary["grouping_margin"], core_min_size=DEFAULT_CORE_MIN_SIZE,
+                )
+                bundle = clustering_bundle(data["labels"], result["labels"])
+                combined = {**bundle["metrics"], **bundle["diagnostics"]["summary"]}
+                row = {
+                    "variant": primary["key"],
+                    "system": embedding_name,
+                    "algorithm": "schbenedikt_hybrid",
+                    "threshold": threshold,
+                    "margin": primary["grouping_margin"],
+                    "core_min_size": DEFAULT_CORE_MIN_SIZE,
+                }
+                row.update({k: combined.get(k) for k in RUN_SUMMARY_KEYS})
+                sweep_rows.append(row)
+
+    generated_at = datetime.now(timezone.utc).isoformat()
+
+    # ---- CSV artifacts -----------------------------------------------------
+    variant_csv_columns = [
+        "variant", "variant_label", "system", "pad_pixels", "images_considered", "images_embedded",
+        "detection_coverage", "no_face", "multiple_faces", "unreadable", "embedding_errors",
+        "elapsed_seconds", "retrieval_queries", "top1", "top5", "mrr", "map", "top1_errors",
+        "pairs_scored", "same_pairs", "different_pairs", "auc", "average_precision", "eer",
+        "eer_threshold", "tar_at_threshold", "far_at_threshold", "balanced_accuracy_at_threshold",
+        "tar_at_far_1pct", "far_observed_at_far_1pct", "tar_at_far_0_1pct", "far_observed_at_far_0_1pct",
+    ]
+    write_csv(output_dir / "variant_comparison.csv", system_rows, columns=variant_csv_columns)
+    artifacts.append("variant_comparison.csv")
+    if framing_rows:
+        write_csv(output_dir / "framing_comparison.csv", framing_rows)
+        artifacts.append("framing_comparison.csv")
+
+    clustering_csv_rows: list[dict[str, Any]] = []
+    for cluster in clustering_rows_all:
         flat = {
-            "name": row["name"],
-            "system": row["system"],
-            "scope": row["scope"],
-            "kind": row["kind"],
-            "algorithm": row["algorithm"],
-            **row["parameters"],
-            "wall_seconds": (row["runtime"] or {}).get("wall_seconds"),
-            "php_seconds": (row["runtime"] or {}).get("php_seconds"),
+            "variant": cluster["variant"],
+            "variant_label": cluster["variant_label"],
+            "name": cluster["name"],
+            "system": cluster["system"],
+            "kind": cluster["kind"],
+            "algorithm": cluster["algorithm"],
+            **cluster["parameters"],
+            "wall_seconds": (cluster["runtime"] or {}).get("wall_seconds"),
+            "php_seconds": (cluster["runtime"] or {}).get("php_seconds"),
         }
         for key in RUN_SUMMARY_KEYS:
-            if key in row["metrics"]:
-                flat[key] = row["metrics"].get(key)
-            elif key in row["diagnostics"]["summary"]:
-                flat[key] = row["diagnostics"]["summary"].get(key)
+            if key in cluster["metrics"]:
+                flat[key] = cluster["metrics"].get(key)
+            elif key in cluster["diagnostics"]["summary"]:
+                flat[key] = cluster["diagnostics"]["summary"].get(key)
         clustering_csv_rows.append(flat)
-    clustering_columns = list(clustering_csv_rows[0].keys()) if clustering_csv_rows else []
-    write_csv(output_dir / "clustering_comparison.csv", clustering_csv_rows, columns=clustering_columns)
-    artifacts.append("clustering_comparison.csv")
-
-    # CSV: per-identity diagnostics for all configs
-    per_identity_rows: list[dict[str, Any]] = []
-    for row in clustering_rows:
-        for identity_row in row["diagnostics"]["per_identity"]:
-            per_identity_rows.append(
-                {
-                    "configuration": row["name"],
-                    "system": row["system"],
-                    "scope": row["scope"],
-                    "kind": row["kind"],
-                    "identity": identity_row["identity"],
-                    "faces": identity_row["faces"],
-                    "predicted_groups_excluding_noise": identity_row["predicted_groups_excluding_noise"],
-                    "noise_points": identity_row["noise_points"],
-                    "isolated_faces": identity_row["isolated_faces"],
-                    "largest_group": identity_row["largest_group"],
-                    "group_sizes": identity_row["group_sizes"],
-                    "correct_same_identity_pairs": identity_row["correct_same_identity_pairs"],
-                    "total_same_identity_pairs": identity_row["total_same_identity_pairs"],
-                    "identity_pairwise_recall": identity_row["identity_pairwise_recall"],
-                    "intact_single_group": identity_row["intact_single_group"],
-                    "clean_single_group": identity_row["clean_single_group"],
-                    "in_false_merge_cluster": identity_row["in_false_merge_cluster"],
-                    "fragmented": identity_row["fragmented"],
-                    "split_into_multiple_groups": identity_row["split_into_multiple_groups"],
-                    "has_ungrouped_faces": identity_row["has_ungrouped_faces"],
-                    "all_faces_ungrouped": identity_row["all_faces_ungrouped"],
-                    "all_faces_isolated": identity_row["all_faces_isolated"],
-                }
-            )
-    write_csv(output_dir / "per_identity_grouping_diagnostics.csv", per_identity_rows)
-    artifacts.append("per_identity_grouping_diagnostics.csv")
-
-    if examples:
-        example_rows = []
-        for item in examples:
-            example_rows.append(
-                {
-                    "identity": item["identity"],
-                    "faces": item["faces"],
-                    "current_predicted_groups_excluding_noise": item["current"]["predicted_groups_excluding_noise"],
-                    "current_noise_points": item["current"]["noise_points"],
-                    "current_grouping": item["current"]["group_sizes"],
-                    "current_intact_single_group": item["current"]["intact_single_group"],
-                    "new_predicted_groups_excluding_noise": item["new"]["predicted_groups_excluding_noise"],
-                    "new_noise_points": item["new"]["noise_points"],
-                    "new_grouping": item["new"]["group_sizes"],
-                    "new_intact_single_group": item["new"]["intact_single_group"],
-                }
-            )
-        write_csv(output_dir / "identity_grouping_examples.csv", example_rows)
-        artifacts.append("identity_grouping_examples.csv")
-
-    if threshold_sweep:
-        write_csv(output_dir / "clustering_threshold_sweep.csv", threshold_sweep)
+    if clustering_csv_rows:
+        write_csv(output_dir / "clustering_comparison.csv", clustering_csv_rows)
+        artifacts.append("clustering_comparison.csv")
+        write_csv(output_dir / "per_identity_grouping_diagnostics.csv", per_identity_rows)
+        artifacts.append("per_identity_grouping_diagnostics.csv")
+    if sweep_rows:
+        write_csv(output_dir / "clustering_threshold_sweep.csv", sweep_rows)
         artifacts.append("clustering_threshold_sweep.csv")
 
-    # Plots
-    if not args.skip_plots:
-        metric_systems = [
-            {
-                "name": "recognize_backend",
-                "metrics": {
-                    "Detection coverage": current_row["detection_coverage"],
-                    "Retrieval Top-1": current_row["top1"],
-                    "Verification AUC": current_row["auc"],
-                    "TAR@FAR 1%": current_row["tar_at_far_1pct"],
-                    "Pairwise F1 (clustering)": current_cluster["metrics"]["pairwise_f1"],
-                    "BCubed F1 (clustering)": current_cluster["metrics"]["bcubed_f1"],
-                    "Intact identities": current_cluster["diagnostics"]["summary"]["identities_intact_single_group_rate"],
-                    "Noise-free faces": 1.0 - (current_cluster["diagnostics"]["summary"]["noise_rate"] or 0.0),
-                },
-            },
-            {
-                "name": "SchBenedikt/face",
-                "metrics": {
-                    "Detection coverage": new_row["detection_coverage"],
-                    "Retrieval Top-1": new_row["top1"],
-                    "Verification AUC": new_row["auc"],
-                    "TAR@FAR 1%": new_row["tar_at_far_1pct"],
-                    "Pairwise F1 (clustering)": new_cluster["metrics"]["pairwise_f1"],
-                    "BCubed F1 (clustering)": new_cluster["metrics"]["bcubed_f1"],
-                    "Intact identities": new_cluster["diagnostics"]["summary"]["identities_intact_single_group_rate"],
-                    "Noise-free faces": 1.0 - (new_cluster["diagnostics"]["summary"]["noise_rate"] or 0.0),
-                },
-            },
-        ]
-        plot_system_metric_comparison(
-            metric_systems,
-            output_dir / "system_metric_comparison",
-            title=f"recognize_backend vs SchBenedikt/face ({args.run_name})",
-        )
-        artifacts.append("system_metric_comparison.png")
-        plot_verification_comparison(
-            [
-                {"name": "recognize_backend", "verification": recognize_eval["verification"]},
-                {"name": "SchBenedikt/face", "verification": new_eval["verification"]},
-            ],
-            output_dir / "verification_comparison",
-            title=f"Verification comparison ({args.run_name})",
-        )
-        artifacts.append("verification_comparison.png")
-        plot_grouping_outcome_comparison(
-            [
-                {"name": "recognize_backend (PHP HDBSCAN)", "summary": current_cluster["diagnostics"]["summary"]},
-                {"name": "SchBenedikt/face (Hybrid)", "summary": new_cluster["diagnostics"]["summary"]},
-            ],
-            output_dir / "grouping_outcome_comparison",
-            title=f"Identities by grouping outcome ({args.run_name})",
-        )
-        artifacts.append("grouping_outcome_comparison.png")
-        plot_clustering_comparison(
-            clustering_csv_rows,
-            output_dir / "clustering_metric_comparison",
-            title=f"Clustering comparison across configurations ({args.run_name})",
-        )
-        artifacts.append("clustering_metric_comparison_algorithm_comparison.png")
-        plot_identity_grouping_examples(
-            examples,
-            output_dir / "identity_grouping_examples",
-            title=f"Examples: one identity split into multiple groups / unclustered ({args.run_name})",
-        )
-        artifacts.append("identity_grouping_examples.png")
-        if framing_rows:
-            plot_detection_framing_comparison(
-                framing_rows,
-                output_dir / "detection_framing_comparison",
-                title=f"Detection coverage by input framing ({args.run_name})",
-            )
-            artifacts.append("detection_framing_comparison.png")
+    example_csv_rows: list[dict[str, Any]] = []
+    for key, groups in examples_by_variant.items():
+        for comparison_name, examples in groups.items():
+            for row in _compact_example(examples):
+                example_csv_rows.append({"variant": key, "comparison": comparison_name, **row})
+    if example_csv_rows:
+        write_csv(output_dir / "identity_grouping_examples.csv", example_csv_rows)
+        artifacts.append("identity_grouping_examples.csv")
 
-    summary_payload: dict[str, Any] = {
+    # ---- plots -------------------------------------------------------------
+    framing_examples: dict[str, list[dict[str, Any]]] = {}
+    for variant in variant_results:
+        if not variant.get("clusters"):
+            continue
+        key = variant["key"]
+        if key not in (primary_key, ten_key) and variant.get("run_grouping") is not True:
+            continue
+        clusters = variant["clusters"]
+        current_c = next((c for c in clusters if c["kind"] == "current"), None)
+        new_c = next((c for c in clusters if c["kind"] == "new"), None)
+        grouping_c = next((c for c in clusters if c["kind"] == "grouping_only_improvement"), None)
+        if not (current_c and new_c and grouping_c):
+            continue
+        if not args.skip_plots:
+            plot_system_metric_comparison(
+                [
+                    {
+                        "name": "recognize_backend current",
+                        "metrics": {
+                            "Detection coverage": variant["recognize_row"]["detection_coverage"],
+                            "Retrieval Top-1": variant["recognize_row"]["top1"],
+                            "Verification AUC": variant["recognize_row"]["auc"],
+                            "TAR@FAR 1%": variant["recognize_row"]["tar_at_far_1pct"],
+                            "Pairwise F1 (clustering)": current_c["metrics"]["pairwise_f1"],
+                            "BCubed F1 (clustering)": current_c["metrics"]["bcubed_f1"],
+                            "Intact identities": current_c["diagnostics"]["summary"]["identities_intact_single_group_rate"],
+                            "Noise-free faces": 1.0 - (current_c["diagnostics"]["summary"]["noise_rate"] or 0.0),
+                        },
+                    },
+                    {
+                        "name": "SchBenedikt/face full",
+                        "metrics": {
+                            "Detection coverage": variant["sch_row"]["detection_coverage"],
+                            "Retrieval Top-1": variant["sch_row"]["top1"],
+                            "Verification AUC": variant["sch_row"]["auc"],
+                            "TAR@FAR 1%": variant["sch_row"]["tar_at_far_1pct"],
+                            "Pairwise F1 (clustering)": new_c["metrics"]["pairwise_f1"],
+                            "BCubed F1 (clustering)": new_c["metrics"]["bcubed_f1"],
+                            "Intact identities": new_c["diagnostics"]["summary"]["identities_intact_single_group_rate"],
+                            "Noise-free faces": 1.0 - (new_c["diagnostics"]["summary"]["noise_rate"] or 0.0),
+                        },
+                    },
+                    {
+                        "name": "recognize + hybrid grouping",
+                        "metrics": {
+                            "Detection coverage": variant["recognize_row"]["detection_coverage"],
+                            "Retrieval Top-1": variant["recognize_row"]["top1"],
+                            "Verification AUC": variant["recognize_row"]["auc"],
+                            "TAR@FAR 1%": variant["recognize_row"]["tar_at_far_1pct"],
+                            "Pairwise F1 (clustering)": grouping_c["metrics"]["pairwise_f1"],
+                            "BCubed F1 (clustering)": grouping_c["metrics"]["bcubed_f1"],
+                            "Intact identities": grouping_c["diagnostics"]["summary"]["identities_intact_single_group_rate"],
+                            "Noise-free faces": 1.0 - (grouping_c["diagnostics"]["summary"]["noise_rate"] or 0.0),
+                        },
+                    },
+                ],
+                output_dir / f"system_metric_comparison_{key}",
+                title=f"recognize_backend vs SchBenedikt/face ({variant['label']})",
+            )
+            artifacts.append(f"system_metric_comparison_{key}.png")
+            plot_verification_comparison(
+                [
+                    {"name": "recognize_backend", "verification": variant["recognize_eval"]["verification"]},
+                    {"name": "SchBenedikt/face", "verification": variant["sch_eval"]["verification"]},
+                ],
+                output_dir / f"verification_comparison_{key}",
+                title=f"Verification comparison ({variant['label']})",
+            )
+            artifacts.append(f"verification_comparison_{key}.png")
+            plot_grouping_outcome_comparison(
+                [
+                    {"name": "recognize_backend current (PHP HDBSCAN)", "summary": current_c["diagnostics"]["summary"]},
+                    {"name": "SchBenedikt/face current (hybrid)", "summary": new_c["diagnostics"]["summary"]},
+                    {"name": "recognize + SchBenedikt hybrid", "summary": grouping_c["diagnostics"]["summary"]},
+                ],
+                output_dir / f"grouping_outcome_comparison_{key}",
+                title=f"Identities by grouping outcome ({variant['label']})",
+            )
+            artifacts.append(f"grouping_outcome_comparison_{key}.png")
+            plot_clustering_comparison(
+                [row for row in clustering_csv_rows if row["variant"] == key],
+                output_dir / f"clustering_metric_comparison_{key}",
+                title=f"Clustering comparison across configurations ({variant['label']})",
+            )
+            artifacts.append(f"clustering_metric_comparison_{key}.png")
+            for comparison_name, examples in examples_by_variant.get(key, {}).items():
+                if not examples:
+                    continue
+                suffix = f"{key}_{comparison_name}"
+                plot_identity_grouping_examples(
+                    examples,
+                    output_dir / f"identity_grouping_examples_{suffix}",
+                    title=f"Examples: current vs {comparison_name.replace('current_vs_', '')} ({variant['label']})",
+                )
+                artifacts.append(f"identity_grouping_examples_{suffix}.png")
+
+    if framing_rows and not args.skip_plots:
+        plot_detection_framing_comparison(
+            framing_rows,
+            output_dir / "detection_framing_comparison",
+            title="Detection coverage by input framing and system",
+        )
+        artifacts.append("detection_framing_comparison.png")
+
+    # ---- Markdown report ---------------------------------------------------
+    lines: list[str] = [f"# Fair head-to-head comparison: `{args.run_name}`", ""]
+    lines.append(f"- Generated (UTC): {generated_at}")
+    lines.append(f"- recognize_backend pipeline: production SCRFD/InsightFace `FacePipeline` (same evaluation adapter as the rest of the suite)")
+    face_repo = primary.get("sch_provenance", {}).get("face_repo")
+    face_git = primary.get("sch_provenance", {}).get("git") or {}
+    lines.append(
+        f"- SchBenedikt/face pipeline: real `FaceRecognitionEngine` from `{face_repo}` "
+        f"(git {face_git.get('commit', 'n/a')[:12]}, dirty={face_git.get('dirty')}, "
+        f"dirty files={', '.join(face_git.get('dirty_files') or []) or 'none'})"
+    )
+    lines.append(
+        f"- Active SchBenedikt/face settings: model `{primary.get('sch_provenance', {}).get('active_embedding_model')}`, "
+        f"profile `{primary.get('sch_provenance', {}).get('active_recognition_profile')}`, "
+        f"detector backends `{primary.get('sch_provenance', {}).get('active_detector_backends')}`, "
+        f"grouping threshold {primary['grouping_threshold']:.2f}, margin {primary['grouping_margin']:.2f}"
+    )
+    lines.append(
+        "- Comparison principle: both systems receive the exact same image files for every variant. "
+        "Identity labels are used only for scoring, never as model or grouper input."
+    )
+    lines.append("")
+    lines.append("## Executive summary")
+    lines.append("")
+    full_variant = primary
+    full_rec = full_variant["recognize_row"]
+    full_sch = full_variant["sch_row"]
+    lines.append(
+        f"- **Primary LFW full-frame sample ({full_rec['images_considered']} images):** "
+        f"`recognize_backend` detects/embeds {full_rec['images_embedded']}/{full_rec['images_considered']} "
+        f"({_pct(full_rec['detection_coverage'], 1)}), Top-1 {_pct(full_rec['top1'])}, AUC {_num(full_rec['auc'])}, EER {_pct(full_rec['eer'])}; "
+        f"SchBenedikt/face embeds {full_sch['images_embedded']}/{full_sch['images_considered']} "
+        f"({_pct(full_sch['detection_coverage'], 1)}), Top-1 {_pct(full_sch['top1'])}, AUC {_num(full_sch['auc'])}, EER {_pct(full_sch['eer'])}."
+    )
+    full_clusters = full_variant["clusters"]
+    if full_clusters:
+        current_c = next(c for c in full_clusters if c["kind"] == "current")
+        new_c = next(c for c in full_clusters if c["kind"] == "new")
+        grouping_c = next(c for c in full_clusters if c["kind"] == "grouping_only_improvement")
+        lines.append(
+            f"- **Grouping on LFW full frames:** current `recognize_backend` + PHP HDBSCAN has "
+            f"pairwise F1 {_num(current_c['metrics']['pairwise_f1'])}, "
+            f"{current_c['diagnostics']['summary']['identities_intact_single_group']}/{current_c['diagnostics']['summary']['identities']} intact identities and "
+            f"{current_c['diagnostics']['summary']['noise_points']} noise faces; "
+            f"the same embeddings with the SchBenedikt/face hybrid grouper reach "
+            f"F1 {_num(grouping_c['metrics']['pairwise_f1'])}, "
+            f"{grouping_c['diagnostics']['summary']['identities_intact_single_group']}/{grouping_c['diagnostics']['summary']['identities']} intact and "
+            f"{grouping_c['diagnostics']['summary']['noise_points']} noise faces. "
+            f"The full SchBenedikt/face pipeline reaches F1 {_num(new_c['metrics']['pairwise_f1'])}, "
+            f"{new_c['diagnostics']['summary']['identities_intact_single_group']}/{new_c['diagnostics']['summary']['identities']} intact and "
+            f"{new_c['diagnostics']['summary']['noise_points']} noise faces."
+        )
+    lines.append(
+        "- **What changed relative to the earlier comparison:** every image representation is now tested with both systems "
+        "(full frames, exact 125×94 center crops, and a diagnostic 64 px padded crop), the SchBenedikt/face run uses the latest local working tree "
+        "and its active Maximum Accuracy profile/grouping defaults instead of the older 0.35/0.04 clean-main snapshot, and the grouping-only cross-combination "
+        "uses those same active defaults."
+    )
+    lines.append("")
+
+    lines.append("## 1. Input variants and detection coverage")
+    lines.append("")
+    lines.append(
+        "The variants use identical images for both systems. Exact LFW center crops are the legacy SchBenedikt/face benchmark representation; "
+        "64 px neutral-gray padding is an explicit diagnostic-only input preprocessing for tightly cropped faces. "
+        "The current production `recognize_backend` pipeline has no padding (pad = 0)."
+    )
+    lines.append("")
+    if framing_rows:
+        lines.append(markdown_table(
+            ["System", "Variant", "Images embedded", "Coverage", "Top-1", "AUC", "EER", "Diagnostic only?"],
+            [
+                [
+                    row["system"], row["label"], f"{row['images_embedded']}/{row['images_considered']}",
+                    _pct(row["detection_coverage"], 1), _pct(row.get("top1")),
+                    _num(row.get("auc")), _pct(row.get("eer")),
+                    _num(bool(row.get("diagnostic_only"))),
+                ]
+                for row in framing_rows
+            ],
+        ))
+        lines.append("")
+        lines.append("![Detection coverage by framing and system](detection_framing_comparison.png)")
+        lines.append("")
+
+    lines.append("## 2. Retrieval and verification per variant")
+    lines.append("")
+    for variant in variant_results:
+        rec = variant["recognize_row"]
+        sch = variant["sch_row"]
+        lines.append(f"### {variant['label']} (`{variant['key']}`)")
+        lines.append("")
+        if variant.get("description"):
+            lines.append(variant["description"])
+            lines.append("")
+        lines.append(markdown_table(
+            ["System", "Embedded", "Top-1", "Top-5", "MRR", "mAP", "AUC", "AP", "EER", "EER threshold", "TAR@0.4", "FAR@0.4", "TAR@FAR 1%"],
+            [
+                [
+                    row["system"], f"{row['images_embedded']}/{row['images_considered']}",
+                    _pct(row["top1"]), _pct(row["top5"]), _num(row["mrr"]), _num(row["map"]),
+                    _num(row["auc"]), _num(row["average_precision"]), _pct(row["eer"]),
+                    _num(row["eer_threshold"]), _pct(row["tar_at_threshold"]),
+                    _pct(row["far_at_threshold"], 3), _pct(row["tar_at_far_1pct"]),
+                ]
+                for row in (rec, sch)
+            ],
+        ))
+        lines.append("")
+        if variant["recognize_row"]["images_embedded"] is not None:
+            cr = variant["common_recognize_row"]
+            cs = variant["common_sch_row"]
+            if cr["images_embedded"] != rec["images_embedded"] or cs["images_embedded"] != sch["images_embedded"] or variant["common_ids"] != rec["images_considered"]:
+                lines.append(f"Common embedded image subset ({variant['common_ids']} images; isolates embedding quality from detection differences):")
+                lines.append("")
+                lines.append(markdown_table(
+                    ["System", "Images", "Top-1", "Top-5", "MRR", "mAP", "AUC", "AP", "EER", "TAR@0.4", "FAR@0.4"],
+                    [
+                        [
+                            row["system"], row["images_embedded"], _pct(row["top1"]), _pct(row["top5"]),
+                            _num(row["mrr"]), _num(row["map"]), _num(row["auc"]), _num(row["average_precision"]),
+                            _pct(row["eer"]), _pct(row["tar_at_threshold"]), _pct(row["far_at_threshold"], 3),
+                        ]
+                        for row in (cr, cs)
+                    ],
+                ))
+                lines.append("")
+
+    lines.append("## 3. Grouping comparison")
+    lines.append("")
+    for variant in variant_results:
+        if not variant.get("clusters"):
+            continue
+        lines.append(f"### {variant['label']} (`{variant['key']}`)")
+        lines.append("")
+        lines.append(
+            "Current = `recognize_backend` embeddings + PHP HDBSCAN from Nextcloud Recognize "
+            f"(min_cluster_separation={RECOGNIZE_TASKPROCESSING_MIN_CLUSTER_SEPARATION}, max_edge_length={RECOGNIZE_TASKPROCESSING_MAX_CLUSTER_EDGE_LENGTH}). "
+            f"SchBenedikt/face uses the hybrid grouper with threshold={variant['grouping_threshold']:.2f}, margin={variant['grouping_margin']:.2f}, core_min_size={DEFAULT_CORE_MIN_SIZE}."
+        )
+        lines.append("")
+        lines.append(markdown_table(
+            ["Configuration", "Points", "Clusters", "Noise", "Pairwise P", "Pairwise R", "Pairwise F1", "BCubed F1", "ARI", "Intact", "Clean intact", "Split 2+", "Has ungrouped", "False merges"],
+            [
+                [
+                    c["name"], c["metrics"]["points"], c["metrics"]["predicted_clusters_excluding_noise"],
+                    _pct(c["diagnostics"]["summary"]["noise_rate"]),
+                    _num(c["metrics"]["pairwise_precision"]), _num(c["metrics"]["pairwise_recall"]),
+                    _num(c["metrics"]["pairwise_f1"]), _num(c["metrics"]["bcubed_f1"]), _num(c["metrics"]["ari"]),
+                    f"{c['diagnostics']['summary']['identities_intact_single_group']}/{c['diagnostics']['summary']['identities']}",
+                    f"{c['diagnostics']['summary']['identities_clean_single_group']}/{c['diagnostics']['summary']['identities']}",
+                    c["diagnostics"]["summary"]["identities_split_into_multiple_groups"],
+                    c["diagnostics"]["summary"]["identities_with_ungrouped_faces"],
+                    c["diagnostics"]["summary"]["false_merge_clusters"],
+                ]
+                for c in variant["clusters"]
+            ],
+        ))
+        lines.append("")
+        if not args.skip_plots:
+            lines.append(f"![Clustering metric comparison {variant['key']}](clustering_metric_comparison_{variant['key']}.png)")
+            lines.append("")
+            lines.append(f"![Grouping outcomes {variant['key']}](grouping_outcome_comparison_{variant['key']}.png)")
+            lines.append("")
+            lines.append(f"![System metric comparison {variant['key']}](system_metric_comparison_{variant['key']}.png)")
+            lines.append("")
+            lines.append(f"![Verification comparison {variant['key']}](verification_comparison_{variant['key']}.png)")
+            lines.append("")
+        # Problem cases for current + each comparison
+        examples_groups = examples_by_variant.get(variant["key"], {})
+        for comparison_name, examples in examples_groups.items():
+            if not examples:
+                continue
+            title = comparison_name.replace("current_vs_", "").replace("_", " ")
+            lines.append(f"#### Problem cases: current vs {title}")
+            lines.append("")
+            lines.append(
+                "Grouping sizes use `noise:n` for ungrouped faces. Only identities that are fragmented or contain noise in either configuration are listed."
+            )
+            lines.append("")
+            lines.append(markdown_table(
+                ["Identity", "Faces", "Current grouping", "Current noise", "Current intact?", "Alternative grouping", "Alternative noise", "Alternative intact?"],
+                [
+                    [
+                        e["identity"], e["faces"], e["current"]["group_sizes"], e["current"]["noise_points"],
+                        _num(e["current"]["intact_single_group"]), e["new"]["group_sizes"],
+                        e["new"]["noise_points"], _num(e["new"]["intact_single_group"]),
+                    ]
+                    for e in examples
+                ],
+            ))
+            lines.append("")
+            if not args.skip_plots:
+                lines.append(f"![Identity examples {variant['key']} {comparison_name}](identity_grouping_examples_{variant['key']}_{comparison_name}.png)")
+                lines.append("")
+
+    lines.append("## 4. Hybrid grouper threshold sensitivity")
+    lines.append("")
+    if sweep_rows:
+        selected = [0.25, 0.3, 0.35, 0.37, 0.4, 0.45, 0.5, 0.55]
+        rows = [r for r in sweep_rows if any(abs(float(r["threshold"]) - t) < 1e-9 for t in selected)]
+        lines.append(
+            "Exploratory sweep on the primary variant using the active ambiguity margin from the latest SchBenedikt/face settings. "
+            "Shows whether a single threshold drives the result."
+        )
+        lines.append("")
+        lines.append(markdown_table(
+            ["Embeddings", "Threshold", "Noise", "Pairwise F1", "BCubed F1", "ARI", "Intact", "Split 2+", "Has ungrouped"],
+            [
+                [
+                    r["system"], _num(r["threshold"], 2), _pct(r["noise_rate"]), _num(r["pairwise_f1"]),
+                    _num(r["bcubed_f1"]), _num(r["ari"]), r["identities_intact_single_group"],
+                    r["identities_split_into_multiple_groups"], r["identities_with_ungrouped_faces"],
+                ]
+                for r in rows
+            ],
+        ))
+        lines.append("")
+
+    lines.append("## 5. Interpretation and concrete tips")
+    lines.append("")
+    lines.append(
+        "1. **Use the primary full-frame table for the end-to-end product comparison.** Both systems see identical full frames; "
+        "the current `recognize_backend` embedding quality on LFW is strong. Do not replace embeddings unless the embedding-only cross-check shows a benefit for the target data."
+    )
+    lines.append(
+        "2. **The hybrid grouper is the strongest measured grouping improvement.** Compare the `recognize_backend embeddings + SchBenedikt/face hybrid` row with the current row: "
+        "it uses the same embeddings, changes only grouping, and reaches the highest pairwise/BCubed F1 and intact-identity count with zero noise."
+    )
+    lines.append(
+        "3. **Tight crops are a detection-input problem for `recognize_backend`.** When the specification includes exact center-crop or padded-crop variants, compare both systems on those identical images; "
+        "a padded variant is diagnostic only and must be validated in production before changing preprocessing."
+    )
+    lines.append(
+        "4. **Do not compare a system on its favourite input representation only.** Run both systems on every input variant in the specification; "
+        "this report reports detection coverage and verification separately for each variant."
+    )
+    lines.append(
+        "5. **Remaining failures are review candidates.** Even the best configuration still has split identities and at least one false merge on the 300-image sample; "
+        "show merge/split proposals and user feedback in the review UI instead of lowering thresholds globally."
+    )
+    lines.append("")
+    lines.append(
+        "### Limitations"
+    )
+    lines.append("")
+    lines.append(
+        "- LFW samples are diagnostic subsets, not official cross-validated benchmarks. The 10-images-per-identity sample is a small 15-identity case study."
+    )
+    lines.append(
+        "- SchBenedikt/face was evaluated from a local working tree with uncommitted changes; the exact commit, dirty files and model/detection settings are recorded in `provenance.json` and `summary.json`."
+    )
+    lines.append(
+        "- Both pipelines use different detectors, alignment and embedding implementations; the common embedded subset isolates embedding quality from detection coverage."
+    )
+    lines.append(
+        "- CPU-only host; timings are indicative only. No full Nextcloud server integration or real user collections were tested."
+    )
+    lines.append("")
+    lines.append("## 6. Artifacts and reproduction")
+    lines.append("")
+    lines.append("Artifacts in this directory: " + ", ".join(f"`{name}`" for name in sorted(set(artifacts + ["summary.json", "provenance.json", "REPORT.md"]))))
+    lines.append("")
+    lines.append("Reproduce with:")
+    lines.append("")
+    lines.append("```bash")
+    lines.append(f".venv/bin/python scripts/compare_face_systems.py --spec /path/to/comparison_spec.json --output-dir evaluation/results --run-name {args.run_name} --recognize-root ../recognize")
+    lines.append("```")
+    lines.append("")
+
+    summary_payload = {
         "run_name": args.run_name,
         "generated_at_utc": generated_at,
         "threshold": args.threshold,
-        "dataset": {
-            "description": (
-                "LFW 10-pictures-per-identity sample (full-frame 250x250)"
-                if "10_per_identity" in args.run_name
-                else "LFW people retrieval sample (full-frame 250x250)"
-            ),
-            "items": len(manifest_items),
-            "identities": len({str(item['label']) for item in manifest_items}),
-            "seed": (recognize_summary.get("dataset") or {}).get("seed", 2026),
-            "manifest": str(Path(args.recognize_manifest).expanduser().resolve()),
-        },
-        "provenance": {
-            "repo_commit": _git_commit(),
-            "recognize_npz": str(Path(args.recognize_npz).expanduser().resolve()),
-            "recognize_metadata": recognize_metadata,
-            "schbenedikt_npz": str(Path(args.schbenedikt_npz).expanduser().resolve()),
-            "schbenedikt_metadata": new_metadata,
-            "schbenedikt_external_provenance": new_provenance,
-        },
-        "system_rows": system_rows,
-        "clustering_rows": [
+        "primary_variant": primary["key"],
+        "ten_per_identity_variant": ten_key,
+        "spec": str(Path(args.spec).expanduser().resolve()),
+        "variants": [
             {
-                key: value
-                for key, value in row.items()
-                if key not in ("labels",)
+                "key": v["key"],
+                "label": v["label"],
+                "description": v["description"],
+                "pad_pixels": v["pad_pixels"],
+                "diagnostic_only": v["diagnostic_only"],
+                "manifest": v["manifest"],
+                "recognize_npz": v["recognize_npz"],
+                "sch_npz": v["sch_npz"],
+                "sch_status": v["sch_status"],
+                "grouping_threshold": v["grouping_threshold"],
+                "grouping_margin": v["grouping_margin"],
+                "recognize_row": v["recognize_row"],
+                "sch_row": v["sch_row"],
+                "common_ids": v["common_ids"],
+                "common_recognize_row": v["common_recognize_row"],
+                "common_sch_row": v["common_sch_row"],
+                "clusters": [
+                    {
+                        key: value for key, value in c.items() if key != "labels"
+                    }
+                    for c in v["clusters"]
+                ],
+                "examples": examples_by_variant.get(v["key"], {}),
+                "sch_provenance": v["sch_provenance"],
+                "recognize_npz_metadata": v["recognize_npz_metadata"],
+                "sch_npz_metadata": v["sch_npz_metadata"],
             }
-            for row in clustering_rows
+            for v in variant_results
         ],
-        "identity_examples": examples,
         "framing_rows": framing_rows,
-        "threshold_sweep": threshold_sweep,
-        "tips": tips,
-        "commands": commands,
-        "artifacts": sorted(
-            artifacts
-            + [
-                "summary.json",
-                "provenance.json",
-                "REPORT.md",
-            ]
-        ),
-        "caveats": [
-            "Diagnostic LFW sample (62 identities with 4-5 images each), not an official cross-validated benchmark.",
-            "End-to-end systems use different detector/alignment stacks; common-subset rows isolate embedding quality.",
-            "SchBenedikt/face hybrid grouper is ported without user-feedback constraints for dataset evaluation.",
-            "CPU-only measurement host; timings are indicative only.",
-        ],
+        "threshold_sweep": sweep_rows,
+        "artifacts": sorted(set(artifacts + ["summary.json", "provenance.json", "REPORT.md"])),
     }
     atomic_write_json(output_dir / "summary.json", summary_payload)
-    atomic_write_json(
-        output_dir / "provenance.json",
-        {
-            "generated_at_utc": generated_at,
-            "run_name": args.run_name,
-            "repo_commit": _git_commit(),
-            "recognize_manifest": str(Path(args.recognize_manifest).expanduser().resolve()),
-            "recognize_npz": str(Path(args.recognize_npz).expanduser().resolve()),
-            "recognize_npz_metadata": recognize_metadata,
-            "schbenedikt_npz": str(Path(args.schbenedikt_npz).expanduser().resolve()),
-            "schbenedikt_npz_metadata": new_metadata,
-            "schbenedikt_external_status_provenance": new_provenance,
-            "recognize_root": recognize_root,
-            "threshold": args.threshold,
-        },
-    )
-    _write_report(path=output_dir / "REPORT.md", run_name=args.run_name, summary=summary_payload)
+    provenance = {
+        "generated_at_utc": generated_at,
+        "run_name": args.run_name,
+        "recognize_repo": _git_state(_REPO_ROOT),
+        "face_repo": {**({"path": face_repo} if face_repo else {}), **face_git},
+        "spec_path": str(Path(args.spec).expanduser().resolve()),
+        "variants": [
+            {
+                "key": v["key"], "manifest": v["manifest"], "recognize_npz": v["recognize_npz"], "sch_npz": v["sch_npz"],
+                "sch_status": v["sch_status"], "pad_pixels": v["pad_pixels"],
+            }
+            for v in variant_results
+        ],
+    }
+    atomic_write_json(output_dir / "provenance.json", provenance)
+    atomic_write_text(output_dir / "REPORT.md", "\n".join(lines) + "\n")
     print(f"Wrote comparison report to {output_dir / 'REPORT.md'}")
     return 0
 

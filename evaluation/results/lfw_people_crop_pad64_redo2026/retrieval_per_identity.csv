@@ -1,63 +1,63 @@
 identity,queries,top1_hits
-Alejandro Toledo,4,4
-Alvaro Uribe,5,5
-Amelie Mauresmo,5,5
-Andre Agassi,5,5
-Angelina Jolie,5,5
-Ariel Sharon,5,5
-Arnold Schwarzenegger,5,5
-Atal Bihari Vajpayee,5,5
-Bill Clinton,4,4
-Carlos Menem,5,5
-Colin Powell,5,5
-David Beckham,5,5
-Donald Rumsfeld,4,4
-George Robertson,5,5
-George W Bush,5,5
-Gerhard Schroeder,4,4
-Gloria Macapagal Arroyo,5,5
-Gray Davis,5,5
-Guillermo Coria,4,4
-Hamid Karzai,5,5
-Hans Blix,5,5
-Hugo Chavez,5,5
-Igor Ivanov,5,5
-Jack Straw,5,5
-Jacques Chirac,5,5
-Jean Chretien,5,5
-Jennifer Aniston,5,5
-Jennifer Capriati,5,5
-Jennifer Lopez,5,5
-Jeremy Greenstock,5,5
-Jiang Zemin,5,5
-John Ashcroft,4,4
-John Negroponte,5,5
-Jose Maria Aznar,5,5
-Juan Carlos Ferrero,5,5
-Junichiro Koizumi,5,5
-Kofi Annan,5,5
-Laura Bush,5,5
-Lindsay Davenport,4,4
-Lleyton Hewitt,5,5
-Luiz Inacio Lula da Silva,5,5
-Mahmoud Abbas,5,4
-Megawati Sukarnoputri,5,5
-Michael Bloomberg,5,5
-Naomi Watts,4,4
-Nestor Kirchner,5,5
-Paul Bremer,5,5
-Pete Sampras,5,5
-Recep Tayyip Erdogan,5,5
-Ricardo Lagos,4,4
-Roh Moo-hyun,5,5
-Rudolph Giuliani,5,5
-Saddam Hussein,4,4
-Serena Williams,5,5
-Silvio Berlusconi,5,5
-Tiger Woods,5,5
-Tom Daschle,5,5
-Tom Ridge,5,5
-Tony Blair,5,5
-Vicente Fox,5,5
-Vladimir Putin,5,5
-Winona Ryder,5,5
+subject_001,4,4
+subject_002,5,5
+subject_003,5,5
+subject_004,5,5
+subject_005,5,5
+subject_006,5,5
+subject_007,5,5
+subject_008,5,5
+subject_009,4,4
+subject_010,5,5
+subject_011,5,5
+subject_012,5,5
+subject_013,4,4
+subject_015,5,5
+subject_016,5,5
+subject_017,4,4
+subject_018,5,5
+subject_019,5,5
+subject_020,4,4
+subject_021,5,5
+subject_022,5,5
+subject_023,5,5
+subject_024,5,5
+subject_025,5,5
+subject_026,5,5
+subject_029,5,5
+subject_030,5,5
+subject_031,5,5
+subject_032,5,5
+subject_033,5,5
+subject_034,5,5
+subject_035,4,4
+subject_036,5,5
+subject_037,5,5
+subject_038,5,5
+subject_039,5,5
+subject_041,5,5
+subject_042,5,5
+subject_043,4,4
+subject_044,5,5
+subject_045,5,5
+subject_046,5,4
+subject_049,5,5
+subject_050,5,5
+subject_054,4,4
+subject_055,5,5
+subject_056,5,5
+subject_057,5,5
+subject_058,5,5
+subject_059,4,4
+subject_060,5,5
+subject_061,5,5
+subject_062,4,4
+subject_064,5,5
+subject_066,5,5
+subject_067,5,5
+subject_068,5,5
+subject_069,5,5
+subject_070,5,5
+subject_071,5,5
+subject_072,5,5
+subject_073,5,5

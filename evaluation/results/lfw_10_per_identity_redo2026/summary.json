@@ -70,74 +70,74 @@
     "map": 0.9876529591967415,
     "top1_errors": [
       {
-        "query_id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0015.jpg",
-        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0015.jpg",
-        "true_identity": "Donald Rumsfeld",
-        "top1_id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0055.jpg",
-        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0055.jpg",
-        "top1_identity": "George W Bush",
+        "query_id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0015.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0015.jpg",
+        "true_identity": "subject_013",
+        "top1_id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0055.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0055.jpg",
+        "top1_identity": "subject_016",
         "top1_cosine": 0.5602694153785706,
         "best_same_identity_cosine": 0.017004456371068954
       }
     ],
     "per_identity": {
-      "Alejandro Toledo": {
+      "subject_001": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Alvaro Uribe": {
+      "subject_002": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Amelie Mauresmo": {
+      "subject_003": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Andre Agassi": {
+      "subject_004": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Angelina Jolie": {
+      "subject_005": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Ariel Sharon": {
+      "subject_006": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Arnold Schwarzenegger": {
+      "subject_007": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Atal Bihari Vajpayee": {
+      "subject_008": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Bill Clinton": {
+      "subject_009": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Carlos Menem": {
+      "subject_010": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Colin Powell": {
+      "subject_011": {
         "queries": 10,
         "top1_hits": 10
       },
-      "David Beckham": {
+      "subject_012": {
         "queries": 10,
         "top1_hits": 10
       },
-      "Donald Rumsfeld": {
+      "subject_013": {
         "queries": 10,
         "top1_hits": 9
       },
-      "George Robertson": {
+      "subject_015": {
         "queries": 10,
         "top1_hits": 10
       },
-      "George W Bush": {
+      "subject_016": {
         "queries": 10,
         "top1_hits": 10
       }

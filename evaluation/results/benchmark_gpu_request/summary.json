@@ -4,10 +4,10 @@
   "images_root": "/home/schaechner/datasets/lfw/extracted/lfw_funneled",
   "num_images": 4,
   "image_paths": [
-    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Vladimir_Putin/Vladimir_Putin_0011.jpg",
-    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Jake_Gyllenhaal/Jake_Gyllenhaal_0004.jpg",
-    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0006.jpg",
-    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Michael_Linscott/Michael_Linscott_0001.jpg"
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_028/subject_028_0011.jpg",
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_014/subject_014_0004.jpg",
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_040/subject_040_0006.jpg",
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_027/subject_027_0001.jpg"
   ],
   "parameters": {
     "warmup": 0,

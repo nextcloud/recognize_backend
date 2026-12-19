@@ -73,282 +73,282 @@
     "map": 0.9807361226067451,
     "top1_errors": [
       {
-        "query_id": "George W Bush/George_W_Bush_0109.jpg",
-        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0109.jpg",
-        "true_identity": "George W Bush",
-        "top1_id": "Colin Powell/Colin_Powell_0047.jpg",
-        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0047.jpg",
-        "top1_identity": "Colin Powell",
+        "query_id": "subject_016/subject_016_0109.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0109.jpg",
+        "true_identity": "subject_016",
+        "top1_id": "subject_011/subject_011_0047.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0047.jpg",
+        "top1_identity": "subject_011",
         "top1_cosine": 0.6624425053596497,
         "best_same_identity_cosine": 0.10393130779266357
       },
       {
-        "query_id": "Mahmoud Abbas/Mahmoud_Abbas_0012.jpg",
-        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Mahmoud_Abbas/Mahmoud_Abbas_0012.jpg",
-        "true_identity": "Mahmoud Abbas",
-        "top1_id": "Vicente Fox/Vicente_Fox_0022.jpg",
-        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Vicente_Fox/Vicente_Fox_0022.jpg",
-        "top1_identity": "Vicente Fox",
+        "query_id": "subject_046/subject_046_0012.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_046/subject_046_0012.jpg",
+        "true_identity": "subject_046",
+        "top1_id": "subject_071/subject_071_0022.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_071/subject_071_0022.jpg",
+        "top1_identity": "subject_071",
         "top1_cosine": 0.1835613250732422,
         "best_same_identity_cosine": 0.0371159166097641
       },
       {
-        "query_id": "Winona Ryder/Winona_Ryder_0022.jpg",
-        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Winona_Ryder/Winona_Ryder_0022.jpg",
-        "true_identity": "Winona Ryder",
-        "top1_id": "Igor Ivanov/Igor_Ivanov_0017.jpg",
-        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Igor_Ivanov/Igor_Ivanov_0017.jpg",
-        "top1_identity": "Igor Ivanov",
+        "query_id": "subject_073/subject_073_0022.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_073/subject_073_0022.jpg",
+        "true_identity": "subject_073",
+        "top1_id": "subject_024/subject_024_0017.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_024/subject_024_0017.jpg",
+        "top1_identity": "subject_024",
         "top1_cosine": 0.1679641604423523,
         "best_same_identity_cosine": 0.018455512821674347
       }
     ],
     "per_identity": {
-      "Alejandro Toledo": {
+      "subject_001": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Alvaro Uribe": {
+      "subject_002": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Amelie Mauresmo": {
+      "subject_003": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Andre Agassi": {
+      "subject_004": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Angelina Jolie": {
+      "subject_005": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Ariel Sharon": {
+      "subject_006": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Arnold Schwarzenegger": {
+      "subject_007": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Atal Bihari Vajpayee": {
+      "subject_008": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Bill Clinton": {
+      "subject_009": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Carlos Menem": {
+      "subject_010": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Colin Powell": {
+      "subject_011": {
         "queries": 5,
         "top1_hits": 5
       },
-      "David Beckham": {
+      "subject_012": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Donald Rumsfeld": {
+      "subject_013": {
         "queries": 4,
         "top1_hits": 4
       },
-      "George Robertson": {
+      "subject_015": {
         "queries": 5,
         "top1_hits": 5
       },
-      "George W Bush": {
+      "subject_016": {
         "queries": 5,
         "top1_hits": 4
       },
-      "Gerhard Schroeder": {
+      "subject_017": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Gloria Macapagal Arroyo": {
+      "subject_018": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Gray Davis": {
+      "subject_019": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Guillermo Coria": {
+      "subject_020": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Hamid Karzai": {
+      "subject_021": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Hans Blix": {
+      "subject_022": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Hugo Chavez": {
+      "subject_023": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Igor Ivanov": {
+      "subject_024": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jack Straw": {
+      "subject_025": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jacques Chirac": {
+      "subject_026": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jean Chretien": {
+      "subject_029": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jennifer Aniston": {
+      "subject_030": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jennifer Capriati": {
+      "subject_031": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jennifer Lopez": {
+      "subject_032": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jeremy Greenstock": {
+      "subject_033": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jiang Zemin": {
+      "subject_034": {
         "queries": 5,
         "top1_hits": 5
       },
-      "John Ashcroft": {
+      "subject_035": {
         "queries": 4,
         "top1_hits": 4
       },
-      "John Negroponte": {
+      "subject_036": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Jose Maria Aznar": {
+      "subject_037": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Juan Carlos Ferrero": {
+      "subject_038": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Junichiro Koizumi": {
+      "subject_039": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Kofi Annan": {
+      "subject_041": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Laura Bush": {
+      "subject_042": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Lindsay Davenport": {
+      "subject_043": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Lleyton Hewitt": {
+      "subject_044": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Luiz Inacio Lula da Silva": {
+      "subject_045": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Mahmoud Abbas": {
+      "subject_046": {
         "queries": 5,
         "top1_hits": 4
       },
-      "Megawati Sukarnoputri": {
+      "subject_049": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Michael Bloomberg": {
+      "subject_050": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Naomi Watts": {
+      "subject_054": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Nestor Kirchner": {
+      "subject_055": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Paul Bremer": {
+      "subject_056": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Pete Sampras": {
+      "subject_057": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Recep Tayyip Erdogan": {
+      "subject_058": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Ricardo Lagos": {
+      "subject_059": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Roh Moo-hyun": {
+      "subject_060": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Rudolph Giuliani": {
+      "subject_061": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Saddam Hussein": {
+      "subject_062": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Serena Williams": {
+      "subject_064": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Silvio Berlusconi": {
+      "subject_066": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Tiger Woods": {
+      "subject_067": {
         "queries": 4,
         "top1_hits": 4
       },
-      "Tom Daschle": {
+      "subject_068": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Tom Ridge": {
+      "subject_069": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Tony Blair": {
+      "subject_070": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Vicente Fox": {
+      "subject_071": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Vladimir Putin": {
+      "subject_072": {
         "queries": 5,
         "top1_hits": 5
       },
-      "Winona Ryder": {
+      "subject_073": {
         "queries": 4,
         "top1_hits": 3
       }

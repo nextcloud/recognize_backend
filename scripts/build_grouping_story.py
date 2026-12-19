@@ -6,12 +6,21 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 LARGE = ROOT / "evaluation/results/large_face_grouping_100k/summary.json"
 FAIR = ROOT / "evaluation/results/lfw_fair_comparison_redo2026/summary.json"
 INCREMENTAL = ROOT / "evaluation/results/lfw_full_frame_clustering_redo2026/summary.json"
+CFP = ROOT / "evaluation/results/cfp_fp_seed20261123/summary.json"
+CFP_PAD = ROOT / "evaluation/results/cfp_fp_seed20261123_pad64_diagnostic/summary.json"
+LFW_CROP = ROOT / "evaluation/results/lfw_people_crop_redo2026/summary.json"
+LFW_PAD = ROOT / "evaluation/results/lfw_people_crop_pad64_redo2026/summary.json"
+WIDER = ROOT / "evaluation/results/wider_face_val/summary.json"
+PER_ID = ROOT / "evaluation/results/large_face_grouping_100k/per_identity_grouping.csv"
 OUT = ROOT / "evaluation/results/grouping_problems_visualization.html"
 
 
@@ -99,6 +108,100 @@ def incremental_data() -> dict:
     }
 
 
+def detection_data() -> dict:
+    cfp = json.loads(CFP.read_text())
+    cfp_pad = json.loads(CFP_PAD.read_text())
+    crop = json.loads(LFW_CROP.read_text())
+    crop_pad = json.loads(LFW_PAD.read_text())
+    wider = json.loads(WIDER.read_text())
+    scenarios = wider["scenario_diagnostics"]["scenarios"]
+    return {
+        "cfp": {
+            "considered": cfp["processing"]["images_considered"],
+            "embedded": cfp["processing"]["images_embedded"],
+            "no_face": cfp["processing"]["no_face"],
+            "pairs_scored": cfp["verification"].get("pairs_scored", 0),
+            "requested_pairs": cfp["dataset"]["requested_pairs"],
+        },
+        "cfp_pad": {
+            "considered": cfp_pad["processing"]["images_considered"],
+            "embedded": cfp_pad["processing"]["images_embedded"],
+            "pairs_scored": cfp_pad["verification"].get("pairs_scored", 0),
+            "auc": cfp_pad["verification"].get("auc"),
+            "eer": cfp_pad["verification"].get("eer"),
+        },
+        "lfw_crop": {
+            "considered": crop["processing"]["images_considered"],
+            "embedded": crop["processing"]["images_embedded"],
+            "no_face": crop["processing"]["no_face"],
+        },
+        "lfw_pad": {
+            "considered": crop_pad["processing"]["images_considered"],
+            "embedded": crop_pad["processing"]["images_embedded"],
+            "top1": crop_pad["retrieval"]["top1"],
+            "auc": crop_pad["verification"]["auc"],
+            "eer": crop_pad["verification"]["eer"],
+        },
+        "wider": {
+            "quality": {
+                "easy": {"ap": wider["settings"]["easy"]["ap"], "ap_prod": wider["settings"]["easy"]["ap_production_filtered"]},
+                "medium": {"ap": wider["settings"]["medium"]["ap"], "ap_prod": wider["settings"]["medium"]["ap_production_filtered"]},
+                "hard": {"ap": wider["settings"]["hard"]["ap"], "ap_prod": wider["settings"]["hard"]["ap_production_filtered"]},
+            },
+            "overall_recall": wider["scenario_diagnostics"]["recall"],
+            "precision": wider["scenario_diagnostics"]["precision"],
+            "scenarios": [
+                ("Heavy occlusion", scenarios["occlusion"]["heavy_occlusion"]["recall"]),
+                ("Partial occlusion", scenarios["occlusion"]["partial_occlusion"]["recall"]),
+                ("Heavy blur", scenarios["blur"]["heavy_blur"]["recall"]),
+                ("Tiny faces <10px", scenarios["face_size"]["lt_10px"]["recall"]),
+                ("Faces 10-20px", scenarios["face_size"]["10_to_20px"]["recall"]),
+                ("Clear faces", scenarios["blur"]["clear"]["recall"]),
+                ("Normal blur", scenarios["blur"]["normal_blur"]["recall"]),
+            ],
+        },
+    }
+
+
+def structural_data() -> list[dict]:
+    import csv
+    from evaluation.clustering.algorithms import recognize_min_cluster_size
+    rows = list(csv.DictReader(PER_ID.open()))
+    out = []
+    for n in (300, 1000, 2000):
+        conf = f"current_php_subset_{n}"
+        sub = [row for row in rows if row["configuration"] == conf]
+        min_size = recognize_min_cluster_size(n)
+        small = [row for row in sub if int(row["faces"]) < min_size]
+        small_noise = [row for row in small if int(row.get("noise_points") or 0) > 0]
+        out.append({
+            "n": n,
+            "min_cluster_size": min_size,
+            "identities": len(sub),
+            "small_identities": len(small),
+            "small_share": len(small) / len(sub) if sub else None,
+            "small_faces": sum(int(row["faces"]) for row in small),
+            "small_faces_share": sum(int(row["faces"]) for row in small) / n if n else None,
+            "small_with_noise": len(small_noise),
+            "noise_rate": sum(int(row.get("noise_points") or 0) for row in sub) / n if n else None,
+        })
+    return out
+
+
+def batch_data() -> list[dict]:
+    summary = json.loads(INCREMENTAL.read_text())
+    batches = summary["incremental"]["batches"]
+    return [{
+        "batch": b["batch"],
+        "fresh": b["fresh"],
+        "php_clusters": b["php_clusters"],
+        "unclustered_fresh": b["unclustered_fresh"],
+        "cumulative_pairwise_recall": b["cumulative_pairwise_recall"],
+        "cumulative_noise_rate": b["cumulative_noise_rate"],
+        "cumulative_predicted_clusters_excluding_noise": b["cumulative_predicted_clusters_excluding_noise"],
+    } for b in batches]
+
+
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -167,6 +270,13 @@ button.pill.active{background:var(--accent);border-color:var(--accent);color:#ff
 .step b{display:block;margin-bottom:2px}
 .step span{font-size:.88rem;color:var(--muted)}
 .note{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+nav.toc{position:sticky;top:0;z-index:10;background:#ffffffee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+nav.toc a{font-size:.8rem;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.problem-tag{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#fff0f0;color:#b52d2d;border:1px solid #f0b8b8;border-radius:999px;padding:2px 8px;margin-bottom:6px}
+.problem-tag.medium{background:#fff7e8;color:#a56610;border-color:#f0d09a}
+.problem-tag.good{background:#e9f8f3;color:#14755f;border-color:#a8dcd0}
+.mini-table td,.mini-table th{font-size:.82rem}
 footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;padding:0 18px 28px}
 @media(max-width:650px){.bar-row{grid-template-columns:1fr;gap:3px}.bar-val{text-align:left}.waffle{grid-template-columns:repeat(10,17px)}.waffle div{width:17px;height:17px}}
 </style>
@@ -177,18 +287,22 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <h1>Faces are often put into the wrong groups</h1>
 <p>The current Recognize algorithm (PHP HDBSCAN) leaves 87% of faces ungrouped on 2,000 faces. On 100,000 faces, one single pass hits a timeout. The interactive charts show the problem and the measured path to improvement.</p>
 </div></header>
+<nav class="toc" aria-label="Sections">
+  <a href="#overview">Overview</a><a href="#compare">Grouping</a><a href="#structural">Structural defect</a><a href="#scaling">Scaling</a><a href="#batch">Batching</a><a href="#detection">Detection</a><a href="#tradeoff">Trade-off</a><a href="#coverage">Scope</a><a href="#problems">Problems & fixes</a>
+</nav>
 <main class="wrap">
 
 <section id="overview">
-<h2>The situation in four numbers</h2>
-<p class="sub">Dataset: 100,000 real CASIA-WebFace images, 1,650 anonymized identities. All methods receive identical face embeddings. This is only about grouping, not face recognition or detection.</p>
+<h2>Bottom line: the grouping core is not production-ready</h2>
+<p class="sub">Evidence from 100,000 anonymized CASIA-WebFace images plus smaller LFW/CFP/ WIDER checks. All grouping methods receive identical embeddings. The main failure is grouping plus edge-case detection, not the face embedding model itself.</p>
 <div class="cards">
-  <div class="card bad"><div class="num" id="kpi-noise">87.2%</div><div class="lbl">Faces without a group (noise) with current PHP HDBSCAN on n=2,000</div><div class="tiny">1,743 of 2,000 faces stay isolated.</div></div>
-  <div class="card bad"><div class="num" id="kpi-intact">1.44%</div><div class="lbl">Identities stay in exactly one group (13 of 902) with current n=2,000</div><div class="tiny">Almost all others contain ungrouped faces.</div></div>
-  <div class="card bad"><div class="num" id="kpi-pairs">30.1%</div><div class="lbl">Same-face pairs placed in the same group (current, n=2,000)</div><div class="tiny">69.9% of pairs of the same person are separated.</div></div>
-  <div class="card bad"><div class="num">Timeout</div><div class="lbl">Current PHP HDBSCAN on all 100,000 faces</div><div class="tiny">Aborted after ~167 s (limit 120 s).</div></div>
+  <div class="card bad"><div class="num">87.2%</div><div class="lbl">Current faces left ungrouped at n=2,000</div><div class="tiny">1,743 of 2,000 faces stay isolated; only 1.44% (13/902) of identities stay complete.</div></div>
+  <div class="card bad"><div class="num">30.1%</div><div class="lbl">Current same-face pairs kept together at n=2,000</div><div class="tiny">69.9% of pairs of the same person are separated. At n=300 current keeps 0.0%.</div></div>
+  <div class="card bad"><div class="num">Timeout</div><div class="lbl">Current PHP HDBSCAN on 100,000 faces</div><div class="tiny">One single pass aborts after ~167 s (limit 120 s); n=2,000 already takes ~17 s.</div></div>
+  <div class="card bad"><div class="num">8.1%</div><div class="lbl">CFP-FP profile faces embedded by current detection</div><div class="tiny">Only 137/1,699 images detected; 0/1,000 verification pairs score. Tight LFW crops: 1/300 detected.</div></div>
 </div>
 <div class="callout" id="hero-callout"></div>
+<p class="note"><b>Good news:</b> the embedding/verification model itself is strong on clean full-frame images: LFW full-frame Top-1 98.99%, AUC 0.9914, EER 1.95%. The defects are concentrated in <b>clustering</b>, <b>batch/incremental workflow</b> and <b>detector edge cases</b> (tight crops, profiles, small/blurred/occluded faces).</p>
 </section>
 
 <section id="compare">
@@ -202,6 +316,14 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
   <span><i class="dot" style="background:#16856b"></i>Hybrid tuned (0.45 / 0.05)</span>
 </div>
 <p class="callout" id="metric-callout"></p>
+</section>
+
+<section id="structural">
+<h2>Structural defect: small identities can never form their own group</h2>
+<p class="sub">The current grouper sets a minimum cluster size that grows with the number of faces: n=300 needs 3 faces, n=1,000 needs 4, n=2,000 needs 5. Any person with fewer faces than that minimum cannot become their own cluster in a single pass and is marked as noise. Random subsets contain mostly such small identities.</p>
+<div class="bars" id="structural-bars"></div>
+<table class="table mini-table" id="structural-table"></table>
+<p class="callout" id="structural-callout"></p>
 </section>
 
 <section id="waffle">
@@ -222,8 +344,27 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <p class="callout">The 2,000-face subset already needs ~17 seconds. At 100,000, the attempt ends in a timeout after ~167 seconds. Use the log scale to compare short hybrid runs (~11 s) with slow or timed-out current runs. Production uses batches; the emulated batch run below shows that batching can make fragmentation worse.</p>
 </section>
 
+<section id="detection">
+<h2>More problems: detection misses tight crops, profiles and hard faces</h2>
+<div class="grid2">
+  <div>
+    <span class="problem-tag">Detection coverage</span>
+    <h3>Profiles and tight crops are rejected</h3>
+    <div class="bars" id="coverage-bars"></div>
+    <p class="callout" id="coverage-callout"></p>
+  </div>
+  <div>
+    <span class="problem-tag">Hard-face recall</span>
+    <h3>WIDER FACE at the production 0.5 cutoff</h3>
+    <div class="bars" id="wider-bars"></div>
+    <p class="callout" id="wider-callout"></p>
+  </div>
+</div>
+<p class="note">The 64px padding runs are diagnostic only (applied outside production) and show how sensitive the detector is to margin.</p>
+</section>
+
 <section id="tradeoff">
-<h2>Same-face recall vs. precision: the trade-off at a glance</h2>
+<h2>Same-face pairs vs. precision: the grouping trade-off</h2>
 <p class="sub">Each point is a measured grouper configuration. Top-right is better: many same-face pairs kept together and few false merges. Hover a point for details. Current PHP HDBSCAN sits far left; hybrid tuned is top-right.</p>
 <div class="pillbar" id="scatter-legend">
   <span class="pill" style="cursor:default"><i class="dot" style="background:#d84343"></i>Current PHP HDBSCAN</span>
@@ -238,7 +379,9 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <h2>Production batching makes the problem worse in the emulated workflow</h2>
 <p class="sub">Emulated Recognize batch/incremental workflow around the real PHP HDBSCAN on 296 LFW full-frame faces: fixed batches of 120 with overlap voting. This is a small-sample emulation, not a 100k run and not a full Nextcloud server test.</p>
 <div class="cards" id="batch-cards"></div>
-<p class="callout">Single-pass current PHP HDBSCAN on these 296 faces had 15 ungrouped faces (5.07%). The emulated batch workflow leaves 191 of 296 faces ungrouped (64.53%) and keeps only 168 of 564 same-face pairs together (29.79%). Batching is a risk, not a fix. The 100k production batch workflow is still not measured.</p>
+<h3 style="margin:16px 0 4px">How recall falls and noise grows batch by batch</h3>
+<div class="bars" id="batch-bars"></div>
+<p class="callout">Single-pass current PHP HDBSCAN on these 296 faces had 15 ungrouped faces (5.07%) and 92.4% same-face pair recall. The emulated batch workflow leaves 191 of 296 faces ungrouped (64.53%), keeps only 168 of 564 same-face pairs together (29.79%) and produces 25 clusters for 62 identities. Batch 3 returns 0 PHP clusters and leaves all 56 fresh faces unclustered. Batching is a risk, not a fix. The 100k production batch workflow is still not measured.</p>
 </section>
 
 <section id="coverage">
@@ -248,7 +391,7 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <thead><tr><th>Area</th><th>Status</th><th>What we have</th><th>What is still missing</th></tr></thead>
 <tbody>
 <tr><td>Same-face grouping at 100k</td><td><span class="badge" style="background:#e9f8f3;color:#14755f;border-color:#a8dcd0;margin:0">Measured</span></td><td>100,000 aligned CASIA-WebFace images, 1,650 anonymized identities; same-face pair recall, intact/split/ungrouped identities, precision/F1.</td><td>Real photos with detection/alignment; clean manual labels.</td></tr>
-<tr><td>Detection and alignment</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Partly measured</span></td><td>LFW full-frame 300 and 150 images: recognize embeds 296/300, latest SchBenedikt/face 300/300; Top-1 98.99% vs 98.00%, AUC 0.9914 vs 0.9844.</td><td>Detection/alignment at 100k scale and on real user photos.</td></tr>
+<tr><td>Detection and alignment</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Partly measured</span></td><td>LFW full-frame: 296/300 embedded; Top-1 98.99%, AUC 0.9914. CFP-FP profile: 137/1,699 detected, 0/1,000 pairs scored. Tight LFW crops: 1/300 detected. WIDER production cut-off recall: 51.4%. Diagnostic padding raises CFP to 1,620/1,699 and crops to 300/300.</td><td>Detection/alignment at 100k scale on real user photos; detector fix for profiles/tight crops/hard faces.</td></tr>
 <tr><td>Production batch/incremental workflow</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Partly measured</span></td><td>Emulated around real PHP HDBSCAN on 296 LFW faces: 64.53% noise, 29.79% same-face pair recall, 25 clusters for 62 identities.</td><td>100k batch run; actual taskprocessing queue, DB mappers, ACL scoping.</td></tr>
 <tr><td>Nextcloud server end-to-end</td><td><span class="badge" style="background:#fff0f0;color:#b52d2d;border-color:#f0b8b8;margin:0">Not measured</span></td><td>Only core PHP HDBSCAN and an emulated wrapper are exercised by the suite.</td><td>Real server, database, API, queue, user feedback constraints (must-link / cannot-link), memory and timing limits.</td></tr>
 <tr><td>Labels and domain bias</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Caveat</span></td><td>CASIA-WebFace labels and LFW sample are documented; all results use only relative comparisons.</td><td>Clean manual labels and representative private photo collections.</td></tr>
@@ -570,6 +713,57 @@ function renderScaling() {
 buildPills(document.getElementById('scale-pills'), [['linear','Linear scale'],['log','Log scale']], scaleMode, key => { scaleMode = key; renderScaling(); });
 renderScaling();
 
+// Structural defect bars
+function renderStructural() {
+  const el = document.getElementById('structural-bars'); el.innerHTML = '';
+  DATA.structural.forEach(item => {
+    el.appendChild(barRow(`n=${item.n} · min_cluster_size=${item.min_cluster_size}`, item.small_share, 'bad', `${item.small_identities} of ${item.identities} identities (${fmtPct(item.small_share)}) have fewer than ${item.min_cluster_size} faces; ${item.small_with_noise} of them contain ungrouped faces.`));
+  });
+  const t = document.getElementById('structural-table');
+  t.innerHTML = `<thead><tr><th>Subset</th><th>min_cluster_size</th><th>Identities below minimum</th><th>Faces in those identities</th><th>Identities with noise</th><th>Overall noise</th></tr></thead><tbody>` +
+    DATA.structural.map(i => `<tr><td>n=${i.n}</td><td>${i.min_cluster_size}</td><td>${i.small_identities}/${i.identities} (${fmtPct(i.small_share)})</td><td>${i.small_faces}/${i.n} (${fmtPct(i.small_faces_share)})</td><td>${i.small_with_noise}/${i.small_identities}</td><td>${fmtPct(i.noise_rate)}</td></tr>`).join('') + `</tbody>`;
+  const a = DATA.structural[0];
+  document.getElementById('structural-callout').textContent = `At n=300, ${a.small_identities}/${a.identities} identities (${fmtPct(a.small_share)}) have only 1 or 2 faces, below min_cluster_size=${a.min_cluster_size}. They cover ${a.small_faces}/${a.n} faces and all of them fail. This is a structural failure for small libraries, families and people with few photos, not just bad luck.`;
+}
+renderStructural();
+
+// Detection coverage bars
+function renderDetection() {
+  const d = DATA.detection;
+  const cov = [
+    ['LFW full frame (300)', 296, 300, ''],
+    ['LFW tight center crop (300)', d.lfw_crop.embedded, d.lfw_crop.considered, 'bad'],
+    ['LFW crop + 64px padding (diagnostic)', d.lfw_pad.embedded, d.lfw_pad.considered, 'good'],
+    ['CFP-FP profiles (production)', d.cfp.embedded, d.cfp.considered, 'bad'],
+    ['CFP-FP + 64px padding (diagnostic)', d.cfp_pad.embedded, d.cfp_pad.considered, 'good']
+  ];
+  const el = document.getElementById('coverage-bars'); el.innerHTML = '';
+  cov.forEach(([label, got, total, color]) => {
+    const share = total ? got / total : null;
+    el.appendChild(barRow(label, share, color, `${label}: ${got}/${total} images embedded (${fmtPct(share)}).`));
+  });
+  document.getElementById('coverage-callout').textContent = `Production gets ${d.cfp.embedded}/${d.cfp.considered} CFP profile images (${fmtPct(d.cfp.embedded/d.cfp.considered)}) and ${d.lfw_crop.embedded}/${d.lfw_crop.considered} tight LFW crops. With diagnostic padding: ${d.cfp_pad.embedded}/${d.cfp_pad.considered} CFP images, ${d.cfp_pad.pairs_scored}/${d.cfp.requested_pairs} pairs scored, AUC ${Number(d.cfp_pad.auc).toFixed(4)}; tight LFW crops ${d.lfw_pad.embedded}/${d.lfw_pad.considered}, Top-1 ${fmtPct(d.lfw_pad.top1)}, AUC ${Number(d.lfw_pad.auc).toFixed(4)}.`;
+  const w = DATA.detection.wider;
+  const el2 = document.getElementById('wider-bars'); el2.innerHTML = '';
+  w.scenarios.slice().sort((a,b) => a[1]-b[1]).forEach(([name, recall]) => {
+    el2.appendChild(barRow(name, recall, recall < 0.4 ? 'bad' : (recall < 0.7 ? 'warn' : 'good'), `${name}: ${fmtPct(recall)} of GT faces matched at production threshold 0.5.`));
+  });
+  document.getElementById('wider-callout').textContent = `Overall WIDER recall at production threshold 0.5 is ${fmtPct(w.overall_recall)} (${fmtPct(w.precision)} precision). Official AP: easy ${w.quality.easy.ap.toFixed(3)} (${w.quality.easy.ap_prod.toFixed(3)} at threshold), medium ${w.quality.medium.ap.toFixed(3)} (${w.quality.medium.ap_prod.toFixed(3)}), hard ${w.quality.hard.ap.toFixed(3)} (${w.quality.hard.ap_prod.toFixed(3)}).`;
+}
+renderDetection();
+
+// Batch progression bars
+function renderBatches() {
+  const el = document.getElementById('batch-bars'); el.innerHTML = '';
+  DATA.batches.forEach(b => {
+    el.appendChild(barRow(`Batch ${b.batch} · ${b.fresh} fresh faces`, b.cumulative_pairwise_recall, b.batch === DATA.batches.length ? 'bad' : 'warn', `After batch ${b.batch}: same-face pair recall ${fmtPct(b.cumulative_pairwise_recall)}, noise ${fmtPct(b.cumulative_noise_rate)}, PHP clusters ${b.php_clusters}, unclustered fresh ${b.unclustered_fresh}/${b.fresh}.`));
+    const nrow = document.createElement('div'); nrow.className = 'bar-row';
+    nrow.innerHTML = `<div class="bar-label"><small>↳ cumulative noise after batch ${b.batch}</small></div><div class="bar-track"><div class="bar-fill bad" style="width:${(b.cumulative_noise_rate*100).toFixed(1)}%"></div></div><div class="bar-val">${fmtPct(b.cumulative_noise_rate)}</div>`;
+    el.appendChild(nrow);
+  });
+}
+renderBatches();
+
 // Tooltip helper
 const tipEl = document.getElementById('tip');
 function showTip(e, text) {
@@ -589,7 +783,14 @@ document.getElementById('hero-callout').textContent = 'In short: the current gro
 
 
 def main() -> int:
-    data = {"large": large_data(), "lfw": fair_data(), "incremental": incremental_data()}
+    data = {
+        "large": large_data(),
+        "lfw": fair_data(),
+        "incremental": incremental_data(),
+        "batches": batch_data(),
+        "detection": detection_data(),
+        "structural": structural_data(),
+    }
     html = TEMPLATE.replace("__DATA__", json.dumps(data, ensure_ascii=False))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html)

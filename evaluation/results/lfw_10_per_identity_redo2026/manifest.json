@@ -17,1354 +17,1354 @@
   "content_sha256": "09c29f5b60a30188eb60367b1637a617af197f30ddebe2655c49f17e956c4486",
   "items": [
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0004.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0004.jpg",
+      "label": "subject_001",
       "sha256": "0da0df332a0c2701b6ebda91ea1363515fe058edcf31874a7bbe668403a16413",
       "size": 19718,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0004.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0004.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0004.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0004.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0004.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0004.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0010.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0010.jpg",
+      "label": "subject_001",
       "sha256": "8c7a458c7d0a51a62664988bc7bcfd5d62a16e2f5e4b91879bfd905126011163",
       "size": 16376,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0010.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0010.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0010.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0010.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0010.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0010.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0013.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0013.jpg",
+      "label": "subject_001",
       "sha256": "98159f5f8c2d63abc288af1a7c24fc4f6effebed879066df4c5356e4751b0133",
       "size": 19686,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0013.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0013.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0013.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0013.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0013.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0013.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0017.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0017.jpg",
+      "label": "subject_001",
       "sha256": "3f363a2ab12aa693a60e301fdbffdbcb48eba3284df1faf9f49ac37136546c01",
       "size": 18753,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0017.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0017.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0017.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0017.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0017.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0017.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0020.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0020.jpg",
+      "label": "subject_001",
       "sha256": "c80ac56ee0baa461269f231af0756841c908d2602758644e62d71feeb8736f9f",
       "size": 17145,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0020.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0020.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0020.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0020.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0020.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0020.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0026.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0026.jpg",
+      "label": "subject_001",
       "sha256": "d21bc8238600ac9ec572d7ce68dfb4acf5d9463643bcaedf608a948c4c658db0",
       "size": 15799,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0026.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0026.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0026.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0026.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0026.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0026.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0030.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0030.jpg",
+      "label": "subject_001",
       "sha256": "c1d99017007ca3669822f37a5afe1847ba3080bea03880cc52dc53adaddf0a69",
       "size": 16665,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0030.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0030.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0030.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0030.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0030.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0030.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0031.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0031.jpg",
+      "label": "subject_001",
       "sha256": "18014a8c4b35f3f06a39b54d604e58bf78fbf20f3b55d6d1b295bc316cde8f82",
       "size": 18591,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0031.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0031.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0031.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0031.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0031.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0031.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0033.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0033.jpg",
+      "label": "subject_001",
       "sha256": "b438c188411f7ab7b1991da336a5a4717c4cd1d8d47fe2fce5f1ee0a71eb4436",
       "size": 18810,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0033.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0033.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0033.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0033.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0033.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0033.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0037.jpg",
-      "label": "Alejandro Toledo",
+      "id": "/tmp/lfw_10_per_identity/subject_001/subject_001_0037.jpg",
+      "label": "subject_001",
       "sha256": "06a8ef0d7c191680efe07bd39651e62c488b8cc1b262a0f6e3db6de5366b461e",
       "size": 18986,
-      "path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0037.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alejandro_Toledo/Alejandro_Toledo_0037.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alejandro Toledo/Alejandro_Toledo_0037.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0037.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_001/subject_001_0037.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_001/subject_001_0037.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0004.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0004.jpg",
+      "label": "subject_002",
       "sha256": "d442bfbfd9bccc8f8756bcb5e01fe302474a7969c982123ce20f6b385074a704",
       "size": 17874,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0004.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0004.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0004.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0004.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0004.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0004.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0009.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0009.jpg",
+      "label": "subject_002",
       "sha256": "f06d71a1bef92cf9bca915b17642242d2b65d232c19cf511417aeacbfaa28f09",
       "size": 19320,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0009.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0009.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0009.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0009.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0009.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0009.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0015.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0015.jpg",
+      "label": "subject_002",
       "sha256": "7ffed95f67a4b0609d3150792666da400174a12467533c871b8a03d0a71c5afd",
       "size": 19549,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0015.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0015.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0015.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0015.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0015.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0015.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0016.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0016.jpg",
+      "label": "subject_002",
       "sha256": "85ac4579af8097da40824283a4f065e0764432158ab53406717fbaa2efaf0f85",
       "size": 18633,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0016.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0016.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0016.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0016.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0016.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0016.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0017.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0017.jpg",
+      "label": "subject_002",
       "sha256": "c92f8ebe02652cbe42a894ec4229d24fb51088cb6704285ed76e8b73eec3036f",
       "size": 17085,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0017.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0017.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0017.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0017.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0017.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0017.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0018.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0018.jpg",
+      "label": "subject_002",
       "sha256": "093848a388c1947628744d990917fcfb6128d6724845037a9ffeace5e184a26c",
       "size": 18109,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0018.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0018.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0018.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0018.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0018.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0018.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0019.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0019.jpg",
+      "label": "subject_002",
       "sha256": "02239b6cf884f953aa4dcf202c4996019104325810b9421c0a8a49ee06856df9",
       "size": 18125,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0019.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0019.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0019.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0019.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0019.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0019.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0021.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0021.jpg",
+      "label": "subject_002",
       "sha256": "9dff651581f6c431a5ec7224d426dedad00463fef8d1d6cd6a41658331ace189",
       "size": 17488,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0021.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0021.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0021.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0021.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0021.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0021.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0023.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0023.jpg",
+      "label": "subject_002",
       "sha256": "7caac371134f00c8001fb69b7f8033c5a27b20e36b3d916bc9670593e3876163",
       "size": 19172,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0023.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0023.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0023.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0023.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0023.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0023.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0032.jpg",
-      "label": "Alvaro Uribe",
+      "id": "/tmp/lfw_10_per_identity/subject_002/subject_002_0032.jpg",
+      "label": "subject_002",
       "sha256": "45e75770d5891faa854874da8f26ae2655273a557f043afbcbdda0bce4413907",
       "size": 19262,
-      "path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0032.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Alvaro_Uribe/Alvaro_Uribe_0032.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Alvaro Uribe/Alvaro_Uribe_0032.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0032.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_002/subject_002_0032.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_002/subject_002_0032.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0001.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0001.jpg",
+      "label": "subject_003",
       "sha256": "8890b1410e76bc7b102133ec58ab5a91f8e1c76c5f05c2c09307b2248c09fc6b",
       "size": 16757,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0001.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0001.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0001.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0001.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0001.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0001.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0002.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0002.jpg",
+      "label": "subject_003",
       "sha256": "4f3740adede7f8a1cd5e0ad07000a91b0b31ea0f17c9249abea767ec7f613250",
       "size": 16339,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0002.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0002.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0002.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0002.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0002.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0002.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0005.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0005.jpg",
+      "label": "subject_003",
       "sha256": "d68e6eee96ddf77561650132273638f2068a531b6d0adf45fe98a2c7268879ce",
       "size": 21734,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0005.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0005.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0005.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0005.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0005.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0005.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0006.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0006.jpg",
+      "label": "subject_003",
       "sha256": "45766a182af9054fb9c2151cab61fc975c5ff1f88c0daa47d6d519c82fcf6c33",
       "size": 19650,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0006.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0006.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0006.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0006.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0006.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0006.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0007.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0007.jpg",
+      "label": "subject_003",
       "sha256": "276d046972d51e94d2a615c7f83f557eac3c400b4a9299151462f25844130ad0",
       "size": 20489,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0007.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0007.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0007.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0007.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0007.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0007.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0008.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0008.jpg",
+      "label": "subject_003",
       "sha256": "863adda2201455e23aa7d40ba8d82c4ff33c8d72d725a8f8e892d83c6ad74ecc",
       "size": 20824,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0008.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0008.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0008.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0008.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0008.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0008.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0011.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0011.jpg",
+      "label": "subject_003",
       "sha256": "d60b7bb539f61e7ccc6a284bef9caf3c94393b24f660d13d677e4c9f68cf7552",
       "size": 21249,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0011.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0011.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0011.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0011.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0011.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0011.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0019.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0019.jpg",
+      "label": "subject_003",
       "sha256": "f084bed4a62bd3184a71a44c6ed98869b03bed40b3c5684284d90b62e83fc99f",
       "size": 19604,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0019.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0019.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0019.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0019.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0019.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0019.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0020.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0020.jpg",
+      "label": "subject_003",
       "sha256": "0712a225ae5215587fb7de56c5b1935a52c3637a095cc18f3f56658145929b7f",
       "size": 19197,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0020.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0020.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0020.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0020.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0020.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0020.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0021.jpg",
-      "label": "Amelie Mauresmo",
+      "id": "/tmp/lfw_10_per_identity/subject_003/subject_003_0021.jpg",
+      "label": "subject_003",
       "sha256": "97657407f70069579dde24e30869a7eb9d5df24b412f5e77ca351639e619487d",
       "size": 22358,
-      "path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0021.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Amelie_Mauresmo/Amelie_Mauresmo_0021.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Amelie Mauresmo/Amelie_Mauresmo_0021.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0021.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_003/subject_003_0021.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_003/subject_003_0021.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0005.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0005.jpg",
+      "label": "subject_004",
       "sha256": "3191b11aa5c2e8c4ca3b592b0aa01151310a2b4b12e9277e7fd8f8eaef4dab0b",
       "size": 14664,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0005.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0005.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0005.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0005.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0005.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0005.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0007.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0007.jpg",
+      "label": "subject_004",
       "sha256": "c3c01ac9f10e754dad2bf8a0a73f25b866037b147f3795baba4bd6cff0c65c90",
       "size": 15809,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0007.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0007.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0007.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0007.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0007.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0007.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0010.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0010.jpg",
+      "label": "subject_004",
       "sha256": "d2fd054af8a5dbe0073b541187f4169380f16cb2109d50c2ba18ac520a7152a4",
       "size": 17671,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0010.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0010.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0010.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0010.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0010.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0010.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0014.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0014.jpg",
+      "label": "subject_004",
       "sha256": "aae84819ec3c34507b03e5d5f4d4ca08689527f807108c3352a5d94d4a4562b1",
       "size": 17933,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0014.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0014.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0014.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0014.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0014.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0014.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0015.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0015.jpg",
+      "label": "subject_004",
       "sha256": "595eab4fa867e5a4429a67a3d1e0dbce4df238901eccc89d078de2a1a4729378",
       "size": 19498,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0015.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0015.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0015.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0015.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0015.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0015.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0016.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0016.jpg",
+      "label": "subject_004",
       "sha256": "8b49046d4c8707e40426753d0aa5ecaf6cbeac6bbccce4e22652a9126aaa98c2",
       "size": 18249,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0016.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0016.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0016.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0016.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0016.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0016.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0017.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0017.jpg",
+      "label": "subject_004",
       "sha256": "ef798ee2ea7b85ec5a64a37c725c16b8e29e3df89db7ef39fa64e3ffa1ba4d26",
       "size": 20932,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0017.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0017.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0017.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0017.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0017.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0017.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0023.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0023.jpg",
+      "label": "subject_004",
       "sha256": "6f21d9546352120ec5591f10afb18113008014d6e925454f6aced848ab8e4895",
       "size": 19581,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0023.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0023.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0023.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0023.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0023.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0023.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0031.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0031.jpg",
+      "label": "subject_004",
       "sha256": "c34557f4073f5bc55901b69b8be4ec20e9d84514f6ed5c8ce13896edecc37272",
       "size": 17882,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0031.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0031.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0031.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0031.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0031.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0031.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0033.jpg",
-      "label": "Andre Agassi",
+      "id": "/tmp/lfw_10_per_identity/subject_004/subject_004_0033.jpg",
+      "label": "subject_004",
       "sha256": "f373f0157f06dc2114adff97777bcd159004e8db4d7a7c53a7335ada85bc327c",
       "size": 20609,
-      "path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0033.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Andre_Agassi/Andre_Agassi_0033.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Andre Agassi/Andre_Agassi_0033.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0033.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_004/subject_004_0033.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_004/subject_004_0033.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0001.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0001.jpg",
+      "label": "subject_005",
       "sha256": "58066ffbfb97e6e138bf397138194258d21cde03ec3703c68579012b55e4d593",
       "size": 17754,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0001.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0001.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0001.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0001.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0001.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0001.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0003.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0003.jpg",
+      "label": "subject_005",
       "sha256": "4c5856a098a45fd4fa24abea50437d79ba4cb5afc61e2de08fd32b283a2ed7c0",
       "size": 20377,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0003.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0003.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0003.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0003.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0003.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0003.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0005.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0005.jpg",
+      "label": "subject_005",
       "sha256": "1569fef825c51bd16bc0abd9ba8a3c3eb275799440fe6940318e97a25ed23346",
       "size": 23416,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0005.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0005.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0005.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0005.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0005.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0005.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0011.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0011.jpg",
+      "label": "subject_005",
       "sha256": "cb7ea53e6d4a69fe087beb55e7321b23ac3f223ff45543a80b3b27653fc395ed",
       "size": 26589,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0011.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0011.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0011.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0011.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0011.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0011.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0012.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0012.jpg",
+      "label": "subject_005",
       "sha256": "f49da68348e56cace2586dbf19e12cea407383038544e5048198a5e249d39cb4",
       "size": 23840,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0012.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0012.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0012.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0012.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0012.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0012.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0014.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0014.jpg",
+      "label": "subject_005",
       "sha256": "ae3560f85c77ee9abc50e54abc74455ba61738417580d47c155ab01cc1c9a06c",
       "size": 19631,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0014.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0014.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0014.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0014.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0014.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0014.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0016.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0016.jpg",
+      "label": "subject_005",
       "sha256": "c7efd89d7cda30872a4e6306baa572728e15ea2af847175b4932923ca2e668bb",
       "size": 17783,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0016.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0016.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0016.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0016.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0016.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0016.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0017.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0017.jpg",
+      "label": "subject_005",
       "sha256": "e1c5f1df86dc3f5045c5c999cb8d1bc94130bfc50865eeda704fe2fd09cafb51",
       "size": 23602,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0017.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0017.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0017.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0017.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0017.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0017.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0019.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0019.jpg",
+      "label": "subject_005",
       "sha256": "b09acbdd77479450bdae37ce892f4760e05fb9e7bdb58e8259ca4aab5dea6c5b",
       "size": 24336,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0019.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0019.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0019.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0019.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0019.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0019.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0020.jpg",
-      "label": "Angelina Jolie",
+      "id": "/tmp/lfw_10_per_identity/subject_005/subject_005_0020.jpg",
+      "label": "subject_005",
       "sha256": "330a8875d4f51081046f935e5c389f06892281c134b829e792217e30a80b8543",
       "size": 19569,
-      "path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0020.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Angelina_Jolie/Angelina_Jolie_0020.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Angelina Jolie/Angelina_Jolie_0020.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0020.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_005/subject_005_0020.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_005/subject_005_0020.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0007.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0007.jpg",
+      "label": "subject_006",
       "sha256": "5b79e25fb4aa64abf8e1a19640b8c10b8600ad34140adb0e75ddab22bef68a3e",
       "size": 18177,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0007.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0007.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0007.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0007.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0007.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0007.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0008.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0008.jpg",
+      "label": "subject_006",
       "sha256": "35cf87f2f582087858755c58455f0ceba189f818c3dd572e0a6c4426bd3210b5",
       "size": 19720,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0008.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0008.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0008.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0008.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0008.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0008.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0016.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0016.jpg",
+      "label": "subject_006",
       "sha256": "c459f433dacf72b356bf0160485a18de5004710e866b8f758033a5ad517d5653",
       "size": 19560,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0016.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0016.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0016.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0016.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0016.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0016.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0020.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0020.jpg",
+      "label": "subject_006",
       "sha256": "088a906059c1f1910773f394ec97dfb625fe0e7532af0d347555309d44bae161",
       "size": 19683,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0020.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0020.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0020.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0020.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0020.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0020.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0032.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0032.jpg",
+      "label": "subject_006",
       "sha256": "05349e941d10ee684750b33e4d8c83c008957ea58289bde7ac309e26bede766d",
       "size": 18442,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0032.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0032.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0032.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0032.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0032.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0032.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0035.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0035.jpg",
+      "label": "subject_006",
       "sha256": "a69bfc4e1fdaf681d78f02b901aff313fc24a7faf8a7add62b46cfac406cb071",
       "size": 22169,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0035.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0035.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0035.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0035.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0035.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0035.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0037.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0037.jpg",
+      "label": "subject_006",
       "sha256": "e5b703bf1800185e83fce7270c05187afe75ae47ae140434be0074185a1cbebc",
       "size": 22061,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0037.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0037.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0037.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0037.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0037.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0037.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0038.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0038.jpg",
+      "label": "subject_006",
       "sha256": "ee4d0923dbd7e42c1dfad5eca9a82fdf0fc128f726b1da9cd3eee9292de37091",
       "size": 23802,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0038.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0038.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0038.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0038.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0038.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0038.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0056.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0056.jpg",
+      "label": "subject_006",
       "sha256": "600da2f25eb698131e567ba556b0d5579689e68e620b663f62b071e827d3752c",
       "size": 15626,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0056.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0056.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0056.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0056.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0056.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0056.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0074.jpg",
-      "label": "Ariel Sharon",
+      "id": "/tmp/lfw_10_per_identity/subject_006/subject_006_0074.jpg",
+      "label": "subject_006",
       "sha256": "c99216c8b004def409a7ac72a53de79803575d46b130f0dbcf98bf0267ea3694",
       "size": 19659,
-      "path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0074.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Ariel_Sharon/Ariel_Sharon_0074.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Ariel Sharon/Ariel_Sharon_0074.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0074.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_006/subject_006_0074.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_006/subject_006_0074.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0005.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0005.jpg",
+      "label": "subject_007",
       "sha256": "660c4fe4c302bf4fcd7cf74cedc0cd20db75a16a0ae3213024ff697f61c23829",
       "size": 20064,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0005.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0005.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0005.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0005.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0005.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0005.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0006.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0006.jpg",
+      "label": "subject_007",
       "sha256": "6b92706876e4357ae170aeed87da234fb195094bf95bd9096dc661172be474f7",
       "size": 19359,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0006.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0006.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0006.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0006.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0006.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0006.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0008.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0008.jpg",
+      "label": "subject_007",
       "sha256": "c212812402e57f3d2a2af3b1c6d7405143ad0d521083251bf439c60f885d231c",
       "size": 19384,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0008.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0008.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0008.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0008.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0008.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0008.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0012.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0012.jpg",
+      "label": "subject_007",
       "sha256": "f9e3a0f882539fabffa04b5f1335a1b61e51645e22a836a03a9d6c65d4383f5b",
       "size": 20700,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0012.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0012.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0012.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0012.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0012.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0012.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0027.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0027.jpg",
+      "label": "subject_007",
       "sha256": "88cd182fa60017231831306e1c7d919cfe54d423913522f7826bff7b22df5d0c",
       "size": 19212,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0027.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0027.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0027.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0027.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0027.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0027.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0029.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0029.jpg",
+      "label": "subject_007",
       "sha256": "b0dc36aec9a3bc6d8f7c90c687e392349f86d429ba16d9ebafff57af1d9e2de3",
       "size": 21893,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0029.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0029.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0029.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0029.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0029.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0029.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0031.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0031.jpg",
+      "label": "subject_007",
       "sha256": "ecdd44a88ca719ce72be47ca9cd24397c20076a6a74761df6c07c3007bd6bf3b",
       "size": 20829,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0031.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0031.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0031.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0031.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0031.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0031.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0035.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0035.jpg",
+      "label": "subject_007",
       "sha256": "13bdc09a605c92648781cd183996dc39588b1bad17288bba4f213e5b52712628",
       "size": 16359,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0035.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0035.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0035.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0035.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0035.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0035.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0037.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0037.jpg",
+      "label": "subject_007",
       "sha256": "f9716e81b55906c77b4fdb36a8660da4b7a5c14b519426e8c4c06d4eea461226",
       "size": 17812,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0037.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0037.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0037.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0037.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0037.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0037.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0041.jpg",
-      "label": "Arnold Schwarzenegger",
+      "id": "/tmp/lfw_10_per_identity/subject_007/subject_007_0041.jpg",
+      "label": "subject_007",
       "sha256": "06144bb0d2592cc2d4ca88f3a134345846cecfcf0659359d73baea3fadf6ab6e",
       "size": 21572,
-      "path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0041.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Arnold_Schwarzenegger/Arnold_Schwarzenegger_0041.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Arnold Schwarzenegger/Arnold_Schwarzenegger_0041.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0041.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_007/subject_007_0041.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_007/subject_007_0041.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0001.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0001.jpg",
+      "label": "subject_008",
       "sha256": "d56877a399562c6e3c1e76e8de8d08261ef092f163fffebf8c00a737eb10fc7a",
       "size": 12190,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0001.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0001.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0001.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0001.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0001.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0001.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0005.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0005.jpg",
+      "label": "subject_008",
       "sha256": "4313d5c72ffd7416dd63f264953f09858dc5e59b623d186b7d3e0b6136018bd0",
       "size": 18590,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0005.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0005.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0005.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0005.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0005.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0005.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0011.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0011.jpg",
+      "label": "subject_008",
       "sha256": "5133dd309a2ef2f7056d86f199f3c081db2310de9bc5f11fc15754b6492283bd",
       "size": 15630,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0011.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0011.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0011.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0011.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0011.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0011.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0012.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0012.jpg",
+      "label": "subject_008",
       "sha256": "4d86e61d58519c1171977d711430ccc0c1e07513349b5067f10e2266c21558c9",
       "size": 22861,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0012.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0012.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0012.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0012.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0012.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0012.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0014.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0014.jpg",
+      "label": "subject_008",
       "sha256": "b42830de8f2fad5abebe6d7fdb2d7a94382d2ea2a16270d58a3abd6830708b7b",
       "size": 20505,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0014.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0014.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0014.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0014.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0014.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0014.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0019.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0019.jpg",
+      "label": "subject_008",
       "sha256": "b8783dca45ef569be9cba7dbd4b43a10f05da37eb5fcf240c06a66747e124f6a",
       "size": 25773,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0019.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0019.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0019.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0019.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0019.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0019.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0021.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0021.jpg",
+      "label": "subject_008",
       "sha256": "f6dc6e1aefa31360d833de2257c5bf63d5ce0bbdc64d5bfb616f89ccc34bc4dc",
       "size": 15512,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0021.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0021.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0021.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0021.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0021.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0021.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0022.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0022.jpg",
+      "label": "subject_008",
       "sha256": "50fb105988cd5812fc27286c834b1dbfe1b3690b81715e802a3e57c73216761c",
       "size": 20965,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0022.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0022.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0022.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0022.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0022.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0022.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0023.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0023.jpg",
+      "label": "subject_008",
       "sha256": "2d1f2e4ea6beb79f1a5a645c66832bff994ea2c3ea37d21af2adfbbd53bc878a",
       "size": 22532,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0023.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0023.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0023.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0023.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0023.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0023.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0024.jpg",
-      "label": "Atal Bihari Vajpayee",
+      "id": "/tmp/lfw_10_per_identity/subject_008/subject_008_0024.jpg",
+      "label": "subject_008",
       "sha256": "ed758bc6af9640a00d27b61b82ac450b4381799efa2ffd1182355e667993024e",
       "size": 16942,
-      "path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0024.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Atal_Bihari_Vajpayee/Atal_Bihari_Vajpayee_0024.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Atal Bihari Vajpayee/Atal_Bihari_Vajpayee_0024.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0024.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_008/subject_008_0024.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_008/subject_008_0024.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0004.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0004.jpg",
+      "label": "subject_009",
       "sha256": "0f1fe4d1c1566bfb53ec6652a0340f7659db995d4334ebbbd192932a8e1b4429",
       "size": 18188,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0004.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0004.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0004.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0004.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0004.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0004.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0007.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0007.jpg",
+      "label": "subject_009",
       "sha256": "c292110d2ca42ce2f660003d772813d06f7e654f3ade45308fa7505aeeeeebb0",
       "size": 16856,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0007.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0007.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0007.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0007.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0007.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0007.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0009.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0009.jpg",
+      "label": "subject_009",
       "sha256": "e5f84a1cb9ee689bf9e4f610cb6c769cac62f026811f1f51c6224c4927222d28",
       "size": 19703,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0009.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0009.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0009.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0009.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0009.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0009.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0012.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0012.jpg",
+      "label": "subject_009",
       "sha256": "d5317360a20796b99a700fb0f31c154d1065c5742be2b4766b1bcbe9db41d94c",
       "size": 15096,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0012.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0012.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0012.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0012.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0012.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0012.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0015.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0015.jpg",
+      "label": "subject_009",
       "sha256": "95ea4d363c970fe7c29be5be0ca206734404ca32950cf55107911cb611ef74ec",
       "size": 18046,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0015.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0015.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0015.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0015.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0015.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0015.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0017.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0017.jpg",
+      "label": "subject_009",
       "sha256": "83aa2a17a6267c676a67021d8c2e85c883b8e4cc7eaf92ed0a7b19034ae0d38f",
       "size": 18821,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0017.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0017.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0017.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0017.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0017.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0017.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0018.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0018.jpg",
+      "label": "subject_009",
       "sha256": "3614493ca18bd95e90e8855fddf1a8f519ecf0043b6599ee8b701c26c903be09",
       "size": 18369,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0018.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0018.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0018.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0018.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0018.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0018.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0019.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0019.jpg",
+      "label": "subject_009",
       "sha256": "0c9009285129167248afc4eb85433ba74fe1b549a4d01d71c66b4d96bde200c2",
       "size": 14115,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0019.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0019.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0019.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0019.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0019.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0019.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0020.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0020.jpg",
+      "label": "subject_009",
       "sha256": "59907d3ae1ccc438068ce328f634e3a701bcff56808b5fc6001b6ae0307542e0",
       "size": 16876,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0020.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0020.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0020.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0020.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0020.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0020.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0023.jpg",
-      "label": "Bill Clinton",
+      "id": "/tmp/lfw_10_per_identity/subject_009/subject_009_0023.jpg",
+      "label": "subject_009",
       "sha256": "b76e0a5deb5c3f03a867daf82c18dc55286c6982f726438b92dfce6d7a42b76b",
       "size": 16411,
-      "path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0023.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Bill_Clinton/Bill_Clinton_0023.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Bill Clinton/Bill_Clinton_0023.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0023.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_009/subject_009_0023.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_009/subject_009_0023.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0005.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0005.jpg",
+      "label": "subject_010",
       "sha256": "cb4ceb57a3b477ca9771b973dd775b79b92009a942af4ff4706b213457b4c068",
       "size": 22854,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0005.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0005.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0005.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0005.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0005.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0005.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0006.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0006.jpg",
+      "label": "subject_010",
       "sha256": "98e485f6fa19a9b75f2fb8cdd149b4dbb210de1a88bc0d92ca2342c43f2f826c",
       "size": 12879,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0006.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0006.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0006.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0006.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0006.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0006.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0007.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0007.jpg",
+      "label": "subject_010",
       "sha256": "b2f5510990bae755857ddd7702d9869746085511070f336f84247fd4e90240a0",
       "size": 24412,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0007.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0007.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0007.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0007.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0007.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0007.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0009.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0009.jpg",
+      "label": "subject_010",
       "sha256": "5530cccc6673bff2a5f35e2229431c10f7629159a491735a8122ba667fad35bf",
       "size": 15298,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0009.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0009.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0009.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0009.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0009.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0009.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0010.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0010.jpg",
+      "label": "subject_010",
       "sha256": "47fcde2047216b22ae708dd94e9dc562bd669b6d5fbe642282e7e7426c0138fc",
       "size": 18126,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0010.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0010.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0010.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0010.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0010.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0010.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0011.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0011.jpg",
+      "label": "subject_010",
       "sha256": "51f4c68d08e13990b0963c130d900ef97f3b010815baf35ee723d4d6921acd29",
       "size": 18649,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0011.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0011.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0011.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0011.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0011.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0011.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0012.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0012.jpg",
+      "label": "subject_010",
       "sha256": "a4a0c8021f0e99e6de73814955de429a70493445f6fca29b104b2f63d565a912",
       "size": 20368,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0012.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0012.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0012.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0012.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0012.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0012.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0014.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0014.jpg",
+      "label": "subject_010",
       "sha256": "3e1f08153068e582e39ea9429ca8ef11810118d69d53fe598e00fcb36e6b8b5b",
       "size": 19798,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0014.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0014.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0014.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0014.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0014.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0014.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0018.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0018.jpg",
+      "label": "subject_010",
       "sha256": "8ee06e63af6a472ee2e16098dac04755b3b4e8a38aa37ac5725dadc4ccc70577",
       "size": 19772,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0018.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0018.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0018.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0018.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0018.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0018.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0020.jpg",
-      "label": "Carlos Menem",
+      "id": "/tmp/lfw_10_per_identity/subject_010/subject_010_0020.jpg",
+      "label": "subject_010",
       "sha256": "2d9d53c1c7160870cecbbae43510e8c58419fdf318a7a1f44f27cf4d2ed90764",
       "size": 17540,
-      "path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0020.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Carlos_Menem/Carlos_Menem_0020.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Carlos Menem/Carlos_Menem_0020.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0020.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_010/subject_010_0020.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_010/subject_010_0020.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0009.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0009.jpg",
+      "label": "subject_011",
       "sha256": "cc6e7e6a6e3bbb17a3efd47f0ee71c73236a2888d72428f515903dbbdb295abf",
       "size": 18255,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0009.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0009.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0009.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0009.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0009.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0009.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0030.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0030.jpg",
+      "label": "subject_011",
       "sha256": "b3bffee1eb9b456ee316576da7c8089ba35d2b82491cf9a7592ae97584153d4e",
       "size": 18146,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0030.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0030.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0030.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0030.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0030.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0030.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0043.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0043.jpg",
+      "label": "subject_011",
       "sha256": "6de3ea1967ca1c86ee6794b3bffa1adb5425c7e81f9eef6d33350ce082ef3082",
       "size": 17488,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0043.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0043.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0043.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0043.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0043.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0043.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0045.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0045.jpg",
+      "label": "subject_011",
       "sha256": "b382c5496f81eeacba32c9b4c317f9d94e56cb3104ce035c7132099575c79ea2",
       "size": 15991,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0045.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0045.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0045.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0045.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0045.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0045.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0056.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0056.jpg",
+      "label": "subject_011",
       "sha256": "4e3de7c21a94551bff8bb1255dd17f3ab5a6c30a5318f8790d0350d3a501df31",
       "size": 19800,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0056.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0056.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0056.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0056.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0056.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0056.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0100.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0100.jpg",
+      "label": "subject_011",
       "sha256": "9e8983dd543ccdbd596659e30e18b72e14df3c475bc0f4e222318cef4ff6091f",
       "size": 15748,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0100.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0100.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0100.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0100.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0100.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0100.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0155.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0155.jpg",
+      "label": "subject_011",
       "sha256": "ce6d20551fe6abff337b723fc5ab806036725a747cf9a5dbe23dee5ad62e9a13",
       "size": 17257,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0155.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0155.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0155.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0155.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0155.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0155.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0198.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0198.jpg",
+      "label": "subject_011",
       "sha256": "63ea5497732d6fd5847b6318735f0e2aaa22483f467dfe1de5d542692e262408",
       "size": 17541,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0198.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0198.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0198.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0198.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0198.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0198.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0203.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0203.jpg",
+      "label": "subject_011",
       "sha256": "ff846548e8b34a7060314d42d67bfa0bd48cebdd34d69681ff8c1b5cd7e57780",
       "size": 19543,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0203.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0203.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0203.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0203.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0203.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0203.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0233.jpg",
-      "label": "Colin Powell",
+      "id": "/tmp/lfw_10_per_identity/subject_011/subject_011_0233.jpg",
+      "label": "subject_011",
       "sha256": "86212c0d4ecde260f86a0b2f8e1682f0c3074180e91c4c4c9fdbd0b9000aa6fb",
       "size": 20664,
-      "path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0233.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Colin_Powell/Colin_Powell_0233.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Colin Powell/Colin_Powell_0233.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0233.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_011/subject_011_0233.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_011/subject_011_0233.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0001.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0001.jpg",
+      "label": "subject_012",
       "sha256": "9192b40a53959fdeacbde779ec4cbd3980d10931169e166a7fa4b06b44c57ad8",
       "size": 20661,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0001.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0001.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0001.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0001.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0001.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0001.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0003.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0003.jpg",
+      "label": "subject_012",
       "sha256": "8e07b81da43c18905ebdd2c1ad01f1ed12c51a8d88364a5801cdc49c9838044c",
       "size": 22976,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0003.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0003.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0003.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0003.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0003.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0003.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0005.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0005.jpg",
+      "label": "subject_012",
       "sha256": "eefd4da37c74ac08f7397eb8296dda03552c2847679b26811ffa47f3f4319468",
       "size": 21089,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0005.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0005.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0005.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0005.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0005.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0005.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0013.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0013.jpg",
+      "label": "subject_012",
       "sha256": "ce4b4229ae285d85cbd64d3bffe15bb196509342b66c692a702d9b9c8e86d3e1",
       "size": 21819,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0013.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0013.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0013.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0013.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0013.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0013.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0014.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0014.jpg",
+      "label": "subject_012",
       "sha256": "1187a035873cae837d5fa9666039a7dda09f4c4bda39b150e51b99eb71490158",
       "size": 19225,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0014.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0014.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0014.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0014.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0014.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0014.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0016.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0016.jpg",
+      "label": "subject_012",
       "sha256": "083acbac082221edf7034426859c5127f84730dc8bf266f45d6d3e3102693afe",
       "size": 17207,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0016.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0016.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0016.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0016.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0016.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0016.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0018.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0018.jpg",
+      "label": "subject_012",
       "sha256": "bc5354c78686c2080bcbff1ce19326785bafa2037ed9b2461c40455208f18eaa",
       "size": 21238,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0018.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0018.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0018.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0018.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0018.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0018.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0025.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0025.jpg",
+      "label": "subject_012",
       "sha256": "bf9c6ac7a8be0735b92149bf3c0b1c42d2ad17dad6467b4ea5cb66ecba0d99f4",
       "size": 22713,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0025.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0025.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0025.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0025.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0025.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0025.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0026.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0026.jpg",
+      "label": "subject_012",
       "sha256": "8123c403cf871834620c153163d8ed045ef5d26e766746b5bda2d82e91f78427",
       "size": 16334,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0026.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0026.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0026.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0026.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0026.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0026.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0028.jpg",
-      "label": "David Beckham",
+      "id": "/tmp/lfw_10_per_identity/subject_012/subject_012_0028.jpg",
+      "label": "subject_012",
       "sha256": "96aed32d729be93869d2fd224948ad924d08b134a38a3393cb23ef394bee8fae",
       "size": 18310,
-      "path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0028.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/David_Beckham/David_Beckham_0028.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/David Beckham/David_Beckham_0028.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0028.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_012/subject_012_0028.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_012/subject_012_0028.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0011.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0011.jpg",
+      "label": "subject_013",
       "sha256": "db324d9a5f28346eda7018b49f1f1a75ba5f398e5584beb414ffad0ab1a404d3",
       "size": 20726,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0011.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0011.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0011.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0011.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0011.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0011.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0015.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0015.jpg",
+      "label": "subject_013",
       "sha256": "d1a9456d27d3dbb3ca927cc7a5ede134744880bba8832ac8c8dc0a2e483dfead",
       "size": 22537,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0015.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0015.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0015.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0015.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0015.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0015.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0048.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0048.jpg",
+      "label": "subject_013",
       "sha256": "2fb8ff11e08870f0d5ac87c9aad19fca0d242079c2b35f18d58afee8f8f5aa5d",
       "size": 21007,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0048.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0048.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0048.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0048.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0048.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0048.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0052.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0052.jpg",
+      "label": "subject_013",
       "sha256": "c9f02c9997c7be7fd7549f75b7eddf84970fcee3af07763bd12ae1fb13866f86",
       "size": 24975,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0052.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0052.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0052.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0052.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0052.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0052.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0068.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0068.jpg",
+      "label": "subject_013",
       "sha256": "de07abbe2a08503cd2061582821a3fc95c82750bea8c3cb2aae1f4ed65b5ff2b",
       "size": 17487,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0068.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0068.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0068.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0068.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0068.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0068.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0073.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0073.jpg",
+      "label": "subject_013",
       "sha256": "b5ea472a35caf08eb233a46f62b25db2ad4152d5c6cf6171d08e50949324deba",
       "size": 17420,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0073.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0073.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0073.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0073.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0073.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0073.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0074.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0074.jpg",
+      "label": "subject_013",
       "sha256": "05b9f03eeffaf54c16cf91084becfb870fc6df23a25c6dc9a97125aae228576b",
       "size": 20571,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0074.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0074.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0074.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0074.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0074.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0074.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0097.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0097.jpg",
+      "label": "subject_013",
       "sha256": "3a652a99970d523a874bf6dee8ff57491678411c48a0fe2af0ee9449979188fd",
       "size": 16157,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0097.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0097.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0097.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0097.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0097.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0097.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0109.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0109.jpg",
+      "label": "subject_013",
       "sha256": "4d021afa8bb6bff1c8a80720ce85c484ebc10019a6b7cec7bcfd89696d5cc60e",
       "size": 18679,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0109.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0109.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0109.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0109.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0109.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0109.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0121.jpg",
-      "label": "Donald Rumsfeld",
+      "id": "/tmp/lfw_10_per_identity/subject_013/subject_013_0121.jpg",
+      "label": "subject_013",
       "sha256": "9c5effb83bb9e7f65f5c2af09ccc7c0913151ba592f3fa34a3e2ee0ba207aeb7",
       "size": 18602,
-      "path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0121.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0121.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0121.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0121.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0121.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_013/subject_013_0121.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0001.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0001.jpg",
+      "label": "subject_015",
       "sha256": "b53c5ac189f650dd96395b48f9b382e404882655487ed540ca69a15bf9450e17",
       "size": 16658,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0001.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0001.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0001.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0001.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0001.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0001.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0002.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0002.jpg",
+      "label": "subject_015",
       "sha256": "626b70f2f4b9599cdfc062694173e0fa40a0bbe7e0ca3f64b794270c35821a21",
       "size": 19389,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0002.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0002.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0002.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0002.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0002.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0002.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0003.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0003.jpg",
+      "label": "subject_015",
       "sha256": "2610489020f8f43b9802abf74a1cdf7ff2b46396e84299111c7faebb72b992f0",
       "size": 19829,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0003.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0003.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0003.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0003.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0003.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0003.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0004.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0004.jpg",
+      "label": "subject_015",
       "sha256": "72d6a09df1c8fbc06219b8451442783335c6a05b17ba012eb008fa7b4dad0d60",
       "size": 20667,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0004.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0004.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0004.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0004.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0004.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0004.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0006.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0006.jpg",
+      "label": "subject_015",
       "sha256": "444e02e27fe3be092759f9bdf67366b57e8c5ce244661bb5f6b9f8499f2a65ff",
       "size": 19149,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0006.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0006.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0006.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0006.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0006.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0006.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0009.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0009.jpg",
+      "label": "subject_015",
       "sha256": "598e8307f24d16fd5700df31e23cbd5d343752c3ee0f363d697cea751f519c94",
       "size": 21003,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0009.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0009.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0009.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0009.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0009.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0009.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0012.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0012.jpg",
+      "label": "subject_015",
       "sha256": "b644113cba0dc3968fe04b7428a4717a577d220ad1e40e5896da114cf9ab0697",
       "size": 19599,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0012.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0012.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0012.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0012.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0012.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0012.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0015.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0015.jpg",
+      "label": "subject_015",
       "sha256": "a641632e3d4167a9775ec05571d8a73da63149a460d17cd7148027dc8ee43919",
       "size": 16332,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0015.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0015.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0015.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0015.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0015.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0015.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0016.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0016.jpg",
+      "label": "subject_015",
       "sha256": "efe9629ca11b469690c004a27a2413cf38ccde76bc0df9b47c24c77478369539",
       "size": 17632,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0016.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0016.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0016.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0016.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0016.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0016.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0019.jpg",
-      "label": "George Robertson",
+      "id": "/tmp/lfw_10_per_identity/subject_015/subject_015_0019.jpg",
+      "label": "subject_015",
       "sha256": "7b7c852849630d7b175dacd6286a97a3b91c597d4a62f07a600f5dff7795ac5b",
       "size": 19461,
-      "path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0019.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_Robertson/George_Robertson_0019.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George Robertson/George_Robertson_0019.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0019.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_015/subject_015_0019.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_015/subject_015_0019.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0055.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0055.jpg",
+      "label": "subject_016",
       "sha256": "6dfa21571d48c4eaa1a73f4bdd559a16e24d4593aeef61aa22613f1e3237ab1e",
       "size": 22616,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0055.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0055.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0055.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0055.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0055.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0055.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0077.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0077.jpg",
+      "label": "subject_016",
       "sha256": "8507423be2f126b0d4b1147f87feec4979954be034bd4cc9aaff01b87cf10e0e",
       "size": 16220,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0077.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0077.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0077.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0077.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0077.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0077.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0154.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0154.jpg",
+      "label": "subject_016",
       "sha256": "0e058bcc306046edad3114773a9bb798e133c457615bf5c3d282118022c28ee0",
       "size": 15105,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0154.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0154.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0154.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0154.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0154.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0154.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0158.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0158.jpg",
+      "label": "subject_016",
       "sha256": "ee9319871dda2ceb6db8e12dcb11b392318eee10430281c6ea85095089b4e855",
       "size": 17210,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0158.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0158.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0158.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0158.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0158.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0158.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0160.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0160.jpg",
+      "label": "subject_016",
       "sha256": "62de21b0d1093920a6fa3bb6e46078c58a1f1621187a3469549ccb3bde6d6803",
       "size": 19835,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0160.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0160.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0160.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0160.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0160.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0160.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0318.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0318.jpg",
+      "label": "subject_016",
       "sha256": "15cee12f14388af319acfd564792966083e35a3885fa827c204899ebf6d811ad",
       "size": 19768,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0318.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0318.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0318.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0318.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0318.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0318.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0327.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0327.jpg",
+      "label": "subject_016",
       "sha256": "13763793201aa51bceef53541f4714dca006039a26768fd44597f373d69cd6a4",
       "size": 19928,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0327.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0327.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0327.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0327.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0327.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0327.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0342.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0342.jpg",
+      "label": "subject_016",
       "sha256": "3f5968a1b09f88d7edb84ef82b744a4ed09e29054e0aef2d0aa74242fc8bd17c",
       "size": 17897,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0342.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0342.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0342.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0342.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0342.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0342.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0368.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0368.jpg",
+      "label": "subject_016",
       "sha256": "e66b09589212a27ca9b6435a57553686f3dfbd941ed2443f3e1b2336da44afec",
       "size": 18163,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0368.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0368.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0368.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0368.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0368.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0368.jpg"
     },
     {
-      "id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0472.jpg",
-      "label": "George W Bush",
+      "id": "/tmp/lfw_10_per_identity/subject_016/subject_016_0472.jpg",
+      "label": "subject_016",
       "sha256": "b30ce220671504d7919d1f4e85e8d15d6845f0da96cfd003249b816ec0536162",
       "size": 20421,
-      "path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0472.jpg",
-      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0472.jpg",
-      "relative_path": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0472.jpg"
+      "path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0472.jpg",
+      "source_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0472.jpg",
+      "relative_path": "/tmp/lfw_10_per_identity/subject_016/subject_016_0472.jpg"
     }
   ],
   "protocol_files": [],

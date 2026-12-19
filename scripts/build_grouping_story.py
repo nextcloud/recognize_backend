@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LARGE = ROOT / "evaluation/results/large_face_grouping_100k/summary.json"
 FAIR = ROOT / "evaluation/results/lfw_fair_comparison_redo2026/summary.json"
+INCREMENTAL = ROOT / "evaluation/results/lfw_full_frame_clustering_redo2026/summary.json"
 OUT = ROOT / "evaluation/results/grouping_problems_visualization.html"
 
 
@@ -77,6 +78,25 @@ def fair_data() -> dict:
             },
         })
     return out
+
+
+def incremental_data() -> dict:
+    summary = json.loads(INCREMENTAL.read_text())
+    inc = summary["incremental"]
+    metrics = inc["final_metrics"]
+    same_pairs = metrics.get("true_same_identity_pairs") or 0
+    return {
+        "points": metrics.get("points"),
+        "identities": metrics.get("true_clusters"),
+        "predicted_clusters": metrics.get("predicted_clusters_excluding_noise"),
+        "noise_rate": metrics.get("noise_rate"),
+        "pairwise_precision": metrics.get("pairwise_precision"),
+        "pairwise_recall": (metrics.get("true_positive_pairs", 0) / same_pairs) if same_pairs else None,
+        "true_positive_pairs": metrics.get("true_positive_pairs"),
+        "true_same_pairs": same_pairs,
+        "batch_size": (inc.get("parameters") or {}).get("batch_size"),
+        "status": inc.get("status"),
+    }
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -197,8 +217,44 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <section id="scaling">
 <h2>Scaling: the current algorithm times out at 100,000</h2>
 <p class="sub">Runtime of the current PHP HDBSCAN (real PHP execution) on growing subsets and the attempted run on all 100,000 faces. The hybrid grouper needs only ~8–11 seconds on 100,000 images.</p>
+<div class="pillbar" id="scale-pills"></div>
 <div class="bars" id="scale-bars"></div>
-<p class="callout">The 2,000-face subset already needs ~17 seconds. At 100,000, the attempt ends in a timeout after ~167 seconds. This is also a quality problem: production runs in batches, and that further fragments identities.</p>
+<p class="callout">The 2,000-face subset already needs ~17 seconds. At 100,000, the attempt ends in a timeout after ~167 seconds. Use the log scale to compare short hybrid runs (~11 s) with slow or timed-out current runs. Production uses batches; the emulated batch run below shows that batching can make fragmentation worse.</p>
+</section>
+
+<section id="tradeoff">
+<h2>Same-face recall vs. precision: the trade-off at a glance</h2>
+<p class="sub">Each point is a measured grouper configuration. Top-right is better: many same-face pairs kept together and few false merges. Hover a point for details. Current PHP HDBSCAN sits far left; hybrid tuned is top-right.</p>
+<div class="pillbar" id="scatter-legend">
+  <span class="pill" style="cursor:default"><i class="dot" style="background:#d84343"></i>Current PHP HDBSCAN</span>
+  <span class="pill" style="cursor:default"><i class="dot" style="background:#235b8a"></i>Hybrid active (0.37)</span>
+  <span class="pill" style="cursor:default"><i class="dot" style="background:#16856b"></i>Hybrid tuned (0.45)</span>
+</div>
+<div id="pr-scatter" style="border:1px solid #dce5ee;border-radius:12px;padding:8px;background:#fff"></div>
+<p class="callout" id="pr-callout"></p>
+</section>
+
+<section id="batch">
+<h2>Production batching makes the problem worse in the emulated workflow</h2>
+<p class="sub">Emulated Recognize batch/incremental workflow around the real PHP HDBSCAN on 296 LFW full-frame faces: fixed batches of 120 with overlap voting. This is a small-sample emulation, not a 100k run and not a full Nextcloud server test.</p>
+<div class="cards" id="batch-cards"></div>
+<p class="callout">Single-pass current PHP HDBSCAN on these 296 faces had 15 ungrouped faces (5.07%). The emulated batch workflow leaves 191 of 296 faces ungrouped (64.53%) and keeps only 168 of 564 same-face pairs together (29.79%). Batching is a risk, not a fix. The 100k production batch workflow is still not measured.</p>
+</section>
+
+<section id="coverage">
+<h2>What is measured, what is missing</h2>
+<p class="sub">The evidence is strongest for grouping quality at 100k. Other important aspects are only partly covered or not covered. This table keeps the scope honest.</p>
+<table class="table">
+<thead><tr><th>Area</th><th>Status</th><th>What we have</th><th>What is still missing</th></tr></thead>
+<tbody>
+<tr><td>Same-face grouping at 100k</td><td><span class="badge" style="background:#e9f8f3;color:#14755f;border-color:#a8dcd0;margin:0">Measured</span></td><td>100,000 aligned CASIA-WebFace images, 1,650 anonymized identities; same-face pair recall, intact/split/ungrouped identities, precision/F1.</td><td>Real photos with detection/alignment; clean manual labels.</td></tr>
+<tr><td>Detection and alignment</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Partly measured</span></td><td>LFW full-frame 300 and 150 images: recognize embeds 296/300, latest SchBenedikt/face 300/300; Top-1 98.99% vs 98.00%, AUC 0.9914 vs 0.9844.</td><td>Detection/alignment at 100k scale and on real user photos.</td></tr>
+<tr><td>Production batch/incremental workflow</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Partly measured</span></td><td>Emulated around real PHP HDBSCAN on 296 LFW faces: 64.53% noise, 29.79% same-face pair recall, 25 clusters for 62 identities.</td><td>100k batch run; actual taskprocessing queue, DB mappers, ACL scoping.</td></tr>
+<tr><td>Nextcloud server end-to-end</td><td><span class="badge" style="background:#fff0f0;color:#b52d2d;border-color:#f0b8b8;margin:0">Not measured</span></td><td>Only core PHP HDBSCAN and an emulated wrapper are exercised by the suite.</td><td>Real server, database, API, queue, user feedback constraints (must-link / cannot-link), memory and timing limits.</td></tr>
+<tr><td>Labels and domain bias</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Caveat</span></td><td>CASIA-WebFace labels and LFW sample are documented; all results use only relative comparisons.</td><td>Clean manual labels and representative private photo collections.</td></tr>
+<tr><td>Hardware and tuning</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Limited</span></td><td>CPU-only host; active 0.37 vs tuned 0.45 compared on full 100k; tuned still splits 79.52% of identities.</td><td>Target hardware/GPU runs and better sub-group merge/refinement tuning.</td></tr>
+</tbody>
+</table>
 </section>
 
 <section id="lfw">
@@ -238,7 +294,7 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <p class="note">Important caveat: The 100k benchmark uses already aligned 112×112 faces; detection and alignment are excluded. CASIA-WebFace labels are web-collected and may contain errors. The numbers are therefore not a guarantee of production accuracy, but they clearly show the relative difference between the groupers. All identities are anonymized (`subject_XXXX`). This is a grouping-only benchmark, not an end-to-end production test.</p>
 </section>
 
-<footer>Sources: <code>evaluation/results/large_face_grouping_100k/REPORT.md</code>, <code>evaluation/results/lfw_fair_comparison_redo2026/REPORT.md</code>. Interactive and dependency-free, generated by <code>scripts/build_grouping_story.py</code>.</footer>
+<footer>Sources: <code>evaluation/results/large_face_grouping_100k/REPORT.md</code>, <code>evaluation/results/lfw_fair_comparison_redo2026/REPORT.md</code>, <code>evaluation/results/lfw_full_frame_clustering_redo2026/REPORT.md</code>. Interactive and dependency-free, generated by <code>scripts/build_grouping_story.py</code>.</footer>
 </main>
 <div class="tip" id="tip"></div>
 <script>
@@ -376,39 +432,6 @@ buildPills(document.getElementById('waffle-pills'),
   key => { activeWaffle = key; renderWaffle(); });
 renderWaffle();
 
-// Scaling bars: use CSS width relative to 180s cap
-function renderScaling() {
-  const el = document.getElementById('scale-bars');
-  el.innerHTML = '';
-  const maxSec = 180;
-  DATA.large.current_subsets.forEach(r => {
-    const sec = r.runtime && r.runtime.wall_seconds ? r.runtime.wall_seconds : 0;
-    const row = document.createElement('div'); row.className = 'bar-row';
-    row.innerHTML = `<div class="bar-label">Current · n=${r.points.toLocaleString('en-US')}</div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">${sec.toFixed(1)} s</div>`;
-    const fill = row.querySelector('.bar-fill');
-    requestAnimationFrame(() => fill.style.width = Math.min(100, sec / maxSec * 100) + '%');
-    row.addEventListener('mousemove', e => showTip(e, `PHP HDBSCAN on ${r.points.toLocaleString('en-US')} faces: ${sec.toFixed(2)} s, ${fmtPct(r.same_identity_pair_recall)} same-face pairs kept together, ${fmtPct(r.noise_rate)} ungrouped.`));
-    row.addEventListener('mouseleave', hideTip);
-    el.appendChild(row);
-  });
-  const timeoutRow = document.createElement('div'); timeoutRow.className = 'bar-row';
-  timeoutRow.innerHTML = `<div class="bar-label">Current · n=100,000 <small>Timeout (limit 120 s)</small></div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">~167 s</div>`;
-  const tf = timeoutRow.querySelector('.bar-fill');
-  requestAnimationFrame(() => tf.style.width = '100%');
-  timeoutRow.addEventListener('mousemove', e => showTip(e, 'Current PHP HDBSCAN aborts on 100,000 faces after ~167 s with timeout (limit 120 s).'));
-  timeoutRow.addEventListener('mouseleave', hideTip);
-  el.appendChild(timeoutRow);
-  const hybridRow = document.createElement('div'); hybridRow.className = 'bar-row';
-  const hSec = (DATA.large.hybrid_tuned_full.runtime && DATA.large.hybrid_tuned_full.runtime.wall_seconds) || 0;
-  hybridRow.innerHTML = `<div class="bar-label">Hybrid tuned · n=100,000</div><div class="bar-track"><div class="bar-fill good"></div></div><div class="bar-val">${hSec.toFixed(1)} s</div>`;
-  const hf = hybridRow.querySelector('.bar-fill');
-  requestAnimationFrame(() => hf.style.width = Math.min(100, hSec / maxSec * 100) + '%');
-  hybridRow.addEventListener('mousemove', e => showTip(e, `Hybrid grouper on all 100,000 faces: ${hSec.toFixed(1)} s, ${fmtPct(DATA.large.hybrid_tuned_full.same_identity_pair_recall)} same-face pairs kept together, precision ${fmtPct(DATA.large.hybrid_tuned_full.pairwise_precision)}.`));
-  hybridRow.addEventListener('mouseleave', hideTip);
-  el.appendChild(hybridRow);
-}
-renderScaling();
-
 // LFW fair comparison
 const lfwVariant = DATA.lfw.variants.find(v => v.key === 'lfw_full');
 const lfwMap = {
@@ -460,6 +483,93 @@ summaryRows.forEach(([label, r]) => {
   tbody.appendChild(tr);
 });
 
+// Precision-recall scatter (measured official points)
+function renderScatter() {
+  const pts = [
+    {label:'Current n=1,000', x: DATA.large.current_subsets.find(r=>r.points===1000), color:'#d84343', tip:'Current PHP HDBSCAN on n=1,000: 33.6% same-face pairs kept, 98.83% precision, 89.00% noise.'},
+    {label:'Current n=2,000', x: cur, color:'#d84343', tip:'Current PHP HDBSCAN on n=2,000: 30.06% same-face pairs kept, 99.54% precision, 87.15% noise.'},
+    {label:'Hybrid active · same 2k', x: cur.hybrid_active_same_subset, color:'#235b8a', tip:'Hybrid active 0.37 on same 2,000: 89.65% same-face pairs kept, 98.63% precision, 0% noise.'},
+    {label:'Hybrid tuned · same 2k', x: cur.hybrid_tuned_same_subset, color:'#16856b', tip:'Hybrid tuned 0.45 on same 2,000: 83.97% same-face pairs kept, 99.59% precision, 0% noise.'},
+    {label:'Hybrid active · 100k', x: DATA.large.hybrid_active_full, color:'#235b8a', tip:'Hybrid active 0.37 on full 100,000: 92.68% same-face pairs kept, 76.58% precision (false-merge chains).'},
+    {label:'Hybrid tuned · 100k', x: DATA.large.hybrid_tuned_full, color:'#16856b', tip:'Hybrid tuned 0.45 on full 100,000: 90.39% same-face pairs kept, 99.29% precision, F1 0.9463; still 79.52% identities split.'}
+  ].filter(p => p.x && p.x.pairwise_precision !== null && p.x.pairwise_precision !== undefined);
+  const W=760,H=360,padL=58,padR=22,padT=22,padB=50;
+  const sx = v => padL + v*(W-padL-padR);
+  const sy = v => padT + (1 - (v-0.70)/(0.30))*(H-padT-padB);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Precision versus same-face recall scatter plot">`;
+  svg += `<rect x="${padL}" y="${padT}" width="${W-padL-padR}" height="${H-padT-padB}" fill="#f8fbfd" stroke="#dce5ee"/>`;
+  for (let g=0.70; g<=1.0001; g+=0.05) { const y=sy(g); svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e5edf4"/><text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#5a6b7f">${(g*100).toFixed(0)}%</text>`; }
+  for (let r=0; r<=1.0001; r+=0.2) { const x=sx(r); svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#e5edf4"/><text x="${x}" y="${H-padB+20}" text-anchor="middle" font-size="11" fill="#5a6b7f">${(r*100).toFixed(0)}%</text>`; }
+  svg += `<text x="${(padL+W-padR)/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#132235">Same-face pairs kept together (higher is better) →</text>`;
+  svg += `<text x="16" y="${(padT+H-padB)/2}" text-anchor="middle" font-size="12" fill="#132235" transform="rotate(-90 16 ${(padT+H-padB)/2})">Pairwise precision (70–100%, higher is better) →</text>`;
+  pts.forEach((p,i) => {
+    const x=sx(p.x.same_identity_pair_recall), y=sy(p.x.pairwise_precision);
+    svg += `<circle class="pr-dot" data-tip="${p.tip}" cx="${x}" cy="${y}" r="8" fill="${p.color}" stroke="#fff" stroke-width="2" style="cursor:pointer"/>`;
+    const anchor = (p.label.includes('100k') && p.label.includes('Hybrid active')) ? 'end' : 'start';
+    const dx = anchor === 'end' ? -11 : 11;
+    const dy = (p.label.includes('current n=1')) ? -9 : (p.label.includes('Hybrid tuned · same') ? 16 : 4);
+    svg += `<text x="${x+dx}" y="${y+dy}" text-anchor="${anchor}" font-size="10.5" fill="#132235">${p.label}</text>`;
+  });
+  svg += `</svg>`;
+  const container = document.getElementById('pr-scatter');
+  container.innerHTML = svg;
+  container.querySelectorAll('.pr-dot').forEach(dot => {
+    dot.addEventListener('mousemove', e => showTip(e, dot.dataset.tip));
+    dot.addEventListener('mouseleave', hideTip);
+  });
+  document.getElementById('pr-callout').textContent = 'Current PHP HDBSCAN stays near 30% same-face pairs kept even on small subsets. Hybrid tuned keeps ~84–90% of same-face pairs and stays above 99% precision on both 2,000 and 100,000 images; the active 0.37 setting on 100k drops to 76.58% precision because of false-merge chains.';
+}
+renderScatter();
+
+// Batch/incremental cards
+const inc = DATA.incremental;
+document.getElementById('batch-cards').innerHTML = `
+  <div class="card bad"><div class="num">${fmtPct(inc.noise_rate)}</div><div class="lbl">Ungrouped faces in the emulated batch workflow (${inc.points} LFW faces, batch size ${inc.batch_size})</div><div class="tiny">${Math.round((inc.noise_rate||0)*inc.points)} of ${inc.points} faces left ungrouped.</div></div>
+  <div class="card bad"><div class="num">${fmtPct(inc.pairwise_recall)}</div><div class="lbl">Same-face pairs kept together in the emulated batch workflow</div><div class="tiny">${inc.true_positive_pairs} of ${inc.true_same_pairs} same-face pairs.</div></div>
+  <div class="card bad"><div class="num">${inc.predicted_clusters}</div><div class="lbl">Predicted groups for ${inc.identities} identities in the emulated batch workflow</div><div class="tiny">Precision is high (${fmtPct(inc.pairwise_precision)}) but recall collapses.</div></div>`;
+
+// Scaling bars with linear/log toggle
+let scaleMode = 'linear';
+function renderScaling() {
+  const el = document.getElementById('scale-bars');
+  el.innerHTML = '';
+  const maxSec = 180;
+  const widthFor = sec => {
+    if (scaleMode === 'log') {
+      return Math.min(100, Math.max(2, Math.log10(Math.max(sec, 0.1) + 1) / Math.log10(maxSec + 1) * 100));
+    }
+    return Math.min(100, Math.max(1, sec / maxSec * 100));
+  };
+  DATA.large.current_subsets.forEach(r => {
+    const sec = r.runtime && r.runtime.wall_seconds ? r.runtime.wall_seconds : 0;
+    const row = document.createElement('div'); row.className = 'bar-row';
+    row.innerHTML = `<div class="bar-label">Current · n=${r.points.toLocaleString('en-US')}</div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">${sec.toFixed(1)} s</div>`;
+    const fill = row.querySelector('.bar-fill');
+    requestAnimationFrame(() => fill.style.width = widthFor(sec) + '%');
+    row.addEventListener('mousemove', e => showTip(e, `PHP HDBSCAN on ${r.points.toLocaleString('en-US')} faces: ${sec.toFixed(2)} s, ${fmtPct(r.same_identity_pair_recall)} same-face pairs kept together, ${fmtPct(r.noise_rate)} ungrouped.`));
+    row.addEventListener('mouseleave', hideTip);
+    el.appendChild(row);
+  });
+  const timeoutRow = document.createElement('div'); timeoutRow.className = 'bar-row';
+  const timeoutSec = (DATA.large.current_full.runtime && DATA.large.current_full.runtime.wall_seconds) || 167;
+  timeoutRow.innerHTML = `<div class="bar-label">Current · n=100,000 <small>Timeout (limit 120 s)</small></div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">~${timeoutSec.toFixed(0)} s</div>`;
+  const tf = timeoutRow.querySelector('.bar-fill');
+  requestAnimationFrame(() => tf.style.width = widthFor(timeoutSec) + '%');
+  timeoutRow.addEventListener('mousemove', e => showTip(e, `Current PHP HDBSCAN aborts on 100,000 faces after ~${timeoutSec.toFixed(0)} s with timeout (limit 120 s).`));
+  timeoutRow.addEventListener('mouseleave', hideTip);
+  el.appendChild(timeoutRow);
+  const hybridRow = document.createElement('div'); hybridRow.className = 'bar-row';
+  const hSec = (DATA.large.hybrid_tuned_full.runtime && DATA.large.hybrid_tuned_full.runtime.wall_seconds) || 0;
+  hybridRow.innerHTML = `<div class="bar-label">Hybrid tuned · n=100,000</div><div class="bar-track"><div class="bar-fill good"></div></div><div class="bar-val">${hSec.toFixed(1)} s</div>`;
+  const hf = hybridRow.querySelector('.bar-fill');
+  requestAnimationFrame(() => hf.style.width = widthFor(hSec) + '%');
+  hybridRow.addEventListener('mousemove', e => showTip(e, `Hybrid grouper on all 100,000 faces: ${hSec.toFixed(1)} s, ${fmtPct(DATA.large.hybrid_tuned_full.same_identity_pair_recall)} same-face pairs kept together, precision ${fmtPct(DATA.large.hybrid_tuned_full.pairwise_precision)}.`));
+  hybridRow.addEventListener('mouseleave', hideTip);
+  el.appendChild(hybridRow);
+}
+buildPills(document.getElementById('scale-pills'), [['linear','Linear scale'],['log','Log scale']], scaleMode, key => { scaleMode = key; renderScaling(); });
+renderScaling();
+
 // Tooltip helper
 const tipEl = document.getElementById('tip');
 function showTip(e, text) {
@@ -479,7 +589,7 @@ document.getElementById('hero-callout').textContent = 'In short: the current gro
 
 
 def main() -> int:
-    data = {"large": large_data(), "lfw": fair_data()}
+    data = {"large": large_data(), "lfw": fair_data(), "incremental": incremental_data()}
     html = TEMPLATE.replace("__DATA__", json.dumps(data, ensure_ascii=False))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html)

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<title>Gesichter-Gruppierung: aktuelle Probleme und Verbesserung</title>
+<style>
+:root{--ink:#132235;--muted:#5a6b7f;--line:#dce5ee;--bg:#f4f7fa;--card:#fff;--bad:#d84343;--warn:#e08a1e;--good:#16856b;--accent:#235b8a;--soft:#e9f2fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+header{background:linear-gradient(135deg,#10283f,#1d4b70);color:#fff;padding:34px 22px 28px}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:clamp(1.55rem,3vw,2.5rem);margin:0 0 8px;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:#d7e7f4;max-width:850px}
+.badge{display:inline-block;background:#ffffff22;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:4px 10px;font-size:.78rem;margin-bottom:12px}
+main{padding:22px 18px 50px}
+section{margin:0 0 26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 18px #18314d0d}
+h2{margin:0 0 5px;font-size:1.35rem;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px;font-size:.94rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}
+.card.bad{border-color:#f0b8b8;background:#fff8f8}
+.card.good{border-color:#a8dcd0;background:#f4fbf8}
+.card .num{font-size:1.85rem;font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.card .lbl{font-size:.86rem;color:var(--muted);margin-top:4px}
+.card .tiny{font-size:.78rem;color:var(--muted);margin-top:7px}
+.pillbar{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
+button.pill{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:.86rem;cursor:pointer;transition:.15s}
+button.pill:hover{border-color:var(--accent)}
+button.pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:minmax(185px,1.15fr) 3.6fr minmax(64px,auto);align-items:center;gap:10px}
+.bar-label{font-size:.86rem;line-height:1.25}
+.bar-label small{display:block;color:var(--muted);font-size:.75rem}
+.bar-track{height:25px;background:#edf2f7;border-radius:7px;overflow:hidden;position:relative}
+.bar-fill{height:100%;width:0;border-radius:7px;transition:width .55s cubic-bezier(.2,.7,.2,1);background:var(--accent)}
+.bar-fill.bad{background:linear-gradient(90deg,#c93b3b,#ec6a5d)}
+.bar-fill.good{background:linear-gradient(90deg,#14755f,#27ad8b)}
+.bar-fill.warn{background:linear-gradient(90deg,#c27616,#e7a43c)}
+.bar-val{font-size:.85rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:.82rem;margin-top:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.callout{border-left:4px solid var(--accent);background:var(--soft);padding:11px 13px;border-radius:8px;margin:12px 0 0;font-size:.92rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.waffle-wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.waffle{display:grid;grid-template-columns:repeat(10,20px);gap:4px;flex:0 0 auto}
+.waffle div{width:20px;height:20px;border-radius:4px;background:#e7edf3;transition:.2s}
+.waffle div.intact{background:var(--good)}
+.waffle div.split{background:var(--warn)}
+.waffle div.ungrouped{background:var(--bad)}
+.waffle div.partial{background:#e7a43c;opacity:.7}
+.waffle-legend{font-size:.86rem;min-width:230px;flex:1}
+.waffle-legend p{margin:0 0 7px}
+.big-number{font-size:2rem;font-weight:750;letter-spacing:-.03em;line-height:1.05}
+.table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.86rem}
+.table th,.table td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right}
+.table th:first-child,.table td:first-child{text-align:left}
+.table th{color:var(--muted);font-weight:650;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+.table tr:hover td{background:#f7fafc}
+.tip{position:fixed;pointer-events:none;background:#132235;color:#fff;padding:7px 9px;border-radius:7px;font-size:.8rem;opacity:0;transition:opacity .1s;z-index:20;max-width:260px}
+.step{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
+.step b{display:block;margin-bottom:2px}
+.step span{font-size:.88rem;color:var(--muted)}
+.note{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;padding:0 18px 28px}
+@media(max-width:650px){.bar-row{grid-template-columns:1fr;gap:3px}.bar-val{text-align:left}.waffle{grid-template-columns:repeat(10,17px)}.waffle div{width:17px;height:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">Interaktive Daten-Story · Stand Dezember 2026</span>
+<h1>Gesichter werden oft falsch gruppiert</h1>
+<p>Der aktuelle Recognize-Algorithmus (PHP HDBSCAN) verliert bei 2.000 Gesichtern 87 % der Gesichter in „nicht zugeordnet“. Bei 100.000 Gesichtern läuft ein einzelner Durchlauf in ein Timeout. Die interaktiven Charts zeigen das Problem und den messbaren Verbesserungsweg.</p>
+</div></header>
+<main class="wrap">
+
+<section id="overview">
+<h2>Die Lage in vier Zahlen</h2>
+<p class="sub">Datensatz: 100.000 echte CASIA-WebFace-Bilder, 1.650 anonyme Identitäten. Alle Methoden bekommen identische Gesichts-Embeddings. Es geht nur um Gruppierung, nicht um Gesichtserkennung oder Detektion.</p>
+<div class="cards">
+  <div class="card bad"><div class="num" id="kpi-noise">87,2 %</div><div class="lbl">Gesichter ohne Gruppe (Rauschen) beim aktuellen PHP-HDBSCAN auf n=2.000</div><div class="tiny">1.743 von 2.000 Gesichtern bleiben einzeln.</div></div>
+  <div class="card bad"><div class="num" id="kpi-intact">1,44 %</div><div class="lbl">Identitäten bleiben in genau einer Gruppe (13 von 902) beim aktuellen n=2.000</div><div class="tiny">Fast alle anderen haben ungruppierte Gesichter.</div></div>
+  <div class="card bad"><div class="num" id="kpi-pairs">30,1 %</div><div class="lbl">Gleiche-Gesicht-Paare werden in dieselbe Gruppe gelegt (aktuell, n=2.000)</div><div class="tiny">69,9 % der Paare derselben Person werden getrennt.</div></div>
+  <div class="card bad"><div class="num">Timeout</div><div class="lbl">Aktuelles PHP-HDBSCAN auf allen 100.000 Gesichtern</div><div class="tiny">Abbruch nach ~167 s (Limit 120 s).</div></div>
+</div>
+<div class="callout" id="hero-callout"></div>
+</section>
+
+<section id="compare">
+<h2>Gleiche 2.000 Gesichter, verschiedene Gruppierer</h2>
+<p class="sub">Wähle eine Kennzahl. Die ersten drei Balken sind exakt dieselben 2.000 Bilder. Die letzten zwei zeigen das Verhalten auf allen 100.000 Bildern.</p>
+<div class="pillbar" id="metric-pills"></div>
+<div class="bars" id="metric-bars"></div>
+<div class="legend">
+  <span><i class="dot" style="background:#c93b3b"></i>Aktuell (PHP HDBSCAN)</span>
+  <span><i class="dot" style="background:#235b8a"></i>Hybrid aktiv (0,37 / 0,05)</span>
+  <span><i class="dot" style="background:#16856b"></i>Hybrid getunt (0,45 / 0,05)</span>
+</div>
+<p class="callout" id="metric-callout"></p>
+</section>
+
+<section id="waffle">
+<h2>Was passiert mit 100 Identitäten?</h2>
+<p class="sub">Jedes Kästchen steht für ungefähr 1 % der Identitäten. Grün = alle Gesichter in einer Gruppe. Orange = auf mehrere Gruppen verteilt. Rot = enthält ungruppierte Gesichter. Mit den Buttons wechselst du die Methode.</p>
+<div class="pillbar" id="waffle-pills"></div>
+<div class="waffle-wrap">
+  <div class="waffle" id="waffle-grid" aria-label="Waffle-Diagramm der Identitäten"></div>
+  <div class="waffle-legend" id="waffle-legend"></div>
+</div>
+</section>
+
+<section id="scaling">
+<h2>Skalierung: Der aktuelle Algorithmus bricht bei 100.000 ab</h2>
+<p class="sub">Laufzeit des aktuellen PHP-HDBSCAN (echte PHP-Ausführung) auf wachsenden Teilmengen und der versuchte Lauf auf allen 100.000 Gesichtern. Der Hybrid-Gruppierer braucht auf 100.000 Bildern nur ~8–11 Sekunden.</p>
+<div class="bars" id="scale-bars"></div>
+<p class="callout">Die 2.000-Gesichter-Teilmenge braucht bereits ~17 Sekunden. Bei 100.000 endet der Versuch nach ~167 Sekunden im Timeout. Auch das ist ein Qualitätsproblem: Die Produktion arbeitet in Batches, und genau das verstärkt die Zersplitterung von Identitäten.</p>
+</section>
+
+<section id="lfw">
+<h2>Auf kleinen LFW-Stichproben wirkt es besser – aber nicht gut genug</h2>
+<p class="sub">LFW, 300 Bilder, 62 Identitäten, identische Bilder für beide Systeme. Wähle eine Kennzahl für den direkten Vergleich.</p>
+<div class="pillbar" id="lfw-pills"></div>
+<div class="bars" id="lfw-bars"></div>
+<div class="callout" id="lfw-callout"></div>
+</section>
+
+<section id="problems">
+<h2>Was genau ist das Problem?</h2>
+<div class="grid2">
+  <div>
+    <h3>Aktueller Recognize-Algorithmus</h3>
+    <div class="step"><div class="n">1</div><div><b>Zu viel Rauschen</b><span>Auf den 2.000-Gesichter-Teilmengen bleiben 87,15 % der Gesichter ungruppiert. Auf den 300 Bildern sind es 100 % (0 von 258 Identitäten behalten eine Gruppe).</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>Gleiche Person wird getrennt</b><span>Nur 30,06 % der Paare desselben Gesichts landen in derselben Gruppe. Fast 70 % werden getrennt.</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>Kaum eine Identität bleibt ganz</b><span>Nur 13 von 902 Identitäten (1,44 %) bleiben in genau einer Gruppe; 889 von 902 enthalten ungruppierte Gesichter.</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>Keine Skalierung auf 100.000</b><span>Ein einzelner Durchlauf des echten PHP-HDBSCAN braucht bei 100.000 Gesichtern über 120 Sekunden und bricht ab. Schon 2.000 Gesichter brauchen ~17 Sekunden.</span></div></div>
+  </div>
+  <div>
+    <h3>Wie man es deutlich verbessern kann</h3>
+    <div class="step"><div class="n">1</div><div><b>Hybrid-Gruppierer statt PHP-HDBSCAN</b><span>Auf denselben 2.000 Bildern steigt „gleiche Gesichter zusammen“ von 30,06 % auf 89,65 %, Rauschen fällt von 87,15 % auf 0 %, und 89,02 % der Identitäten bleiben intakt (statt 1,44 %).</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>Schwelle kalibrieren</b><span>Der aktive Hybrid-Schwellwert 0,37 erzeugt auf 100.000 Bildern viele Fehlzusammenführungen (Precision 76,58 %). Mit 0,45 steigt die Precision auf 99,29 %, F1 auf 0,9463 – bei weiterhin 90,39 % zusammengehaltenen Gleiche-Gesicht-Paaren.</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>Restliche Splits weiter verkleinern</b><span>Auch mit 0,45 bleiben auf 100.000 Bildern 79,52 % der Identitäten auf mehrere Gruppen verteilt. Der nächste Schritt ist eine bessere Zusammenführung von Teilgruppen, ohne Identitäten zu vermischen.</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>Kennzahlen dauerhaft messen</b><span>Die Evaluation zählt jetzt genau das, was zählt: Gleiche-Gesicht-Paare zusammen, Identitäten intakt, Splits und ungruppierte Gesichter – anonymisiert und reproduzierbar.</span></div></div>
+  </div>
+</div>
+</section>
+
+<section id="table">
+<h2>Alle Kernzahlen im Überblick</h2>
+<table class="table">
+<thead><tr><th>Methode</th><th>Gleiche-Gesicht-Paare zusammen</th><th>Identitäten intakt</th><th>Auf 2+ Gruppen verteilt</th><th>Ungruppiert</th><th>Precision</th><th>F1</th></tr></thead>
+<tbody id="summary-table"></tbody>
+</table>
+<p class="note">Ehrlicher Hinweis: Der 100k-Benchmark nutzt bereits ausgerichtete 112×112-Gesichter; Detektion und Ausrichtung sind ausgeklammert. Die CASIA-WebFace-Labels sind gesammelte Web-Labels und können Fehler enthalten. Die Zahlen sind deshalb keine Garantie für Produktionsgenauigkeit, zeigen aber deutlich den relativen Unterschied zwischen den Gruppierern. Alle Identitäten sind anonymisiert (`subject_XXXX`).</p>
+</section>
+
+<footer>Quellen: <code>evaluation/results/large_face_grouping_100k/REPORT.md</code>, <code>evaluation/results/lfw_fair_comparison_redo2026/REPORT.md</code>. Interaktiv und ohne externe Abhängigkeiten erzeugt mit <code>scripts/build_grouping_story.py</code>.</footer>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const DATA = {"large": {"input": {"points": 100000, "identities": 1650, "min_images_per_identity": 4, "max_images_per_identity": 638, "metadata": {"dataset": "CASIA-WebFace parquet shards", "detection_skipped_reason": "All CASIA-WebFace images are already 112x112 aligned face crops; this benchmark isolates embedding quality and grouping behaviour.", "elapsed_seconds": 4637.699, "embedding_protocol": "aligned_112x112_crop_skip_detector", "generated_at_utc": "2026-12-19T21:30:44.266893+00:00", "identities": 1650, "identity_labels": "anonymized subject_XXXX (names/numbers removed)", "max_images_per_identity": 638, "min_images_per_identity": 4, "model_metadata": {"adapter": "classifiers.face.FacePipeline", "decode_size": 1600, "det_size": 640, "evaluation_image_padding_pixels": 0, "evaluation_preprocessing": "production_exact", "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3", "model_files": [{"name": "1k3d68.onnx", "sha256": "df5c06b8a0c12e422b2ed8947b8869faa4105387f199c477af038aa01f9a45cc", "size": 143607619}, {"name": "2d106det.onnx", "sha256": "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf", "size": 5030888}, {"name": "det_10g.onnx", "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91", "size": 16923827}, {"name": "genderage.onnx", "sha256": "4fde69b1c810857b88c64a335084f1c3fe8f01246c9a191b48c7bb756d6652fb", "size": 1322532}, {"name": "w600k_r50.onnx", "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43", "size": 174383860}], "model_pack": "buffalo_l", "providers": {"detection": ["CPUExecutionProvider"], "recognition": ["CPUExecutionProvider"]}, "recognition_size": 112, "storage_root": "/home/schaechner/datasets/models/insightface"}, "pipeline": "production InsightFace buffalo_l ArcFace recognition model on aligned 112x112 face crops", "seed": 2026, "selected_images": 100000, "selection": "deterministic uniform random sample without replacement, seed=2026", "source_dir": "/home/schaechner/datasets/casia", "source_shards": [{"name": "train-00000-of-00020.parquet", "rows": 24530, "sha256": "581ddbb5a1e3b455abfea673d36318306f47f2aaf026d25964b489349e2c5fe7"}, {"name": "train-00001-of-00020.parquet", "rows": 24530, "sha256": "60f51f700c940d57a1daa980b02104495210dada065a854ea1964847f81e679c"}, {"name": "train-00002-of-00020.parquet", "rows": 24530, "sha256": "53dcf8464c4e6f16f2d22504fa794bc2c948eaf098705cd0fa7738bcade8a2ee"}, {"name": "train-00003-of-00020.parquet", "rows": 24530, "sha256": "53ddc593a73da30e80d2eb168055e669590b01d32b7de0722061043c2404cc6f"}, {"name": "train-00004-of-00020.parquet", "rows": 24530, "sha256": "f6e7fc4b627137e3473f5c369aedbd6c0b35dec021922b88f111a1ef29ed4600"}], "source_total_rows": 122650}}, "current_subsets": [{"name": "Current Recognize PHP HDBSCAN (n=300)", "points": 300, "identities": 258, "status": "completed", "same_identity_pair_recall": 0.0, "same_identity_pair_miss_rate": 1.0, "identities_intact_single_group": 0, "identities_intact_single_group_rate": 0.0, "identities_split_into_multiple_groups": 0, "identities_split_into_multiple_groups_rate": 0.0, "identities_with_ungrouped_faces": 258, "identities_all_faces_ungrouped": 258, "noise_points": 300, "noise_rate": 1.0, "pairwise_precision": null, "pairwise_f1": null, "false_merge_clusters": 0, "false_merge_faces": 0, "false_merged_identities": 0, "group_count_histogram": {"1": 258, "2": 0, "3-5": 0, "6+": 0}, "predicted_clusters_excluding_noise": 0, "runtime": {"wall_seconds": 0.834}, "hybrid_active_same_subset": {"name": "Hybrid grouper (n=300)", "points": 300, "identities": 258, "status": null, "same_identity_pair_recall": 0.7608695652173914, "same_identity_pair_miss_rate": 0.2391304347826087, "identities_intact_single_group": 247, "identities_intact_single_group_rate": 0.9573643410852714, "identities_split_into_multiple_groups": 11, "identities_split_into_multiple_groups_rate": 0.04263565891472868, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 1.0, "pairwise_f1": 0.8641975308641976, "false_merge_clusters": 0, "false_merge_faces": 0, "false_merged_identities": 0, "group_count_histogram": {"1": 247, "2": 11, "3-5": 0, "6+": 0}, "predicted_clusters_excluding_noise": 269}, "hybrid_tuned_same_subset": {"name": "Hybrid grouper tuned (n=300)", "points": 300, "identities": 258, "status": null, "same_identity_pair_recall": 0.7391304347826086, "same_identity_pair_miss_rate": 0.2608695652173913, "identities_intact_single_group": 246, "identities_intact_single_group_rate": 0.9534883720930233, "identities_split_into_multiple_groups": 12, "identities_split_into_multiple_groups_rate": 0.046511627906976744, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 1.0, "pairwise_f1": 0.85, "false_merge_clusters": 0, "false_merge_faces": 0, "false_merged_identities": 0, "group_count_histogram": {"1": 246, "2": 12, "3-5": 0, "6+": 0}, "predicted_clusters_excluding_noise": 270}}, {"name": "Current Recognize PHP HDBSCAN (n=1000)", "points": 1000, "identities": 608, "status": "completed", "same_identity_pair_recall": 0.335978835978836, "same_identity_pair_miss_rate": 0.6640211640211641, "identities_intact_single_group": 11, "identities_intact_single_group_rate": 0.018092105263157895, "identities_split_into_multiple_groups": 0, "identities_split_into_multiple_groups_rate": 0.0, "identities_with_ungrouped_faces": 597, "identities_all_faces_ungrouped": 586, "noise_points": 890, "noise_rate": 0.89, "pairwise_precision": 0.9883268482490273, "pairwise_f1": 0.5014807502467917, "false_merge_clusters": 1, "false_merge_faces": 4, "false_merged_identities": 2, "group_count_histogram": {"1": 608, "2": 0, "3-5": 0, "6+": 0}, "predicted_clusters_excluding_noise": 21, "runtime": {"wall_seconds": 4.479}, "hybrid_active_same_subset": {"name": "Hybrid grouper (n=1000)", "points": 1000, "identities": 608, "status": null, "same_identity_pair_recall": 0.8809523809523809, "same_identity_pair_miss_rate": 0.11904761904761904, "identities_intact_single_group": 568, "identities_intact_single_group_rate": 0.9342105263157895, "identities_split_into_multiple_groups": 40, "identities_split_into_multiple_groups_rate": 0.06578947368421052, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 0.9955156950672646, "pairwise_f1": 0.9347368421052632, "false_merge_clusters": 1, "false_merge_faces": 4, "false_merged_identities": 2, "group_count_histogram": {"1": 568, "2": 37, "3-5": 3, "6+": 0}, "predicted_clusters_excluding_noise": 650}, "hybrid_tuned_same_subset": {"name": "Hybrid grouper tuned (n=1000)", "points": 1000, "identities": 608, "status": null, "same_identity_pair_recall": 0.791005291005291, "same_identity_pair_miss_rate": 0.20899470899470898, "identities_intact_single_group": 535, "identities_intact_single_group_rate": 0.8799342105263158, "identities_split_into_multiple_groups": 73, "identities_split_into_multiple_groups_rate": 0.12006578947368421, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 0.9950083194675541, "pairwise_f1": 0.8813559322033898, "false_merge_clusters": 1, "false_merge_faces": 4, "false_merged_identities": 2, "group_count_histogram": {"1": 535, "2": 66, "3-5": 7, "6+": 0}, "predicted_clusters_excluding_noise": 688}}, {"name": "Current Recognize PHP HDBSCAN (n=2000)", "points": 2000, "identities": 902, "status": "completed", "same_identity_pair_recall": 0.30055401662049863, "same_identity_pair_miss_rate": 0.6994459833795014, "identities_intact_single_group": 13, "identities_intact_single_group_rate": 0.014412416851441241, "identities_split_into_multiple_groups": 0, "identities_split_into_multiple_groups_rate": 0.0, "identities_with_ungrouped_faces": 889, "identities_all_faces_ungrouped": 865, "noise_points": 1743, "noise_rate": 0.8715, "pairwise_precision": 0.9954128440366973, "pairwise_f1": 0.46170212765957447, "false_merge_clusters": 1, "false_merge_faces": 5, "false_merged_identities": 2, "group_count_histogram": {"1": 902, "2": 0, "3-5": 0, "6+": 0}, "predicted_clusters_excluding_noise": 36, "runtime": {"wall_seconds": 17.1}, "hybrid_active_same_subset": {"name": "Hybrid grouper (n=2000)", "points": 2000, "identities": 902, "status": null, "same_identity_pair_recall": 0.8964681440443213, "same_identity_pair_miss_rate": 0.10353185595567867, "identities_intact_single_group": 803, "identities_intact_single_group_rate": 0.8902439024390244, "identities_split_into_multiple_groups": 99, "identities_split_into_multiple_groups_rate": 0.10975609756097561, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 0.9862857142857143, "pairwise_f1": 0.9392345365499728, "false_merge_clusters": 7, "false_merge_faces": 43, "false_merged_identities": 14, "group_count_histogram": {"1": 803, "2": 89, "3-5": 10, "6+": 0}, "predicted_clusters_excluding_noise": 1004}, "hybrid_tuned_same_subset": {"name": "Hybrid grouper tuned (n=2000)", "points": 2000, "identities": 902, "status": null, "same_identity_pair_recall": 0.8396814404432132, "same_identity_pair_miss_rate": 0.1603185595567867, "identities_intact_single_group": 743, "identities_intact_single_group_rate": 0.8237250554323725, "identities_split_into_multiple_groups": 159, "identities_split_into_multiple_groups_rate": 0.1762749445676275, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 0.9958932238193019, "pairwise_f1": 0.911140334397896, "false_merge_clusters": 3, "false_merge_faces": 13, "false_merged_identities": 6, "group_count_histogram": {"1": 743, "2": 137, "3-5": 22, "6+": 0}, "predicted_clusters_excluding_noise": 1081}}], "current_full": {"status": "timeout", "runtime": {"wall_seconds": 167.002}, "points": 100000}, "hybrid_active_full": {"name": "SchBenedikt/face hybrid grouper (0.37/0.05, core_min=3)", "points": 100000, "identities": 1650, "status": null, "same_identity_pair_recall": 0.9267683835644391, "same_identity_pair_miss_rate": 0.07323161643556084, "identities_intact_single_group": 432, "identities_intact_single_group_rate": 0.26181818181818184, "identities_split_into_multiple_groups": 1218, "identities_split_into_multiple_groups_rate": 0.7381818181818182, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 0.7657694093253623, "pairwise_f1": 0.8386115579160579, "false_merge_clusters": 523, "false_merge_faces": 41059, "false_merged_identities": 750, "group_count_histogram": {"1": 432, "2": 339, "3-5": 599, "6+": 280}, "predicted_clusters_excluding_noise": 5071, "runtime": {"wall_seconds": 8.159, "reported_wall_seconds": 8.004325538990088}}, "hybrid_tuned_full": {"name": "SchBenedikt/face hybrid grouper tuned (0.45/0.05, core_min=3)", "points": 100000, "identities": 1650, "status": null, "same_identity_pair_recall": 0.9038585044968778, "same_identity_pair_miss_rate": 0.09614149550312223, "identities_intact_single_group": 338, "identities_intact_single_group_rate": 0.20484848484848484, "identities_split_into_multiple_groups": 1312, "identities_split_into_multiple_groups_rate": 0.7951515151515152, "identities_with_ungrouped_faces": 0, "identities_all_faces_ungrouped": 0, "noise_points": 0, "noise_rate": 0.0, "pairwise_precision": 0.9929484226838586, "pairwise_f1": 0.9463112597374542, "false_merge_clusters": 361, "false_merge_faces": 27959, "false_merged_identities": 525, "group_count_histogram": {"1": 338, "2": 308, "3-5": 585, "6+": 419}, "predicted_clusters_excluding_noise": 6692, "runtime": {"wall_seconds": 10.948, "reported_wall_seconds": 10.710768698016182}}, "timeout": 120}, "lfw": {"variants": [{"key": "lfw_full", "label": "LFW full frame 250x250", "rows": [{"name": "recognize_backend current (PHP HDBSCAN 0.7/1.0)", "points": 296, "clusters": 60, "noise_rate": 0.05067567567567568, "pairwise_precision": 0.9904942965779467, "pairwise_recall": 0.9237588652482269, "pairwise_f1": 0.9559633027522936, "identities": 62, "intact": 54, "split": 1, "ungrouped": 7, "false_merges": 1}, {"name": "SchBenedikt/face current (hybrid 0.37/0.05)", "points": 300, "clusters": 68, "noise_rate": 0.0, "pairwise_precision": 0.990990990990991, "pairwise_recall": 0.9482758620689655, "pairwise_f1": 0.9691629955947136, "identities": 62, "intact": 55, "split": 7, "ungrouped": 0, "false_merges": 1}, {"name": "recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05)", "points": 296, "clusters": 64, "noise_rate": 0.0, "pairwise_precision": 0.9910394265232975, "pairwise_recall": 0.9804964539007093, "pairwise_f1": 0.9857397504456328, "identities": 62, "intact": 59, "split": 3, "ungrouped": 0, "false_merges": 1}, {"name": "SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0", "points": 300, "clusters": 39, "noise_rate": 0.43333333333333335, "pairwise_precision": 1.0, "pairwise_recall": 0.5051724137931034, "pairwise_f1": 0.6712485681557847, "identities": 62, "intact": 21, "split": 0, "ungrouped": 41, "false_merges": 0}, {"name": "recognize_backend current (common image subset)", "points": 296, "clusters": 60, "noise_rate": 0.05067567567567568, "pairwise_precision": 0.9904942965779467, "pairwise_recall": 0.9237588652482269, "pairwise_f1": 0.9559633027522936, "identities": 62, "intact": 54, "split": 1, "ungrouped": 7, "false_merges": 1}, {"name": "SchBenedikt/face current (common image subset, hybrid 0.37/0.05)", "points": 296, "clusters": 68, "noise_rate": 0.0, "pairwise_precision": 0.9907407407407407, "pairwise_recall": 0.9485815602836879, "pairwise_f1": 0.9692028985507245, "identities": 62, "intact": 55, "split": 7, "ungrouped": 0, "false_merges": 1}], "recognition": {"recognize": {"images_embedded": 296, "top1": 0.9898648648648649, "auc": 0.9914307674635678, "eer": 0.019509059108676362}, "sch": {"images_embedded": 300, "top1": 0.98, "auc": 0.9844433842486933, "eer": 0.036208259660546964}}}, {"key": "lfw_10_per_identity", "label": "LFW 15 identities x 10 images (full frames)", "rows": [{"name": "recognize_backend current (PHP HDBSCAN 0.7/1.0)", "points": 150, "clusters": 15, "noise_rate": 0.006666666666666667, "pairwise_precision": 0.9850074962518741, "pairwise_recall": 0.9733333333333334, "pairwise_f1": 0.9791356184798808, "identities": 15, "intact": 13, "split": 1, "ungrouped": 1, "false_merges": 1}, {"name": "SchBenedikt/face current (hybrid 0.37/0.05)", "points": 150, "clusters": 18, "noise_rate": 0.0, "pairwise_precision": 1.0, "pairwise_recall": 0.96, "pairwise_f1": 0.9795918367346939, "identities": 15, "intact": 12, "split": 3, "ungrouped": 0, "false_merges": 0}, {"name": "recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05)", "points": 150, "clusters": 15, "noise_rate": 0.0, "pairwise_precision": 0.985207100591716, "pairwise_recall": 0.9866666666666667, "pairwise_f1": 0.9859363434492968, "identities": 15, "intact": 14, "split": 1, "ungrouped": 0, "false_merges": 1}, {"name": "SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0", "points": 150, "clusters": 15, "noise_rate": 0.07333333333333333, "pairwise_precision": 1.0, "pairwise_recall": 0.8592592592592593, "pairwise_f1": 0.9243027888446216, "identities": 15, "intact": 7, "split": 0, "ungrouped": 8, "false_merges": 0}], "recognition": {"recognize": {"images_embedded": 150, "top1": 0.9933333333333333, "auc": 0.990646278659612, "eer": 0.013333333333333322}, "sch": {"images_embedded": 150, "top1": 0.9866666666666667, "auc": 0.9812784479717813, "eer": 0.026666666666666644}}}]}};
+
+const fmtPct = v => (v === null || v === undefined) ? 'n/a' : (v * 100).toFixed(1).replace('.', ',') + ' %';
+const fmtNum = v => (v === null || v === undefined) ? 'n/a' : Number(v).toFixed(4).replace('.', ',');
+const labels = {
+  current: 'Aktuell: PHP HDBSCAN',
+  activeSame: 'Hybrid aktiv (gleiche n=2.000)',
+  tunedSame: 'Hybrid getunt (gleiche n=2.000)',
+  activeFull: 'Hybrid aktiv (100.000)',
+  tunedFull: 'Hybrid getunt (100.000)'
+};
+const tips = {
+  current: 'Aktueller Recognize-Produktionsalgorithmus (PHP HDBSCAN, min_cluster_separation=0,7, max_edge_length=1,0) auf einer zufälligen, festen Teilmenge von 2.000 Gesichtern.',
+  activeSame: 'SchBenedikt/face-Hybrid-Gruppierer mit den aktuellen lokalen Einstellungen 0,37 / 0,05 auf exakt denselben 2.000 Gesichtern.',
+  tunedSame: 'Hybrid-Gruppierer mit getunter Schwelle 0,45 / 0,05 auf exakt denselben 2.000 Gesichtern.',
+  activeFull: 'Hybrid aktiv 0,37 / 0,05 auf allen 100.000 Gesichtern. Wenig Rauschen, aber Fehlzusammenführungen (Precision 76,58 %).',
+  tunedFull: 'Hybrid getunt 0,45 / 0,05 auf allen 100.000 Gesichtern. Deutlich weniger Fehlzusammenführungen (Precision 99,29 %).'
+};
+
+const cur = DATA.large.current_subsets.find(r => r.points === 2000);
+const rowsFor = () => ({
+  current: cur,
+  activeSame: cur.hybrid_active_same_subset,
+  tunedSame: cur.hybrid_tuned_same_subset,
+  activeFull: DATA.large.hybrid_active_full,
+  tunedFull: DATA.large.hybrid_tuned_full
+});
+const rows = rowsFor();
+const metrics = {
+  recall: {label:'Gleiche-Gesicht-Paare zusammen', key:'same_identity_pair_recall', better:'higher', desc:'Anteil aller Paare aus zwei Bildern derselben Person, die in derselben Gruppe landen.'},
+  intact: {label:'Identitäten in genau einer Gruppe', key:'identities_intact_single_group_rate', better:'higher', desc:'Anteil der Personen, deren alle Gesichter in genau einer Gruppe sind.'},
+  noise: {label:'Gesichter ungruppiert (Rauschen)', key:'noise_rate', better:'lower', desc:'Anteil der Gesichter, die der Algorithmus keiner Gruppe zuordnet.'},
+  precision: {label:'Pairwise Precision', key:'pairwise_precision', better:'higher', desc:'Anteil der zusammengelegten Paare, die wirklich dieselbe Person sind.'},
+  f1: {label:'Pairwise F1', key:'pairwise_f1', better:'higher', desc:'Kombination aus Precision und Recall für die Gruppierung.'},
+  split: {label:'Identitäten auf 2+ Gruppen verteilt', key:'identities_split_into_multiple_groups_rate', better:'lower', desc:'Anteil der Personen, die auf mehrere Gruppen aufgeteilt werden.'}
+};
+let activeMetric = 'recall';
+const colors = {current:'bad', activeSame:'', tunedSame:'good', activeFull:'', tunedFull:'good'};
+const order = ['current','activeSame','tunedSame','activeFull','tunedFull'];
+
+function buildPills(el, entries, active, onPick) {
+  el.innerHTML = '';
+  entries.forEach(([key, label]) => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (key === active ? ' active' : '');
+    b.textContent = label;
+    b.type = 'button';
+    b.onclick = () => { onPick(key); buildPills(el, entries, key, onPick); };
+    el.appendChild(b);
+  });
+}
+
+function barRow(label, value, color, tipText) {
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML = `<div class="bar-label">${label}</div><div class="bar-track"><div class="bar-fill ${color}"></div></div><div class="bar-val">${fmtPct(value)}</div>`;
+  const fill = row.querySelector('.bar-fill');
+  const pct = value === null || value === undefined ? 0 : Math.max(0, Math.min(100, value * 100));
+  requestAnimationFrame(() => fill.style.width = pct + '%');
+  row.addEventListener('mousemove', e => showTip(e, tipText));
+  row.addEventListener('mouseleave', hideTip);
+  return row;
+}
+
+function renderMetric() {
+  const m = metrics[activeMetric];
+  const el = document.getElementById('metric-bars');
+  el.innerHTML = '';
+  order.forEach(key => {
+    const v = rows[key] ? rows[key][m.key] : null;
+    el.appendChild(barRow(labels[key], v, colors[key], `${labels[key]}: ${fmtPct(v)} · ${m.desc}`));
+  });
+  const curV = rows.current[m.key], bestV = rows.tunedSame[m.key];
+  const diff = (curV === null || bestV === null) ? 'n/a' : ((bestV - curV) * 100).toFixed(1).replace('.', ',') + ' Prozentpunkte';
+  const verb = m.better === 'higher' ? 'höher ist besser' : 'niedriger ist besser';
+  document.getElementById('metric-callout').textContent = `${m.label}: ${verb}. Differenz zwischen aktuell (n=2.000) und Hybrid getunt auf denselben 2.000 Bildern: ${diff}. Auf allen 100.000 Bildern bleibt der aktuelle Algorithmus im Timeout.`;
+}
+
+buildPills(document.getElementById('metric-pills'),
+  Object.entries(metrics).map(([k,v]) => [k, v.label]),
+  activeMetric,
+  key => { activeMetric = key; renderMetric(); });
+renderMetric();
+
+// Waffle: each square = ~1% identities for n=2000 (902 identities)
+const waffleSets = {
+  current: {title:'Aktuell: PHP HDBSCAN (n=2.000)', row: cur},
+  activeSame: {title:'Hybrid aktiv 0,37 (gleiche n=2.000)', row: cur.hybrid_active_same_subset},
+  tunedSame: {title:'Hybrid getunt 0,45 (gleiche n=2.000)', row: cur.hybrid_tuned_same_subset}
+};
+let activeWaffle = 'current';
+function renderWaffle() {
+  const item = waffleSets[activeWaffle];
+  const r = item.row;
+  const total = r.identities;
+  const intact = r.identities_intact_single_group;
+  const split = r.identities_split_into_multiple_groups;
+  const ungrouped = r.identities_with_ungrouped_faces;
+  const allUngrouped = r.identities_all_faces_ungrouped || 0;
+  // mutually exclusive-ish categories for the visual: intact, split (without ungrouped), has ungrouped only, both
+  const rest = Math.max(0, total - intact);
+  let nIntact = Math.round(intact / total * 100);
+  let nSplit = Math.round(Math.min(rest, split) / total * 100);
+  let nUngrouped = Math.round(Math.min(rest - Math.min(rest, split), Math.max(0, ungrouped - split)) / total * 100);
+  let nPartial = 100 - nIntact - nSplit - nUngrouped;
+  if (nIntact + nSplit + nUngrouped > 100) { nUngrouped = Math.max(0, 100 - nIntact - nSplit); nPartial = 0; }
+  const grid = document.getElementById('waffle-grid');
+  grid.innerHTML = '';
+  const seq = [];
+  for (let i=0;i<nIntact;i++) seq.push('intact');
+  for (let i=0;i<nSplit;i++) seq.push('split');
+  for (let i=0;i<nUngrouped;i++) seq.push('ungrouped');
+  for (let i=0;i<nPartial;i++) seq.push('partial');
+  while (seq.length < 100) seq.push('ungrouped');
+  seq.slice(0,100).forEach(kind => {
+    const d = document.createElement('div');
+    d.className = kind;
+    d.title = kind === 'intact' ? 'Identität bleibt in einer Gruppe' : kind === 'split' ? 'Identität ist auf mehrere Gruppen verteilt' : kind === 'ungrouped' ? 'Enthält ungruppierte Gesichter' : 'Teilweise ungruppiert';
+    grid.appendChild(d);
+  });
+  document.getElementById('waffle-legend').innerHTML = `
+    <div class="big-number">${fmtPct(intact/total)}</div>
+    <p><b>${intact} von ${total}</b> Identitäten bleiben in genau einer Gruppe.</p>
+    <p><span class="dot" style="background:#16856b"></span> Intakt: ${intact}</p>
+    <p><span class="dot" style="background:#e08a1e"></span> Auf 2+ Gruppen verteilt: ${split}</p>
+    <p><span class="dot" style="background:#d84343"></span> Enthält ungruppierte Gesichter: ${ungrouped} (davon alle Gesichter ungruppiert: ${allUngrouped})</p>
+    <p style="color:#5a6b7f;font-size:.8rem">Jedes Kästchen entspricht etwa 1 % der ${total} Identitäten.</p>`;
+}
+buildPills(document.getElementById('waffle-pills'),
+  Object.entries(waffleSets).map(([k,v]) => [k, v.title]),
+  activeWaffle,
+  key => { activeWaffle = key; renderWaffle(); });
+renderWaffle();
+
+// Scaling bars: use CSS width relative to 180s cap
+function renderScaling() {
+  const el = document.getElementById('scale-bars');
+  el.innerHTML = '';
+  const maxSec = 180;
+  DATA.large.current_subsets.forEach(r => {
+    const sec = r.runtime && r.runtime.wall_seconds ? r.runtime.wall_seconds : 0;
+    const row = document.createElement('div'); row.className = 'bar-row';
+    row.innerHTML = `<div class="bar-label">Aktuell · n=${r.points.toLocaleString('de-DE')}</div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">${sec.toFixed(1).replace('.', ',')} s</div>`;
+    const fill = row.querySelector('.bar-fill');
+    requestAnimationFrame(() => fill.style.width = Math.min(100, sec / maxSec * 100) + '%');
+    row.addEventListener('mousemove', e => showTip(e, `PHP HDBSCAN auf ${r.points.toLocaleString('de-DE')} Gesichtern: ${sec.toFixed(2)} s, ${fmtPct(r.same_identity_pair_recall)} Gleiche-Gesicht-Paare zusammen, ${fmtPct(r.noise_rate)} ungruppiert.`));
+    row.addEventListener('mouseleave', hideTip);
+    el.appendChild(row);
+  });
+  const timeoutRow = document.createElement('div'); timeoutRow.className = 'bar-row';
+  timeoutRow.innerHTML = `<div class="bar-label">Aktuell · n=100.000 <small>Timeout (Limit 120 s)</small></div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">~167 s</div>`;
+  const tf = timeoutRow.querySelector('.bar-fill');
+  requestAnimationFrame(() => tf.style.width = '100%');
+  timeoutRow.addEventListener('mousemove', e => showTip(e, 'Der aktuelle PHP-HDBSCAN bricht bei 100.000 Gesichtern nach ~167 s mit Timeout ab (Limit 120 s).'));
+  timeoutRow.addEventListener('mouseleave', hideTip);
+  el.appendChild(timeoutRow);
+  const hybridRow = document.createElement('div'); hybridRow.className = 'bar-row';
+  const hSec = (DATA.large.hybrid_tuned_full.runtime && DATA.large.hybrid_tuned_full.runtime.wall_seconds) || 0;
+  hybridRow.innerHTML = `<div class="bar-label">Hybrid getunt · n=100.000</div><div class="bar-track"><div class="bar-fill good"></div></div><div class="bar-val">${hSec.toFixed(1).replace('.', ',')} s</div>`;
+  const hf = hybridRow.querySelector('.bar-fill');
+  requestAnimationFrame(() => hf.style.width = Math.min(100, hSec / maxSec * 100) + '%');
+  hybridRow.addEventListener('mousemove', e => showTip(e, `Hybrid-Gruppierer auf allen 100.000 Gesichtern: ${hSec.toFixed(1)} s, ${fmtPct(DATA.large.hybrid_tuned_full.same_identity_pair_recall)} Gleiche-Gesicht-Paare zusammen, Precision ${fmtPct(DATA.large.hybrid_tuned_full.pairwise_precision)}.`));
+  hybridRow.addEventListener('mouseleave', hideTip);
+  el.appendChild(hybridRow);
+}
+renderScaling();
+
+// LFW fair comparison
+const lfwVariant = DATA.lfw.variants.find(v => v.key === 'lfw_full');
+const lfwMap = {
+  current: lfwVariant.rows.find(r => r.name.includes('recognize_backend current (PHP')),
+  hybridOnly: lfwVariant.rows.find(r => r.name.includes('recognize_backend embeddings + SchBenedikt')),
+  fullNew: lfwVariant.rows.find(r => r.name.includes('SchBenedikt/face current (hybrid'))
+};
+const lfwMetrics = {
+  f1: {label:'Pairwise F1', key:'pairwise_f1'},
+  recall: {label:'Gleiche-Gesicht-Paare zusammen', key:'pairwise_recall'},
+  noise: {label:'Ungruppiertes Rauschen', key:'noise_rate'}
+};
+let activeLfw = 'f1';
+function renderLfw() {
+  const m = lfwMetrics[activeLfw];
+  const el = document.getElementById('lfw-bars'); el.innerHTML = '';
+  [['current', lfwMap.current, 'Aktuell: Recognize + PHP HDBSCAN', 'bad'],
+   ['hybridOnly', lfwMap.hybridOnly, 'Hybrid-Gruppierer auf Recognize-Embeddings', 'good'],
+   ['fullNew', lfwMap.fullNew, 'SchBenedikt/face aktuell (Hybrid)', 'good']].forEach(([k,r,label,color]) => {
+    const v = r ? r[m.key] : null;
+    el.appendChild(barRow(label, v, color, `${label}: ${fmtPct(v)}`));
+  });
+  const curRow = lfwMap.current;
+  const hyRow = lfwMap.hybridOnly;
+  document.getElementById('lfw-callout').textContent = `LFW 300 Bilder: Aktuell ${curRow.intact}/${curRow.identities} Identitäten intakt, ${fmtPct(curRow.noise_rate)} Rauschen, F1 ${fmtNum(curRow.pairwise_f1)}. Mit Hybrid auf denselben Recognize-Embeddings: ${hyRow.intact}/${hyRow.identities} intakt, ${fmtPct(hyRow.noise_rate)} Rauschen, F1 ${fmtNum(hyRow.pairwise_f1)}.`;
+}
+buildPills(document.getElementById('lfw-pills'),
+  Object.entries(lfwMetrics).map(([k,v]) => [k,v.label]), activeLfw,
+  key => { activeLfw = key; renderLfw(); });
+renderLfw();
+
+// Summary table
+const summaryRows = [
+  ['Aktuell · PHP HDBSCAN · n=300', cur, true],
+  ['Aktuell · PHP HDBSCAN · n=1.000', DATA.large.current_subsets.find(r=>r.points===1000)],
+  ['Aktuell · PHP HDBSCAN · n=2.000', cur],
+  ['Hybrid aktiv · 0,37 · n=2.000', cur.hybrid_active_same_subset],
+  ['Hybrid getunt · 0,45 · n=2.000', cur.hybrid_tuned_same_subset],
+  ['Hybrid aktiv · 0,37 · n=100.000', DATA.large.hybrid_active_full],
+  ['Hybrid getunt · 0,45 · n=100.000', DATA.large.hybrid_tuned_full]
+];
+// fix n=300 row from actual data
+summaryRows[0][1] = DATA.large.current_subsets.find(r=>r.points===300);
+const tbody = document.getElementById('summary-table');
+summaryRows.forEach(([label, r]) => {
+  if (!r) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${label}</td><td>${fmtPct(r.same_identity_pair_recall)}</td><td>${r.identities_intact_single_group}/${r.identities} (${fmtPct(r.identities_intact_single_group_rate)})</td><td>${fmtPct(r.identities_split_into_multiple_groups_rate)}</td><td>${fmtPct(r.noise_rate)}</td><td>${fmtPct(r.pairwise_precision)}</td><td>${fmtNum(r.pairwise_f1)}</td>`;
+  tbody.appendChild(tr);
+});
+
+// Tooltip helper
+const tipEl = document.getElementById('tip');
+function showTip(e, text) {
+  tipEl.textContent = text;
+  tipEl.style.opacity = 1;
+  tipEl.style.left = Math.min(window.innerWidth - 270, e.clientX + 12) + 'px';
+  tipEl.style.top = Math.max(8, e.clientY - 38) + 'px';
+}
+function hideTip(){ tipEl.style.opacity = 0; }
+
+// Hero callout
+document.getElementById('hero-callout').textContent = 'Kurz gesagt: Der aktuelle Gruppierer erkennt die meisten Gesichter, ordnet sie aber nicht zu. Auf denselben 2.000 Bildern verbessert der Hybrid-Gruppierer „in einer Gruppe“ von 1,44 % auf 89,02 % und senkt Rauschen von 87,15 % auf 0 %.';
+</script>
+</body>
+</html>

@@ -80,13 +80,13 @@ def fair_data() -> dict:
 
 
 TEMPLATE = r"""<!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<title>Gesichter-Gruppierung: aktuelle Probleme und Verbesserung</title>
+<title>Face grouping: current problems and improvements</title>
 <style>
 :root{--ink:#132235;--muted:#5a6b7f;--line:#dce5ee;--bg:#f4f7fa;--card:#fff;--bad:#d84343;--warn:#e08a1e;--good:#16856b;--accent:#235b8a;--soft:#e9f2fa}
 *{box-sizing:border-box}
@@ -153,112 +153,112 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 </head>
 <body>
 <header><div class="wrap">
-<span class="badge">Interaktive Daten-Story · Stand Dezember 2026</span>
-<h1>Gesichter werden oft falsch gruppiert</h1>
-<p>Der aktuelle Recognize-Algorithmus (PHP HDBSCAN) verliert bei 2.000 Gesichtern 87 % der Gesichter in „nicht zugeordnet“. Bei 100.000 Gesichtern läuft ein einzelner Durchlauf in ein Timeout. Die interaktiven Charts zeigen das Problem und den messbaren Verbesserungsweg.</p>
+<span class="badge">Interactive data story · December 2026</span>
+<h1>Faces are often put into the wrong groups</h1>
+<p>The current Recognize algorithm (PHP HDBSCAN) leaves 87% of faces ungrouped on 2,000 faces. On 100,000 faces, one single pass hits a timeout. The interactive charts show the problem and the measured path to improvement.</p>
 </div></header>
 <main class="wrap">
 
 <section id="overview">
-<h2>Die Lage in vier Zahlen</h2>
-<p class="sub">Datensatz: 100.000 echte CASIA-WebFace-Bilder, 1.650 anonyme Identitäten. Alle Methoden bekommen identische Gesichts-Embeddings. Es geht nur um Gruppierung, nicht um Gesichtserkennung oder Detektion.</p>
+<h2>The situation in four numbers</h2>
+<p class="sub">Dataset: 100,000 real CASIA-WebFace images, 1,650 anonymized identities. All methods receive identical face embeddings. This is only about grouping, not face recognition or detection.</p>
 <div class="cards">
-  <div class="card bad"><div class="num" id="kpi-noise">87,2 %</div><div class="lbl">Gesichter ohne Gruppe (Rauschen) beim aktuellen PHP-HDBSCAN auf n=2.000</div><div class="tiny">1.743 von 2.000 Gesichtern bleiben einzeln.</div></div>
-  <div class="card bad"><div class="num" id="kpi-intact">1,44 %</div><div class="lbl">Identitäten bleiben in genau einer Gruppe (13 von 902) beim aktuellen n=2.000</div><div class="tiny">Fast alle anderen haben ungruppierte Gesichter.</div></div>
-  <div class="card bad"><div class="num" id="kpi-pairs">30,1 %</div><div class="lbl">Gleiche-Gesicht-Paare werden in dieselbe Gruppe gelegt (aktuell, n=2.000)</div><div class="tiny">69,9 % der Paare derselben Person werden getrennt.</div></div>
-  <div class="card bad"><div class="num">Timeout</div><div class="lbl">Aktuelles PHP-HDBSCAN auf allen 100.000 Gesichtern</div><div class="tiny">Abbruch nach ~167 s (Limit 120 s).</div></div>
+  <div class="card bad"><div class="num" id="kpi-noise">87.2%</div><div class="lbl">Faces without a group (noise) with current PHP HDBSCAN on n=2,000</div><div class="tiny">1,743 of 2,000 faces stay isolated.</div></div>
+  <div class="card bad"><div class="num" id="kpi-intact">1.44%</div><div class="lbl">Identities stay in exactly one group (13 of 902) with current n=2,000</div><div class="tiny">Almost all others contain ungrouped faces.</div></div>
+  <div class="card bad"><div class="num" id="kpi-pairs">30.1%</div><div class="lbl">Same-face pairs placed in the same group (current, n=2,000)</div><div class="tiny">69.9% of pairs of the same person are separated.</div></div>
+  <div class="card bad"><div class="num">Timeout</div><div class="lbl">Current PHP HDBSCAN on all 100,000 faces</div><div class="tiny">Aborted after ~167 s (limit 120 s).</div></div>
 </div>
 <div class="callout" id="hero-callout"></div>
 </section>
 
 <section id="compare">
-<h2>Gleiche 2.000 Gesichter, verschiedene Gruppierer</h2>
-<p class="sub">Wähle eine Kennzahl. Die ersten drei Balken sind exakt dieselben 2.000 Bilder. Die letzten zwei zeigen das Verhalten auf allen 100.000 Bildern.</p>
+<h2>The same 2,000 faces, different groupers</h2>
+<p class="sub">Pick a metric. The first three bars use exactly the same 2,000 images. The last two show behaviour on all 100,000 images.</p>
 <div class="pillbar" id="metric-pills"></div>
 <div class="bars" id="metric-bars"></div>
 <div class="legend">
-  <span><i class="dot" style="background:#c93b3b"></i>Aktuell (PHP HDBSCAN)</span>
-  <span><i class="dot" style="background:#235b8a"></i>Hybrid aktiv (0,37 / 0,05)</span>
-  <span><i class="dot" style="background:#16856b"></i>Hybrid getunt (0,45 / 0,05)</span>
+  <span><i class="dot" style="background:#c93b3b"></i>Current (PHP HDBSCAN)</span>
+  <span><i class="dot" style="background:#235b8a"></i>Hybrid active (0.37 / 0.05)</span>
+  <span><i class="dot" style="background:#16856b"></i>Hybrid tuned (0.45 / 0.05)</span>
 </div>
 <p class="callout" id="metric-callout"></p>
 </section>
 
 <section id="waffle">
-<h2>Was passiert mit 100 Identitäten?</h2>
-<p class="sub">Jedes Kästchen steht für ungefähr 1 % der Identitäten. Grün = alle Gesichter in einer Gruppe. Orange = auf mehrere Gruppen verteilt. Rot = enthält ungruppierte Gesichter. Mit den Buttons wechselst du die Methode.</p>
+<h2>What happens to 100 identities?</h2>
+<p class="sub">Each square stands for about 1% of identities. Green = all faces in one group. Orange = split across multiple groups. Red = contains ungrouped faces. Use the buttons to switch methods.</p>
 <div class="pillbar" id="waffle-pills"></div>
 <div class="waffle-wrap">
-  <div class="waffle" id="waffle-grid" aria-label="Waffle-Diagramm der Identitäten"></div>
+  <div class="waffle" id="waffle-grid" aria-label="Waffle chart of identities"></div>
   <div class="waffle-legend" id="waffle-legend"></div>
 </div>
 </section>
 
 <section id="scaling">
-<h2>Skalierung: Der aktuelle Algorithmus bricht bei 100.000 ab</h2>
-<p class="sub">Laufzeit des aktuellen PHP-HDBSCAN (echte PHP-Ausführung) auf wachsenden Teilmengen und der versuchte Lauf auf allen 100.000 Gesichtern. Der Hybrid-Gruppierer braucht auf 100.000 Bildern nur ~8–11 Sekunden.</p>
+<h2>Scaling: the current algorithm times out at 100,000</h2>
+<p class="sub">Runtime of the current PHP HDBSCAN (real PHP execution) on growing subsets and the attempted run on all 100,000 faces. The hybrid grouper needs only ~8–11 seconds on 100,000 images.</p>
 <div class="bars" id="scale-bars"></div>
-<p class="callout">Die 2.000-Gesichter-Teilmenge braucht bereits ~17 Sekunden. Bei 100.000 endet der Versuch nach ~167 Sekunden im Timeout. Auch das ist ein Qualitätsproblem: Die Produktion arbeitet in Batches, und genau das verstärkt die Zersplitterung von Identitäten.</p>
+<p class="callout">The 2,000-face subset already needs ~17 seconds. At 100,000, the attempt ends in a timeout after ~167 seconds. This is also a quality problem: production runs in batches, and that further fragments identities.</p>
 </section>
 
 <section id="lfw">
-<h2>Auf kleinen LFW-Stichproben wirkt es besser – aber nicht gut genug</h2>
-<p class="sub">LFW, 300 Bilder, 62 Identitäten, identische Bilder für beide Systeme. Wähle eine Kennzahl für den direkten Vergleich.</p>
+<h2>On small LFW samples it looks better — but not good enough</h2>
+<p class="sub">LFW, 300 images, 62 identities, identical images for both systems. Pick a metric for the direct comparison.</p>
 <div class="pillbar" id="lfw-pills"></div>
 <div class="bars" id="lfw-bars"></div>
 <div class="callout" id="lfw-callout"></div>
 </section>
 
 <section id="problems">
-<h2>Was genau ist das Problem?</h2>
+<h2>What exactly is the problem?</h2>
 <div class="grid2">
   <div>
-    <h3>Aktueller Recognize-Algorithmus</h3>
-    <div class="step"><div class="n">1</div><div><b>Zu viel Rauschen</b><span>Auf den 2.000-Gesichter-Teilmengen bleiben 87,15 % der Gesichter ungruppiert. Auf den 300 Bildern sind es 100 % (0 von 258 Identitäten behalten eine Gruppe).</span></div></div>
-    <div class="step"><div class="n">2</div><div><b>Gleiche Person wird getrennt</b><span>Nur 30,06 % der Paare desselben Gesichts landen in derselben Gruppe. Fast 70 % werden getrennt.</span></div></div>
-    <div class="step"><div class="n">3</div><div><b>Kaum eine Identität bleibt ganz</b><span>Nur 13 von 902 Identitäten (1,44 %) bleiben in genau einer Gruppe; 889 von 902 enthalten ungruppierte Gesichter.</span></div></div>
-    <div class="step"><div class="n">4</div><div><b>Keine Skalierung auf 100.000</b><span>Ein einzelner Durchlauf des echten PHP-HDBSCAN braucht bei 100.000 Gesichtern über 120 Sekunden und bricht ab. Schon 2.000 Gesichter brauchen ~17 Sekunden.</span></div></div>
+    <h3>Current Recognize algorithm</h3>
+    <div class="step"><div class="n">1</div><div><b>Too much noise</b><span>On the 2,000-face subset, 87.15% of faces stay ungrouped. On the 300-image subset it is 100% (0 of 258 identities keep a group).</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>The same person is split</b><span>Only 30.06% of pairs of the same face land in the same group. Almost 70% are separated.</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>Almost no identity stays complete</b><span>Only 13 of 902 identities (1.44%) stay in exactly one group; 889 of 902 contain ungrouped faces.</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>No scaling to 100,000</b><span>One single pass of the real PHP HDBSCAN needs over 120 seconds on 100,000 faces and aborts. Already 2,000 faces need ~17 seconds.</span></div></div>
   </div>
   <div>
-    <h3>Wie man es deutlich verbessern kann</h3>
-    <div class="step"><div class="n">1</div><div><b>Hybrid-Gruppierer statt PHP-HDBSCAN</b><span>Auf denselben 2.000 Bildern steigt „gleiche Gesichter zusammen“ von 30,06 % auf 89,65 %, Rauschen fällt von 87,15 % auf 0 %, und 89,02 % der Identitäten bleiben intakt (statt 1,44 %).</span></div></div>
-    <div class="step"><div class="n">2</div><div><b>Schwelle kalibrieren</b><span>Der aktive Hybrid-Schwellwert 0,37 erzeugt auf 100.000 Bildern viele Fehlzusammenführungen (Precision 76,58 %). Mit 0,45 steigt die Precision auf 99,29 %, F1 auf 0,9463 – bei weiterhin 90,39 % zusammengehaltenen Gleiche-Gesicht-Paaren.</span></div></div>
-    <div class="step"><div class="n">3</div><div><b>Restliche Splits weiter verkleinern</b><span>Auch mit 0,45 bleiben auf 100.000 Bildern 79,52 % der Identitäten auf mehrere Gruppen verteilt. Der nächste Schritt ist eine bessere Zusammenführung von Teilgruppen, ohne Identitäten zu vermischen.</span></div></div>
-    <div class="step"><div class="n">4</div><div><b>Kennzahlen dauerhaft messen</b><span>Die Evaluation zählt jetzt genau das, was zählt: Gleiche-Gesicht-Paare zusammen, Identitäten intakt, Splits und ungruppierte Gesichter – anonymisiert und reproduzierbar.</span></div></div>
+    <h3>How to improve it clearly</h3>
+    <div class="step"><div class="n">1</div><div><b>Hybrid grouper instead of PHP HDBSCAN</b><span>On the same 2,000 images, “same faces kept together” rises from 30.06% to 89.65%, noise falls from 87.15% to 0%, and 89.02% of identities stay intact (instead of 1.44%).</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>Calibrate the threshold</b><span>The active hybrid threshold 0.37 creates many false merges on 100,000 images (precision 76.58%). With 0.45, precision rises to 99.29% and F1 to 0.9463 — while still keeping 90.39% of same-face pairs together.</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>Reduce the remaining splits</b><span>Even with 0.45, 79.52% of identities on 100,000 images are still split across multiple groups. The next step is better merging of sub-groups without mixing identities.</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>Measure the right metrics over time</b><span>The evaluation now counts what matters: same-face pairs kept together, intact identities, splits and ungrouped faces — anonymized and reproducible.</span></div></div>
   </div>
 </div>
 </section>
 
 <section id="table">
-<h2>Alle Kernzahlen im Überblick</h2>
+<h2>All key numbers at a glance</h2>
 <table class="table">
-<thead><tr><th>Methode</th><th>Gleiche-Gesicht-Paare zusammen</th><th>Identitäten intakt</th><th>Auf 2+ Gruppen verteilt</th><th>Ungruppiert</th><th>Precision</th><th>F1</th></tr></thead>
+<thead><tr><th>Method</th><th>Same-face pairs kept together</th><th>Intact identities</th><th>Split into 2+ groups</th><th>Ungrouped</th><th>Precision</th><th>F1</th></tr></thead>
 <tbody id="summary-table"></tbody>
 </table>
-<p class="note">Ehrlicher Hinweis: Der 100k-Benchmark nutzt bereits ausgerichtete 112×112-Gesichter; Detektion und Ausrichtung sind ausgeklammert. Die CASIA-WebFace-Labels sind gesammelte Web-Labels und können Fehler enthalten. Die Zahlen sind deshalb keine Garantie für Produktionsgenauigkeit, zeigen aber deutlich den relativen Unterschied zwischen den Gruppierern. Alle Identitäten sind anonymisiert (`subject_XXXX`).</p>
+<p class="note">Important caveat: The 100k benchmark uses already aligned 112×112 faces; detection and alignment are excluded. CASIA-WebFace labels are web-collected and may contain errors. The numbers are therefore not a guarantee of production accuracy, but they clearly show the relative difference between the groupers. All identities are anonymized (`subject_XXXX`). This is a grouping-only benchmark, not an end-to-end production test.</p>
 </section>
 
-<footer>Quellen: <code>evaluation/results/large_face_grouping_100k/REPORT.md</code>, <code>evaluation/results/lfw_fair_comparison_redo2026/REPORT.md</code>. Interaktiv und ohne externe Abhängigkeiten erzeugt mit <code>scripts/build_grouping_story.py</code>.</footer>
+<footer>Sources: <code>evaluation/results/large_face_grouping_100k/REPORT.md</code>, <code>evaluation/results/lfw_fair_comparison_redo2026/REPORT.md</code>. Interactive and dependency-free, generated by <code>scripts/build_grouping_story.py</code>.</footer>
 </main>
 <div class="tip" id="tip"></div>
 <script>
 const DATA = __DATA__;
 
-const fmtPct = v => (v === null || v === undefined) ? 'n/a' : (v * 100).toFixed(1).replace('.', ',') + ' %';
-const fmtNum = v => (v === null || v === undefined) ? 'n/a' : Number(v).toFixed(4).replace('.', ',');
+const fmtPct = v => (v === null || v === undefined) ? 'n/a' : (v * 100).toFixed(1) + '%';
+const fmtNum = v => (v === null || v === undefined) ? 'n/a' : Number(v).toFixed(4);
 const labels = {
-  current: 'Aktuell: PHP HDBSCAN',
-  activeSame: 'Hybrid aktiv (gleiche n=2.000)',
-  tunedSame: 'Hybrid getunt (gleiche n=2.000)',
-  activeFull: 'Hybrid aktiv (100.000)',
-  tunedFull: 'Hybrid getunt (100.000)'
+  current: 'Current: PHP HDBSCAN',
+  activeSame: 'Hybrid active (same n=2,000)',
+  tunedSame: 'Hybrid tuned (same n=2,000)',
+  activeFull: 'Hybrid active (100,000)',
+  tunedFull: 'Hybrid tuned (100,000)'
 };
 const tips = {
-  current: 'Aktueller Recognize-Produktionsalgorithmus (PHP HDBSCAN, min_cluster_separation=0,7, max_edge_length=1,0) auf einer zufälligen, festen Teilmenge von 2.000 Gesichtern.',
-  activeSame: 'SchBenedikt/face-Hybrid-Gruppierer mit den aktuellen lokalen Einstellungen 0,37 / 0,05 auf exakt denselben 2.000 Gesichtern.',
-  tunedSame: 'Hybrid-Gruppierer mit getunter Schwelle 0,45 / 0,05 auf exakt denselben 2.000 Gesichtern.',
-  activeFull: 'Hybrid aktiv 0,37 / 0,05 auf allen 100.000 Gesichtern. Wenig Rauschen, aber Fehlzusammenführungen (Precision 76,58 %).',
-  tunedFull: 'Hybrid getunt 0,45 / 0,05 auf allen 100.000 Gesichtern. Deutlich weniger Fehlzusammenführungen (Precision 99,29 %).'
+  current: 'Current Recognize production algorithm (PHP HDBSCAN, min_cluster_separation=0.7, max_edge_length=1.0) on a random fixed subset of 2,000 faces.',
+  activeSame: 'SchBenedikt/face hybrid grouper with current local settings 0.37 / 0.05 on exactly the same 2,000 faces.',
+  tunedSame: 'Hybrid grouper with tuned threshold 0.45 / 0.05 on exactly the same 2,000 faces.',
+  activeFull: 'Hybrid active 0.37 / 0.05 on all 100,000 faces. Low noise, but false merges (precision 76.58%).',
+  tunedFull: 'Hybrid tuned 0.45 / 0.05 on all 100,000 faces. Clearly fewer false merges (precision 99.29%).'
 };
 
 const cur = DATA.large.current_subsets.find(r => r.points === 2000);
@@ -271,12 +271,12 @@ const rowsFor = () => ({
 });
 const rows = rowsFor();
 const metrics = {
-  recall: {label:'Gleiche-Gesicht-Paare zusammen', key:'same_identity_pair_recall', better:'higher', desc:'Anteil aller Paare aus zwei Bildern derselben Person, die in derselben Gruppe landen.'},
-  intact: {label:'Identitäten in genau einer Gruppe', key:'identities_intact_single_group_rate', better:'higher', desc:'Anteil der Personen, deren alle Gesichter in genau einer Gruppe sind.'},
-  noise: {label:'Gesichter ungruppiert (Rauschen)', key:'noise_rate', better:'lower', desc:'Anteil der Gesichter, die der Algorithmus keiner Gruppe zuordnet.'},
-  precision: {label:'Pairwise Precision', key:'pairwise_precision', better:'higher', desc:'Anteil der zusammengelegten Paare, die wirklich dieselbe Person sind.'},
-  f1: {label:'Pairwise F1', key:'pairwise_f1', better:'higher', desc:'Kombination aus Precision und Recall für die Gruppierung.'},
-  split: {label:'Identitäten auf 2+ Gruppen verteilt', key:'identities_split_into_multiple_groups_rate', better:'lower', desc:'Anteil der Personen, die auf mehrere Gruppen aufgeteilt werden.'}
+  recall: {label:'Same-face pairs kept together', key:'same_identity_pair_recall', better:'higher', desc:'Share of all pairs of two images of the same person that land in the same group.'},
+  intact: {label:'Identities in exactly one group', key:'identities_intact_single_group_rate', better:'higher', desc:'Share of people whose faces are all in exactly one group.'},
+  noise: {label:'Faces ungrouped (noise)', key:'noise_rate', better:'lower', desc:'Share of faces that the algorithm does not assign to any group.'},
+  precision: {label:'Pairwise precision', key:'pairwise_precision', better:'higher', desc:'Share of merged pairs that are really the same person.'},
+  f1: {label:'Pairwise F1', key:'pairwise_f1', better:'higher', desc:'Combination of precision and recall for grouping.'},
+  split: {label:'Identities split into 2+ groups', key:'identities_split_into_multiple_groups_rate', better:'lower', desc:'Share of people split across multiple groups.'}
 };
 let activeMetric = 'recall';
 const colors = {current:'bad', activeSame:'', tunedSame:'good', activeFull:'', tunedFull:'good'};
@@ -315,9 +315,9 @@ function renderMetric() {
     el.appendChild(barRow(labels[key], v, colors[key], `${labels[key]}: ${fmtPct(v)} · ${m.desc}`));
   });
   const curV = rows.current[m.key], bestV = rows.tunedSame[m.key];
-  const diff = (curV === null || bestV === null) ? 'n/a' : ((bestV - curV) * 100).toFixed(1).replace('.', ',') + ' Prozentpunkte';
-  const verb = m.better === 'higher' ? 'höher ist besser' : 'niedriger ist besser';
-  document.getElementById('metric-callout').textContent = `${m.label}: ${verb}. Differenz zwischen aktuell (n=2.000) und Hybrid getunt auf denselben 2.000 Bildern: ${diff}. Auf allen 100.000 Bildern bleibt der aktuelle Algorithmus im Timeout.`;
+  const diff = (curV === null || bestV === null) ? 'n/a' : ((bestV - curV) * 100).toFixed(1) + ' percentage points';
+  const verb = m.better === 'higher' ? 'higher is better' : 'lower is better';
+  document.getElementById('metric-callout').textContent = `${m.label}: ${verb}. Difference between current (n=2,000) and hybrid tuned on the same 2,000 images: ${diff}. On all 100,000 images, the current algorithm stays in timeout.`;
 }
 
 buildPills(document.getElementById('metric-pills'),
@@ -328,9 +328,9 @@ renderMetric();
 
 // Waffle: each square = ~1% identities for n=2000 (902 identities)
 const waffleSets = {
-  current: {title:'Aktuell: PHP HDBSCAN (n=2.000)', row: cur},
-  activeSame: {title:'Hybrid aktiv 0,37 (gleiche n=2.000)', row: cur.hybrid_active_same_subset},
-  tunedSame: {title:'Hybrid getunt 0,45 (gleiche n=2.000)', row: cur.hybrid_tuned_same_subset}
+  current: {title:'Current: PHP HDBSCAN (n=2,000)', row: cur},
+  activeSame: {title:'Hybrid active 0.37 (same n=2,000)', row: cur.hybrid_active_same_subset},
+  tunedSame: {title:'Hybrid tuned 0.45 (same n=2,000)', row: cur.hybrid_tuned_same_subset}
 };
 let activeWaffle = 'current';
 function renderWaffle() {
@@ -359,16 +359,16 @@ function renderWaffle() {
   seq.slice(0,100).forEach(kind => {
     const d = document.createElement('div');
     d.className = kind;
-    d.title = kind === 'intact' ? 'Identität bleibt in einer Gruppe' : kind === 'split' ? 'Identität ist auf mehrere Gruppen verteilt' : kind === 'ungrouped' ? 'Enthält ungruppierte Gesichter' : 'Teilweise ungruppiert';
+    d.title = kind === 'intact' ? 'Identity stays in one group' : kind === 'split' ? 'Identity is split across multiple groups' : kind === 'ungrouped' ? 'Contains ungrouped faces' : 'Partly ungrouped';
     grid.appendChild(d);
   });
   document.getElementById('waffle-legend').innerHTML = `
     <div class="big-number">${fmtPct(intact/total)}</div>
-    <p><b>${intact} von ${total}</b> Identitäten bleiben in genau einer Gruppe.</p>
-    <p><span class="dot" style="background:#16856b"></span> Intakt: ${intact}</p>
-    <p><span class="dot" style="background:#e08a1e"></span> Auf 2+ Gruppen verteilt: ${split}</p>
-    <p><span class="dot" style="background:#d84343"></span> Enthält ungruppierte Gesichter: ${ungrouped} (davon alle Gesichter ungruppiert: ${allUngrouped})</p>
-    <p style="color:#5a6b7f;font-size:.8rem">Jedes Kästchen entspricht etwa 1 % der ${total} Identitäten.</p>`;
+    <p><b>${intact} of ${total}</b> identities stay in exactly one group.</p>
+    <p><span class="dot" style="background:#16856b"></span> Intact: ${intact}</p>
+    <p><span class="dot" style="background:#e08a1e"></span> Split into 2+ groups: ${split}</p>
+    <p><span class="dot" style="background:#d84343"></span> Contains ungrouped faces: ${ungrouped} (all faces ungrouped: ${allUngrouped})</p>
+    <p style="color:#5a6b7f;font-size:.8rem">Each square stands for about 1% of the ${total} identities.</p>`;
 }
 buildPills(document.getElementById('waffle-pills'),
   Object.entries(waffleSets).map(([k,v]) => [k, v.title]),
@@ -384,26 +384,26 @@ function renderScaling() {
   DATA.large.current_subsets.forEach(r => {
     const sec = r.runtime && r.runtime.wall_seconds ? r.runtime.wall_seconds : 0;
     const row = document.createElement('div'); row.className = 'bar-row';
-    row.innerHTML = `<div class="bar-label">Aktuell · n=${r.points.toLocaleString('de-DE')}</div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">${sec.toFixed(1).replace('.', ',')} s</div>`;
+    row.innerHTML = `<div class="bar-label">Current · n=${r.points.toLocaleString('en-US')}</div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">${sec.toFixed(1)} s</div>`;
     const fill = row.querySelector('.bar-fill');
     requestAnimationFrame(() => fill.style.width = Math.min(100, sec / maxSec * 100) + '%');
-    row.addEventListener('mousemove', e => showTip(e, `PHP HDBSCAN auf ${r.points.toLocaleString('de-DE')} Gesichtern: ${sec.toFixed(2)} s, ${fmtPct(r.same_identity_pair_recall)} Gleiche-Gesicht-Paare zusammen, ${fmtPct(r.noise_rate)} ungruppiert.`));
+    row.addEventListener('mousemove', e => showTip(e, `PHP HDBSCAN on ${r.points.toLocaleString('en-US')} faces: ${sec.toFixed(2)} s, ${fmtPct(r.same_identity_pair_recall)} same-face pairs kept together, ${fmtPct(r.noise_rate)} ungrouped.`));
     row.addEventListener('mouseleave', hideTip);
     el.appendChild(row);
   });
   const timeoutRow = document.createElement('div'); timeoutRow.className = 'bar-row';
-  timeoutRow.innerHTML = `<div class="bar-label">Aktuell · n=100.000 <small>Timeout (Limit 120 s)</small></div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">~167 s</div>`;
+  timeoutRow.innerHTML = `<div class="bar-label">Current · n=100,000 <small>Timeout (limit 120 s)</small></div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">~167 s</div>`;
   const tf = timeoutRow.querySelector('.bar-fill');
   requestAnimationFrame(() => tf.style.width = '100%');
-  timeoutRow.addEventListener('mousemove', e => showTip(e, 'Der aktuelle PHP-HDBSCAN bricht bei 100.000 Gesichtern nach ~167 s mit Timeout ab (Limit 120 s).'));
+  timeoutRow.addEventListener('mousemove', e => showTip(e, 'Current PHP HDBSCAN aborts on 100,000 faces after ~167 s with timeout (limit 120 s).'));
   timeoutRow.addEventListener('mouseleave', hideTip);
   el.appendChild(timeoutRow);
   const hybridRow = document.createElement('div'); hybridRow.className = 'bar-row';
   const hSec = (DATA.large.hybrid_tuned_full.runtime && DATA.large.hybrid_tuned_full.runtime.wall_seconds) || 0;
-  hybridRow.innerHTML = `<div class="bar-label">Hybrid getunt · n=100.000</div><div class="bar-track"><div class="bar-fill good"></div></div><div class="bar-val">${hSec.toFixed(1).replace('.', ',')} s</div>`;
+  hybridRow.innerHTML = `<div class="bar-label">Hybrid tuned · n=100,000</div><div class="bar-track"><div class="bar-fill good"></div></div><div class="bar-val">${hSec.toFixed(1)} s</div>`;
   const hf = hybridRow.querySelector('.bar-fill');
   requestAnimationFrame(() => hf.style.width = Math.min(100, hSec / maxSec * 100) + '%');
-  hybridRow.addEventListener('mousemove', e => showTip(e, `Hybrid-Gruppierer auf allen 100.000 Gesichtern: ${hSec.toFixed(1)} s, ${fmtPct(DATA.large.hybrid_tuned_full.same_identity_pair_recall)} Gleiche-Gesicht-Paare zusammen, Precision ${fmtPct(DATA.large.hybrid_tuned_full.pairwise_precision)}.`));
+  hybridRow.addEventListener('mousemove', e => showTip(e, `Hybrid grouper on all 100,000 faces: ${hSec.toFixed(1)} s, ${fmtPct(DATA.large.hybrid_tuned_full.same_identity_pair_recall)} same-face pairs kept together, precision ${fmtPct(DATA.large.hybrid_tuned_full.pairwise_precision)}.`));
   hybridRow.addEventListener('mouseleave', hideTip);
   el.appendChild(hybridRow);
 }
@@ -418,22 +418,22 @@ const lfwMap = {
 };
 const lfwMetrics = {
   f1: {label:'Pairwise F1', key:'pairwise_f1'},
-  recall: {label:'Gleiche-Gesicht-Paare zusammen', key:'pairwise_recall'},
-  noise: {label:'Ungruppiertes Rauschen', key:'noise_rate'}
+  recall: {label:'Same-face pairs kept together', key:'pairwise_recall'},
+  noise: {label:'Ungrouped noise', key:'noise_rate'}
 };
 let activeLfw = 'f1';
 function renderLfw() {
   const m = lfwMetrics[activeLfw];
   const el = document.getElementById('lfw-bars'); el.innerHTML = '';
-  [['current', lfwMap.current, 'Aktuell: Recognize + PHP HDBSCAN', 'bad'],
-   ['hybridOnly', lfwMap.hybridOnly, 'Hybrid-Gruppierer auf Recognize-Embeddings', 'good'],
-   ['fullNew', lfwMap.fullNew, 'SchBenedikt/face aktuell (Hybrid)', 'good']].forEach(([k,r,label,color]) => {
+  [['current', lfwMap.current, 'Current: Recognize + PHP HDBSCAN', 'bad'],
+   ['hybridOnly', lfwMap.hybridOnly, 'Hybrid grouper on Recognize embeddings', 'good'],
+   ['fullNew', lfwMap.fullNew, 'SchBenedikt/face current (hybrid)', 'good']].forEach(([k,r,label,color]) => {
     const v = r ? r[m.key] : null;
     el.appendChild(barRow(label, v, color, `${label}: ${fmtPct(v)}`));
   });
   const curRow = lfwMap.current;
   const hyRow = lfwMap.hybridOnly;
-  document.getElementById('lfw-callout').textContent = `LFW 300 Bilder: Aktuell ${curRow.intact}/${curRow.identities} Identitäten intakt, ${fmtPct(curRow.noise_rate)} Rauschen, F1 ${fmtNum(curRow.pairwise_f1)}. Mit Hybrid auf denselben Recognize-Embeddings: ${hyRow.intact}/${hyRow.identities} intakt, ${fmtPct(hyRow.noise_rate)} Rauschen, F1 ${fmtNum(hyRow.pairwise_f1)}.`;
+  document.getElementById('lfw-callout').textContent = `LFW 300 images: current ${curRow.intact}/${curRow.identities} identities intact, ${fmtPct(curRow.noise_rate)} noise, F1 ${fmtNum(curRow.pairwise_f1)}. With hybrid on the same Recognize embeddings: ${hyRow.intact}/${hyRow.identities} intact, ${fmtPct(hyRow.noise_rate)} noise, F1 ${fmtNum(hyRow.pairwise_f1)}.`;
 }
 buildPills(document.getElementById('lfw-pills'),
   Object.entries(lfwMetrics).map(([k,v]) => [k,v.label]), activeLfw,
@@ -442,13 +442,13 @@ renderLfw();
 
 // Summary table
 const summaryRows = [
-  ['Aktuell · PHP HDBSCAN · n=300', cur, true],
-  ['Aktuell · PHP HDBSCAN · n=1.000', DATA.large.current_subsets.find(r=>r.points===1000)],
-  ['Aktuell · PHP HDBSCAN · n=2.000', cur],
-  ['Hybrid aktiv · 0,37 · n=2.000', cur.hybrid_active_same_subset],
-  ['Hybrid getunt · 0,45 · n=2.000', cur.hybrid_tuned_same_subset],
-  ['Hybrid aktiv · 0,37 · n=100.000', DATA.large.hybrid_active_full],
-  ['Hybrid getunt · 0,45 · n=100.000', DATA.large.hybrid_tuned_full]
+  ['Current · PHP HDBSCAN · n=300', cur, true],
+  ['Current · PHP HDBSCAN · n=1,000', DATA.large.current_subsets.find(r=>r.points===1000)],
+  ['Current · PHP HDBSCAN · n=2,000', cur],
+  ['Hybrid active · 0.37 · n=2,000', cur.hybrid_active_same_subset],
+  ['Hybrid tuned · 0.45 · n=2,000', cur.hybrid_tuned_same_subset],
+  ['Hybrid active · 0.37 · n=100,000', DATA.large.hybrid_active_full],
+  ['Hybrid tuned · 0.45 · n=100,000', DATA.large.hybrid_tuned_full]
 ];
 // fix n=300 row from actual data
 summaryRows[0][1] = DATA.large.current_subsets.find(r=>r.points===300);
@@ -471,7 +471,7 @@ function showTip(e, text) {
 function hideTip(){ tipEl.style.opacity = 0; }
 
 // Hero callout
-document.getElementById('hero-callout').textContent = 'Kurz gesagt: Der aktuelle Gruppierer erkennt die meisten Gesichter, ordnet sie aber nicht zu. Auf denselben 2.000 Bildern verbessert der Hybrid-Gruppierer „in einer Gruppe“ von 1,44 % auf 89,02 % und senkt Rauschen von 87,15 % auf 0 %.';
+document.getElementById('hero-callout').textContent = 'In short: the current grouper detects most faces but does not assign them to groups. On the same 2,000 images, the hybrid grouper improves “in one group” from 1.44% to 89.02% and lowers noise from 87.15% to 0%.';
 </script>
 </body>
 </html>

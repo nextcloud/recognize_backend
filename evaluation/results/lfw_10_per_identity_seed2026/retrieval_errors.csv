@@ -1,0 +1,2 @@
+query_id,query_path,true_identity,top1_id,top1_path,top1_identity,top1_cosine,best_same_identity_cosine
+/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0015.jpg,/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0015.jpg,Donald Rumsfeld,/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0055.jpg,/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0055.jpg,George W Bush,0.5602694153785706,0.017004456371068954

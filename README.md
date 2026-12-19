@@ -82,6 +82,9 @@ verification, clustering and CPU/GPU performance is documented in
 [`docs/EVALUATION.md`](docs/EVALUATION.md). It exercises the exact production
 `lib/classifiers/face.py` inference pipeline (`FacePipeline`) and keeps
 datasets, model weights and embedding/detection caches outside the repository.
+It includes a head-to-head comparison with the current SchBenedikt/face
+pipeline, per-identity fragmentation/unclustered-face diagnostics, and charts
+and improvement recommendations (`evaluation/results/lfw_system_comparison_seed2026/REPORT.md`).
 
 ## How it works
 

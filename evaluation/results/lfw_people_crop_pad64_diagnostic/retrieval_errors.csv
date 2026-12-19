@@ -1,0 +1,2 @@
+query_id,query_path,true_identity,top1_id,top1_path,top1_identity,top1_cosine,best_same_identity_cosine
+Mahmoud Abbas/Mahmoud_Abbas_0012.jpg,/home/schaechner/datasets/lfw/extracted/lfw_funneled/Mahmoud_Abbas/Mahmoud_Abbas_0012.jpg,Mahmoud Abbas,Saddam Hussein/Saddam_Hussein_0006.jpg,/home/schaechner/datasets/lfw/extracted/lfw_funneled/Saddam_Hussein/Saddam_Hussein_0006.jpg,Saddam Hussein,0.17837446928024292,0.049165207892656326

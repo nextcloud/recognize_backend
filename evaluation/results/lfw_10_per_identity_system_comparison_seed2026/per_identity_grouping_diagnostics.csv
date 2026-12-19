@@ -1,0 +1,91 @@
+configuration,system,scope,kind,identity,faces,predicted_groups_excluding_noise,noise_points,isolated_faces,largest_group,group_sizes,correct_same_identity_pairs,total_same_identity_pairs,identity_pairwise_recall,intact_single_group,clean_single_group,in_false_merge_cluster,fragmented,split_into_multiple_groups,has_ungrouped_faces,all_faces_ungrouped,all_faces_isolated
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Alejandro Toledo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Alvaro Uribe,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Amelie Mauresmo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Andre Agassi,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Angelina Jolie,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Ariel Sharon,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Arnold Schwarzenegger,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Atal Bihari Vajpayee,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Bill Clinton,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Carlos Menem,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Colin Powell,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,David Beckham,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,Donald Rumsfeld,10,2,0,1,9,9 + 1,36,45,0.8,False,False,True,True,True,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,George Robertson,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (PHP HDBSCAN 0.7/1.0),recognize_backend,end_to_end,current,George W Bush,10,1,0,0,10,10,45,45,1.0,True,False,True,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Alejandro Toledo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Alvaro Uribe,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Amelie Mauresmo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Andre Agassi,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Angelina Jolie,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Ariel Sharon,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Arnold Schwarzenegger,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Atal Bihari Vajpayee,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Bill Clinton,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Carlos Menem,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Colin Powell,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,David Beckham,10,2,0,1,9,9 + 1,36,45,0.8,False,False,False,True,True,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,Donald Rumsfeld,10,2,0,1,9,9 + 1,36,45,0.8,False,False,False,True,True,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,George Robertson,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (Hybrid-Grouper 0.35/0.04),SchBenedikt/face,end_to_end,new,George W Bush,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Alejandro Toledo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Alvaro Uribe,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Amelie Mauresmo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Andre Agassi,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Angelina Jolie,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Ariel Sharon,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Arnold Schwarzenegger,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Atal Bihari Vajpayee,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Bill Clinton,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Carlos Menem,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Colin Powell,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,David Beckham,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,Donald Rumsfeld,10,2,0,1,9,9 + 1,36,45,0.8,False,False,True,True,True,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,George Robertson,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend Embeddings + SchBenedikt/face Hybrid-Grouper,recognize_backend,end_to_end,grouping_only_improvement,George W Bush,10,1,0,0,10,10,45,45,1.0,True,False,True,False,False,False,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Alejandro Toledo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Alvaro Uribe,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Amelie Mauresmo,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Andre Agassi,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Angelina Jolie,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Ariel Sharon,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Arnold Schwarzenegger,10,1,2,2,8,8 + noise:2,28,45,0.6222222222222222,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Atal Bihari Vajpayee,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Bill Clinton,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Carlos Menem,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Colin Powell,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,David Beckham,10,1,3,3,7,7 + noise:3,21,45,0.4666666666666667,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,Donald Rumsfeld,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,George Robertson,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+SchBenedikt/face Embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,end_to_end,embedding_only_change,George W Bush,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Alejandro Toledo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Alvaro Uribe,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Amelie Mauresmo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Andre Agassi,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Angelina Jolie,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Ariel Sharon,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Arnold Schwarzenegger,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Atal Bihari Vajpayee,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Bill Clinton,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Carlos Menem,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Colin Powell,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,David Beckham,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,Donald Rumsfeld,10,2,0,1,9,9 + 1,36,45,0.8,False,False,True,True,True,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,George Robertson,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+recognize_backend aktuell (gemeinsame Bild-Teilmenge),recognize_backend,common_subset,current_common,George W Bush,10,1,0,0,10,10,45,45,1.0,True,False,True,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Alejandro Toledo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Alvaro Uribe,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Amelie Mauresmo,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Andre Agassi,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Angelina Jolie,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Ariel Sharon,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Arnold Schwarzenegger,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Atal Bihari Vajpayee,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Bill Clinton,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Carlos Menem,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Colin Powell,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,David Beckham,10,2,0,1,9,9 + 1,36,45,0.8,False,False,False,True,True,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,Donald Rumsfeld,10,2,0,1,9,9 + 1,36,45,0.8,False,False,False,True,True,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,George Robertson,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+SchBenedikt/face aktuell (gemeinsame Bild-Teilmenge),SchBenedikt/face,common_subset,new_common,George W Bush,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False

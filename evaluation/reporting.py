@@ -507,3 +507,257 @@ def plot_incremental_batches(
     save_figure(fig, path)
     plt.close(fig)
     return [str(path)]
+
+
+def plot_system_metric_comparison(
+    systems: Sequence[Mapping[str, Any]],
+    output_prefix: str | Path,
+    *,
+    title: str,
+) -> list[str]:
+    """Grouped bar chart comparing systems on mapped 0..1 quality metrics."""
+    plt = _pyplot()
+    if not systems:
+        return []
+    metric_names = list((systems[0].get("metrics") or {}).keys())
+    if not metric_names:
+        return []
+    names = [str(system.get("name")) for system in systems]
+    fig, ax = plt.subplots(figsize=(max(9, 1.15 * len(metric_names) + 3), 4.8))
+    x = np.arange(len(metric_names))
+    width = 0.8 / max(1, len(systems))
+    for index, (name, system) in enumerate(zip(names, systems)):
+        values = [float((system.get("metrics") or {}).get(metric) or 0.0) for metric in metric_names]
+        offset = (index - (len(systems) - 1) / 2.0) * width
+        bars = ax.bar(x + offset, values, width, label=name)
+        for bar, value in zip(bars, values):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                min(1.03, value + 0.015),
+                f"{value:.3f}",
+                ha="center",
+                va="bottom",
+                fontsize=7,
+                rotation=90,
+            )
+    ax.set_xticks(x)
+    ax.set_xticklabels(metric_names, rotation=25, ha="right")
+    ax.set_ylim(0, 1.12)
+    ax.set_ylabel("Score (higher is better)")
+    ax.set_title(title)
+    ax.grid(axis="y", alpha=0.3)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    path = Path(str(output_prefix) + ".png")
+    save_figure(fig, path)
+    plt.close(fig)
+    return [str(path)]
+
+
+def plot_grouping_outcome_comparison(
+    systems: Sequence[Mapping[str, Any]],
+    output_prefix: str | Path,
+    *,
+    title: str,
+) -> list[str]:
+    """Counts of identities by grouping outcome (intact, split, noise, merges)."""
+    plt = _pyplot()
+    if not systems:
+        return []
+    categories = [
+        ("identities_intact_single_group", "Intact: all faces in 1 group"),
+        ("identities_split_into_multiple_groups", "Split into 2+ groups"),
+        ("identities_with_ungrouped_faces", "Has ungrouped faces"),
+        ("identities_all_faces_ungrouped", "All faces ungrouped"),
+        ("false_merge_clusters", "False-merge clusters"),
+    ]
+    names = [str(system.get("name")) for system in systems]
+    x = np.arange(len(categories))
+    width = 0.8 / max(1, len(systems))
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    for index, (name, system) in enumerate(zip(names, systems)):
+        summary = system.get("summary") or {}
+        values = [float(summary.get(key) or 0.0) for key, _ in categories]
+        offset = (index - (len(systems) - 1) / 2.0) * width
+        bars = ax.bar(x + offset, values, width, label=name)
+        for bar, value in zip(bars, values):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                value + 0.5,
+                f"{int(value)}",
+                ha="center",
+                va="bottom",
+                fontsize=7,
+            )
+    ax.set_xticks(x)
+    ax.set_xticklabels([label for _, label in categories], rotation=20, ha="right")
+    ax.set_ylabel("Count")
+    ax.set_title(title)
+    ax.grid(axis="y", alpha=0.3)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    path = Path(str(output_prefix) + ".png")
+    save_figure(fig, path)
+    plt.close(fig)
+    return [str(path)]
+
+
+def plot_identity_grouping_examples(
+    examples: Sequence[Mapping[str, Any]],
+    output_prefix: str | Path,
+    *,
+    title: str,
+) -> list[str]:
+    """Stacked bars per identity showing group sizes and ungrouped faces."""
+    plt = _pyplot()
+    if not examples:
+        return []
+    row_height = 0.36
+    fig, ax = plt.subplots(figsize=(11, max(4.5, 0.75 * len(examples) * 2 + 1.6)))
+    group_colors = ["tab:blue", "tab:orange", "tab:green", "tab:purple", "tab:brown", "tab:cyan"]
+    y_positions: list[float] = []
+    y_labels: list[str] = []
+    max_faces = 1
+    for example_index, example in enumerate(examples):
+        identity = str(example.get("identity"))
+        faces = int(example.get("faces") or 0)
+        max_faces = max(max_faces, faces)
+        for system_key, offset, suffix in (
+            ("current", 0.2, "current"),
+            ("new", -0.2, "new"),
+        ):
+            detail = example.get(system_key) or {}
+            y = -(example_index * 1.0) + offset
+            y_positions.append(y)
+            y_labels.append(f"{identity} ({suffix})")
+            left = 0.0
+            group_sizes = list(detail.get("group_sizes_list") or [])
+            for group_index, size in enumerate(group_sizes):
+                color = group_colors[min(group_index, len(group_colors) - 1)]
+                ax.barh(y, size, left=left, height=row_height, color=color)
+                if size > 0:
+                    ax.text(
+                        left + size / 2.0,
+                        y,
+                        str(int(size)),
+                        ha="center",
+                        va="center",
+                        fontsize=7,
+                        color="white",
+                    )
+                left += size
+            noise = int(detail.get("noise_points") or 0)
+            if noise:
+                ax.barh(y, noise, left=left, height=row_height, color="tab:red")
+                ax.text(
+                    left + noise / 2.0,
+                    y,
+                    str(noise),
+                    ha="center",
+                    va="center",
+                    fontsize=7,
+                    color="white",
+                )
+                left += noise
+    ax.set_yticks(y_positions)
+    ax.set_yticklabels(y_labels, fontsize=8)
+    ax.set_xlim(0, max_faces + 0.5)
+    ax.set_xlabel("Faces in this ground-truth identity")
+    ax.set_title(title)
+    ax.grid(axis="x", alpha=0.3)
+    fig.tight_layout()
+    path = Path(str(output_prefix) + ".png")
+    save_figure(fig, path)
+    plt.close(fig)
+    return [str(path)]
+
+
+def plot_verification_comparison(
+    systems: Sequence[Mapping[str, Any]],
+    output_prefix: str | Path,
+    *,
+    title: str,
+) -> list[str]:
+    """ROC and threshold-sweep comparison for multiple systems."""
+    plt = _pyplot()
+    if not systems:
+        return []
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))
+    for system in systems:
+        name = str(system.get("name"))
+        verification = system.get("verification") or {}
+        curves = verification.get("curves") or {}
+        roc = curves.get("roc")
+        if roc:
+            auc = verification.get("auc")
+            label = f"{name} (AUC={auc:.4f})" if auc is not None else name
+            axes[0].plot(roc.get("fpr") or [], roc.get("tpr") or [], label=label)
+        sweep = verification.get("threshold_sweep") or []
+        if sweep:
+            thresholds = [float(row.get("cosine_threshold")) for row in sweep]
+            tar = [float(row.get("true_accept_rate") or 0.0) for row in sweep]
+            far = [float(row.get("false_accept_rate") or 0.0) for row in sweep]
+            axes[1].plot(thresholds, tar, marker="o", markersize=2, label=f"{name} TAR")
+            axes[1].plot(thresholds, far, marker="o", markersize=2, linestyle="--", label=f"{name} FAR")
+    axes[0].plot([0, 1], [0, 1], linestyle=":", color="grey", linewidth=1)
+    axes[0].set_xlim(0, 1.02)
+    axes[0].set_ylim(0, 1.02)
+    axes[0].set_xlabel("False positive rate (different pairs)")
+    axes[0].set_ylabel("True positive rate (same pairs)")
+    axes[0].set_title("ROC comparison")
+    axes[0].grid(alpha=0.3)
+    axes[0].legend(fontsize=8)
+    axes[1].set_xlabel("Cosine threshold")
+    axes[1].set_ylabel("Rate")
+    axes[1].set_ylim(-0.02, 1.02)
+    axes[1].set_title("TAR / FAR by threshold")
+    axes[1].grid(alpha=0.3)
+    axes[1].legend(fontsize=8)
+    fig.suptitle(title)
+    fig.tight_layout()
+    path = Path(str(output_prefix) + ".png")
+    save_figure(fig, path)
+    plt.close(fig)
+    return [str(path)]
+
+
+def plot_detection_framing_comparison(
+    rows: Sequence[Mapping[str, Any]],
+    output_prefix: str | Path,
+    *,
+    title: str,
+) -> list[str]:
+    """Horizontal bar chart of detection coverage across framing variants."""
+    plt = _pyplot()
+    if not rows:
+        return []
+    labels = [str(row.get("label")) for row in rows]
+    values = [float(row.get("detection_coverage") or 0.0) for row in rows]
+    fig, ax = plt.subplots(figsize=(10, max(3.5, 0.6 * len(rows) + 1.8)))
+    positions = np.arange(len(rows))
+    colors = [
+        "tab:red" if (row.get("diagnostic_only") is False and float(row.get("detection_coverage") or 0.0) < 0.5)
+        else ("tab:orange" if row.get("diagnostic_only") else "tab:blue")
+        for row in rows
+    ]
+    bars = ax.barh(positions, values, color=colors)
+    for bar, row, value in zip(bars, rows, values):
+        ax.text(
+            min(0.98, value + 0.01),
+            bar.get_y() + bar.get_height() / 2.0,
+            f"{row.get('images_embedded')}/{row.get('images_considered')} ({value * 100:.1f}%)",
+            va="center",
+            fontsize=8,
+        )
+    ax.set_yticks(positions)
+    ax.set_yticklabels(labels, fontsize=8)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.28)
+    ax.set_xlabel("Share of images with an embedded face")
+    ax.set_title(title)
+    ax.grid(axis="x", alpha=0.3)
+    fig.tight_layout()
+    path = Path(str(output_prefix) + ".png")
+    save_figure(fig, path)
+    plt.close(fig)
+    return [str(path)]

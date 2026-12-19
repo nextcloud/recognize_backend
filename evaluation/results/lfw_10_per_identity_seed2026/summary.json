@@ -1,0 +1,461 @@
+{
+  "run_name": "lfw_10_per_identity_seed2026",
+  "protocol": "labeled-dir",
+  "generated_at_utc": "2026-12-19T18:06:36.838645+00:00",
+  "dataset": {
+    "dataset": "labeled directory",
+    "root": "/tmp/lfw_10_per_identity",
+    "seed": 2026,
+    "max_images": 150,
+    "identities_available": 15,
+    "images_available": 150,
+    "selected_images": 150,
+    "selected_identities": 15
+  },
+  "processing": {
+    "images_considered": 150,
+    "images_embedded": 150,
+    "identities_embedded": 15,
+    "unreadable": 0,
+    "no_face": 0,
+    "multiple_faces": 24,
+    "embedding_errors": 0,
+    "images_loaded_from_cache": 0,
+    "images_processed": 150,
+    "elapsed_seconds": 47.266,
+    "embedding_cache_status": "disabled"
+  },
+  "preprocessing": {
+    "image_padding_pixels": 0,
+    "diagnostic_only": false,
+    "description": "production exact (no evaluation input preprocessing)"
+  },
+  "score_transform": "clip(cosine, 0, 1) (SchBenedikt/face v1.2.0 convention)",
+  "manifest_summary": {
+    "item_count": 150,
+    "selection_sha256": "09c29f5b60a30188eb60367b1637a617af197f30ddebe2655c49f17e956c4486",
+    "content_sha256": "09c29f5b60a30188eb60367b1637a617af197f30ddebe2655c49f17e956c4486",
+    "protocol_sha256": null,
+    "pairs_count": 0,
+    "pairs_sha256": null
+  },
+  "artifacts": [
+    "manifest.json",
+    "provenance.json",
+    "summary.json",
+    "retrieval_per_identity.csv",
+    "retrieval_errors.csv",
+    "threshold_sweep.csv",
+    "tar_at_far.csv",
+    "REPORT.md"
+  ],
+  "embeddings_artifact": "/home/schaechner/datasets/cache/lfw_10_per_identity_embeddings.npz",
+  "retrieval": {
+    "usable_images": 150,
+    "identities": 15,
+    "queries": 150,
+    "top_k": 5,
+    "top1": 0.9933333333333333,
+    "top5": 0.9933333333333333,
+    "top1_error_count": 1,
+    "top5_error_count": 1,
+    "mrr": 0.9934222222222221,
+    "map": 0.9876529591967415,
+    "top1_errors": [
+      {
+        "query_id": "/tmp/lfw_10_per_identity/Donald Rumsfeld/Donald_Rumsfeld_0015.jpg",
+        "query_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/Donald_Rumsfeld/Donald_Rumsfeld_0015.jpg",
+        "true_identity": "Donald Rumsfeld",
+        "top1_id": "/tmp/lfw_10_per_identity/George W Bush/George_W_Bush_0055.jpg",
+        "top1_path": "/home/schaechner/datasets/lfw/extracted/lfw_funneled/George_W_Bush/George_W_Bush_0055.jpg",
+        "top1_identity": "George W Bush",
+        "top1_cosine": 0.5602694153785706,
+        "best_same_identity_cosine": 0.017004456371068954
+      }
+    ],
+    "per_identity": {
+      "Alejandro Toledo": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Alvaro Uribe": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Amelie Mauresmo": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Andre Agassi": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Angelina Jolie": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Ariel Sharon": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Arnold Schwarzenegger": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Atal Bihari Vajpayee": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Bill Clinton": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Carlos Menem": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Colin Powell": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "David Beckham": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "Donald Rumsfeld": {
+        "queries": 10,
+        "top1_hits": 9
+      },
+      "George Robertson": {
+        "queries": 10,
+        "top1_hits": 10
+      },
+      "George W Bush": {
+        "queries": 10,
+        "top1_hits": 10
+      }
+    }
+  },
+  "verification": {
+    "pairs_scored": 11175,
+    "same_pairs": 675,
+    "different_pairs": 10500,
+    "auc": 0.9906462786596119,
+    "average_precision": 0.9871120007871095,
+    "eer": 0.013333333333333322,
+    "eer_threshold": 0.15471288561820984,
+    "eer_fpr": 0.013333333333333334,
+    "eer_fnr": 0.013333333333333308,
+    "tar_at_far": [
+      {
+        "target_far": 0.01,
+        "tar": 0.9866666666666667,
+        "observed_far": 0.0009523809523809524,
+        "threshold": 0.28400295972824097,
+        "n_positive": 675,
+        "n_negative": 10500,
+        "empirical_far_resolution": 9.523809523809524e-05,
+        "required_negative_pairs": 100,
+        "supported": true
+      },
+      {
+        "target_far": 0.001,
+        "tar": 0.9866666666666667,
+        "observed_far": 0.0009523809523809524,
+        "threshold": 0.28400295972824097,
+        "n_positive": 675,
+        "n_negative": 10500,
+        "empirical_far_resolution": 9.523809523809524e-05,
+        "required_negative_pairs": 1000,
+        "supported": true
+      },
+      {
+        "target_far": 0.0001,
+        "tar": 0.9407407407407408,
+        "observed_far": 9.523809523809524e-05,
+        "threshold": 0.5250547528266907,
+        "n_positive": 675,
+        "n_negative": 10500,
+        "empirical_far_resolution": 9.523809523809524e-05,
+        "required_negative_pairs": 10000,
+        "supported": true
+      },
+      {
+        "target_far": 1e-05,
+        "tar": 0.9155555555555556,
+        "observed_far": 0.0,
+        "threshold": 0.5610470175743103,
+        "n_positive": 675,
+        "n_negative": 10500,
+        "empirical_far_resolution": 9.523809523809524e-05,
+        "required_negative_pairs": 100000,
+        "supported": false,
+        "caveat": "Only 10500 negative pairs are available (empirical FAR resolution 9.52381e-05); target FAR 1e-05 needs at least 100000 negative pairs. The observed operating point is reported for completeness but is not statistically resolved."
+      }
+    ],
+    "threshold_sweep": [
+      {
+        "cosine_threshold": 0.1,
+        "accuracy": 0.9302013422818792,
+        "balanced_accuracy": 0.9566190476190477,
+        "true_accept_rate": 0.9866666666666667,
+        "false_accept_rate": 0.07342857142857143,
+        "false_reject_rate": 0.013333333333333308,
+        "precision": 0.46346555323590816,
+        "f1": 0.6306818181818182,
+        "accepted_same": 666,
+        "same_pairs": 675,
+        "accepted_different": 771,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.15,
+        "accuracy": 0.9842505592841163,
+        "balanced_accuracy": 0.9853809523809525,
+        "true_accept_rate": 0.9866666666666667,
+        "false_accept_rate": 0.015904761904761904,
+        "false_reject_rate": 0.013333333333333308,
+        "precision": 0.7995198079231692,
+        "f1": 0.883289124668435,
+        "accepted_same": 666,
+        "same_pairs": 675,
+        "accepted_different": 167,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.2,
+        "accuracy": 0.996510067114094,
+        "balanced_accuracy": 0.9919047619047618,
+        "true_accept_rate": 0.9866666666666667,
+        "false_accept_rate": 0.002857142857142857,
+        "false_reject_rate": 0.013333333333333308,
+        "precision": 0.9568965517241379,
+        "f1": 0.9715536105032822,
+        "accepted_same": 666,
+        "same_pairs": 675,
+        "accepted_different": 30,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.25,
+        "accuracy": 0.9982102908277405,
+        "balanced_accuracy": 0.9928095238095238,
+        "true_accept_rate": 0.9866666666666667,
+        "false_accept_rate": 0.0010476190476190477,
+        "false_reject_rate": 0.013333333333333308,
+        "precision": 0.983751846381093,
+        "f1": 0.9852071005917159,
+        "accepted_same": 666,
+        "same_pairs": 675,
+        "accepted_different": 11,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.3,
+        "accuracy": 0.9982102908277405,
+        "balanced_accuracy": 0.9921164021164022,
+        "true_accept_rate": 0.9851851851851852,
+        "false_accept_rate": 0.0009523809523809524,
+        "false_reject_rate": 0.014814814814814836,
+        "precision": 0.9851851851851852,
+        "f1": 0.9851851851851852,
+        "accepted_same": 665,
+        "same_pairs": 675,
+        "accepted_different": 10,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.35,
+        "accuracy": 0.9980313199105145,
+        "balanced_accuracy": 0.9906349206349206,
+        "true_accept_rate": 0.9822222222222222,
+        "false_accept_rate": 0.0009523809523809524,
+        "false_reject_rate": 0.01777777777777778,
+        "precision": 0.9851411589895989,
+        "f1": 0.983679525222552,
+        "accepted_same": 663,
+        "same_pairs": 675,
+        "accepted_different": 10,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.4,
+        "accuracy": 0.9977628635346756,
+        "balanced_accuracy": 0.9884126984126984,
+        "true_accept_rate": 0.9777777777777777,
+        "false_accept_rate": 0.0009523809523809524,
+        "false_reject_rate": 0.022222222222222254,
+        "precision": 0.9850746268656716,
+        "f1": 0.9814126394052044,
+        "accepted_same": 660,
+        "same_pairs": 675,
+        "accepted_different": 10,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.45,
+        "accuracy": 0.9973154362416108,
+        "balanced_accuracy": 0.9826296296296296,
+        "true_accept_rate": 0.965925925925926,
+        "false_accept_rate": 0.0006666666666666666,
+        "false_reject_rate": 0.034074074074074034,
+        "precision": 0.9893778452200304,
+        "f1": 0.9775112443778112,
+        "accepted_same": 652,
+        "same_pairs": 675,
+        "accepted_different": 7,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.5,
+        "accuracy": 0.996331096196868,
+        "balanced_accuracy": 0.9717089947089947,
+        "true_accept_rate": 0.9437037037037037,
+        "false_accept_rate": 0.00028571428571428574,
+        "false_reject_rate": 0.05629629629629629,
+        "precision": 0.9953125,
+        "f1": 0.9688212927756654,
+        "accepted_same": 637,
+        "same_pairs": 675,
+        "accepted_different": 3,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.55,
+        "accuracy": 0.9952572706935123,
+        "balanced_accuracy": 0.9614338624338624,
+        "true_accept_rate": 0.922962962962963,
+        "false_accept_rate": 9.523809523809524e-05,
+        "false_reject_rate": 0.07703703703703701,
+        "precision": 0.9983974358974359,
+        "f1": 0.9591993841416475,
+        "accepted_same": 623,
+        "same_pairs": 675,
+        "accepted_different": 1,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.6,
+        "accuracy": 0.9906935123042505,
+        "balanced_accuracy": 0.922962962962963,
+        "true_accept_rate": 0.845925925925926,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.15407407407407403,
+        "precision": 1.0,
+        "f1": 0.9165329052969503,
+        "accepted_same": 571,
+        "same_pairs": 675,
+        "accepted_different": 0,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.65,
+        "accuracy": 0.9817449664429531,
+        "balanced_accuracy": 0.8488888888888889,
+        "true_accept_rate": 0.6977777777777778,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.30222222222222217,
+        "precision": 1.0,
+        "f1": 0.8219895287958116,
+        "accepted_same": 471,
+        "same_pairs": 675,
+        "accepted_different": 0,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.7,
+        "accuracy": 0.9662639821029083,
+        "balanced_accuracy": 0.7207407407407407,
+        "true_accept_rate": 0.4414814814814815,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.5585185185185185,
+        "precision": 1.0,
+        "f1": 0.6125385405960946,
+        "accepted_same": 298,
+        "same_pairs": 675,
+        "accepted_different": 0,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.75,
+        "accuracy": 0.94917225950783,
+        "balanced_accuracy": 0.5792592592592593,
+        "true_accept_rate": 0.15851851851851853,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.8414814814814815,
+        "precision": 1.0,
+        "f1": 0.2736572890025576,
+        "accepted_same": 107,
+        "same_pairs": 675,
+        "accepted_different": 0,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.8,
+        "accuracy": 0.9413870246085011,
+        "balanced_accuracy": 0.5148148148148148,
+        "true_accept_rate": 0.02962962962962963,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.9703703703703703,
+        "precision": 1.0,
+        "f1": 0.05755395683453238,
+        "accepted_same": 20,
+        "same_pairs": 675,
+        "accepted_different": 0,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.85,
+        "accuracy": 0.9400447427293065,
+        "balanced_accuracy": 0.5037037037037037,
+        "true_accept_rate": 0.007407407407407408,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.9925925925925926,
+        "precision": 1.0,
+        "f1": 0.014705882352941178,
+        "accepted_same": 5,
+        "same_pairs": 675,
+        "accepted_different": 0,
+        "different_pairs": 10500
+      },
+      {
+        "cosine_threshold": 0.9,
+        "accuracy": 0.9395973154362416,
+        "balanced_accuracy": 0.5,
+        "true_accept_rate": 0.0,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 1.0,
+        "precision": null,
+        "f1": 0.0,
+        "accepted_same": 0,
+        "same_pairs": 675,
+        "accepted_different": 0,
+        "different_pairs": 10500
+      }
+    ],
+    "score_summary": {
+      "total_pairs": 11175,
+      "same_proportion": 0.06040268456375839,
+      "same": {
+        "count": 675,
+        "mean": 0.6685576424475207,
+        "std": 0.11305214470211601,
+        "min": 0.0,
+        "p05": 0.48950243890285494,
+        "median": 0.6885784268379211,
+        "p95": 0.7825919628143311,
+        "max": 0.8640133142471313
+      },
+      "different": {
+        "count": 10500,
+        "mean": 0.028809304791574893,
+        "std": 0.04242407992749194,
+        "min": 0.0,
+        "p05": 0.0,
+        "median": 0.004840945824980736,
+        "p95": 0.11247474215924735,
+        "max": 0.5602694153785706
+      }
+    }
+  }
+}

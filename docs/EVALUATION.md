@@ -37,6 +37,8 @@ provenance) are written below `evaluation/results/`.
 | Retrieval and verification | `scripts/evaluate_face_recognition.py` | `evaluation/results/<run>/` |
 | Detection (WIDER FACE) | `scripts/evaluate_face_detection.py` | `evaluation/results/<run>/` |
 | Clustering (Recognize PHP + experimental) | `scripts/evaluate_face_clustering.py` | `evaluation/results/<run>/` |
+| Head-to-head system comparison + per-identity grouping diagnostics | `scripts/compare_face_systems.py` | `evaluation/results/<run>/` |
+| SchBenedikt/face embedding extraction helper (run with the external checkout's venv) | `scripts/extract_schbenedikt_embeddings.py` | external NPZ + status JSON outside git |
 | CPU/GPU performance and scalability | `scripts/benchmark_face_recognition.py` | `evaluation/results/<run>/` |
 | Unit tests | `pytest tests` | not applicable |
 
@@ -605,6 +607,150 @@ the CPU run (detect ~50.6 ms/image, single embedding ~31.7 ms/face). No GPU
 timings or speedup claims are made; the script can be run unchanged on a CUDA
 host with `onnxruntime-gpu`/CUDA available.
 
+### Head-to-head comparison with current SchBenedikt/face (v1.4.0-era) and per-identity grouping diagnostics
+
+This comparison uses the *real* SchBenedikt/face pipeline
+(`FaceRecognitionEngine` with DeepFace RetinaFace-first detection and
+`Buffalo_L`) on exactly the same 300-image LFW manifest as
+`recognize_backend`, plus the current SchBenedikt/face hybrid grouping
+algorithm (`face_grouping.group_embeddings`, threshold 0.35, margin 0.04,
+core_min_size 3, ported without user-feedback constraints for evaluation).
+Scripts: `scripts/extract_schbenedikt_embeddings.py` and
+`scripts/compare_face_systems.py`. Full reports, CSVs and charts are in
+`evaluation/results/lfw_system_comparison_seed2026/` and
+`evaluation/results/lfw_10_per_identity_system_comparison_seed2026/`.
+
+#### Retrieval and verification on the identical 300-image sample
+
+| System | Embedded | No face | Top-1 | Top-5 | MRR | mAP | AUC | AP | EER | EER thr. | TAR@0.4 | FAR@0.4 | TAR@FAR 1% |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `recognize_backend` (full-frame) | 296/300 (98.7%) | 4 | 98.99% | 98.99% | 0.9901 | 0.9807 | 0.9914 | 0.9803 | 1.95% | 0.1318 | 97.87% | 0.012% | 98.05% |
+| SchBenedikt/face current (same manifest) | 300/300 (100%) | 0 | 98.00% | 98.33% | 0.9823 | 0.9632 | 0.9844 | 0.9614 | 3.62% | 0.1160 | 85.17% | 0.005% | 96.21% |
+| common subset (296 both) – `recognize_backend` | 296 | 0 | 98.99% | 98.99% | 0.9901 | 0.9807 | 0.9914 | 0.9803 | 1.95% | 0.1318 | 97.87% | 0.012% | 98.05% |
+| common subset (296 both) – SchBenedikt/face | 296 | 0 | 97.97% | 98.31% | 0.9820 | 0.9627 | 0.9845 | 0.9620 | 3.55% | 0.1167 | 85.64% | 0.005% | 96.28% |
+
+Interpretation: on LFW full-frame images, `recognize_backend`'s
+InsightFace `w600k_r50` embeddings are **stronger** than the current
+SchBenedikt/face embeddings (AUC 0.9914 vs 0.9844; EER 1.95% vs 3.62%; TAR@0.4
+97.87% vs 85.17%). SchBenedikt/face has better raw detection coverage on this
+sample (300/300 vs 296/300). The picture changes for **grouping** and for
+**tightly cropped inputs**:
+
+![System metric comparison](../evaluation/results/lfw_system_comparison_seed2026/system_metric_comparison.png)
+
+![Verification comparison](../evaluation/results/lfw_system_comparison_seed2026/verification_comparison.png)
+
+#### Grouping comparison (fragmentation, ungrouped faces, false merges)
+
+Selected columns from the six evaluated configurations (full tables and
+per-identity rows are in `clustering_comparison.csv` and
+`per_identity_grouping_diagnostics.csv`):
+
+| Configuration | Points | Clusters | Noise | Pairwise P | Pairwise R | Pairwise F1 | BCubed F1 | ARI | Intact identities | Clean intact | Split 2+ groups | Has ungrouped faces | False-merge clusters |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **current**: `recognize_backend` + PHP HDBSCAN 0.7/1.0 | 296 | 60 | 5.07% | 0.9905 | 0.9238 | 0.9560 | 0.9663 | 0.9554 | 54/62 | 53/62 | 1 | 7 | 1 |
+| **new full**: SchBenedikt/face + Hybrid 0.35/0.04 | 300 | 67 | 0.00% | 0.9911 | 0.9586 | 0.9746 | 0.9810 | 0.9743 | 56/62 | 55/62 | 6 | 0 | 1 |
+| **grouping-only**: `recognize_backend` embeddings + Hybrid 0.35/0.04 | 296 | 64 | 0.00% | 0.9910 | 0.9805 | **0.9857** | **0.9892** | **0.9856** | **59/62** | **58/62** | 3 | **0** | 1 |
+| **embedding-only**: SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0 | 300 | 39 | 43.33% | 1.0000 | 0.5052 | 0.6712 | 0.7542 | 0.6684 | 21/62 | 21/62 | 0 | 41 | 0 |
+| current on common 296 images | 296 | 60 | 5.07% | 0.9905 | 0.9238 | 0.9560 | 0.9663 | 0.9554 | 54/62 | 53/62 | 1 | 7 | 1 |
+| new on common 296 images | 296 | 67 | 0.00% | 0.9908 | 0.9592 | 0.9748 | 0.9810 | 0.9745 | 56/62 | 55/62 | 6 | 0 | 1 |
+
+**Key result:** replacing only the grouping algorithm on the existing
+`recognize_backend` embeddings is the largest single improvement: pairwise F1
+0.9560 → 0.9857, BCubed F1 0.9663 → 0.9892, intact identities 54 → 59 of 62,
+and unclustered/noise faces 15 → 0. Replacing only the embeddings while
+keeping PHP HDBSCAN is much worse (noise 43.33%, F1 0.6712), so the embedding
+and grouping choices must be evaluated together. The new full pipeline
+(SchBenedikt/face embeddings + hybrid grouping) has F1 0.9746, intact 56/62
+and noise 0%; the hybrid grouper still splits 6 identities into 2 groups on its
+own embeddings.
+
+![Grouping outcomes](../evaluation/results/lfw_system_comparison_seed2026/grouping_outcome_comparison.png)
+
+![Clustering metric comparison](../evaluation/results/lfw_system_comparison_seed2026/clustering_metric_comparison_algorithm_comparison.png)
+
+#### Concrete problem cases: one person split or not grouped
+
+Worst examples on the 62-identity sample (full table in
+`identity_grouping_examples.csv`; `noise:n` = ungrouped faces):
+
+| Identity | Faces | Current grouping | Current intact? | New grouping | New intact? |
+|---|---:|---|---|---|---|
+| Jennifer Capriati | 5 | `noise:5` | no | `5` | yes |
+| George W Bush | 5 | `4 + 1` | no | `5` | yes |
+| Arnold Schwarzenegger | 5 | `4 + noise:1` | no | `5` | yes |
+| Jeremy Greenstock | 5 | `4 + noise:1` | no | `5` | yes |
+| Serena Williams | 5 | `4 + noise:1` | no | `5` | yes |
+| Winona Ryder | 4 | `noise:4` | no | `4 + 1` | no |
+| Jennifer Aniston | 5 | `3 + noise:2` | no | `4 + 1` | no |
+| Mahmoud Abbas | 5 | `4 + noise:1` | no | `4 + 1` | no |
+
+On the dedicated **10-pictures-per-identity sample** (150 images, 15
+identities, full-frame LFW; `lfw_10_per_identity_seed2026` +
+`lfw_10_per_identity_system_comparison_seed2026`): current grouping leaves
+13/15 identities intact (12/15 clean), has 1 split identity (Donald Rumsfeld
+`9 + 1`), 1 identity with an ungrouped face (Arnold Schwarzenegger
+`9 + noise:1`) and 1 false-merge cluster; the full new system has 13/15 intact
+including 13/15 clean, 2 split identities, 0 noise and 0 false-merge clusters;
+the grouping-only combination has 14/15 intact, 0 noise and 1 false-merge
+cluster. In this clean LFW subset we did not observe one 10-image identity
+splitting into three groups; the observed failure pattern is 2 groups plus
+ungrouped faces, and in the 62-identity sample one identity had all 5 faces
+ungrouped (`noise:5`). Harder user collections with more pose/quality variation
+can produce more groups; the diagnostics count every identity with >1 group
+or any noise so such cases are directly visible.
+
+![Worst identity grouping examples](../evaluation/results/lfw_system_comparison_seed2026/identity_grouping_examples.png)
+
+#### Tightly cropped inputs: the biggest detection gap and the padding effect
+
+| Input framing | Embedded | Coverage | Top-1 | AUC | EER | Diagnostic only? |
+|---|---:|---:|---:|---:|---:|---|
+| LFW full-frame 250×250 (production) | 296/300 | 98.7% | 98.99% | 0.9914 | 1.95% | no |
+| LFW crop 125×94, no padding | 1/300 | 0.3% | n/a | n/a | n/a | no |
+| LFW crop 125×94 + 64 px neutral border | 300/300 | 100.0% | 99.67% | 0.9962 | 0.69% | yes |
+| CFP-FP, no padding (production-exact) | 137/1699 | 8.1% | n/a | n/a | n/a | no |
+| CFP-FP + 64 px neutral border | 1620/1699 | 95.4% | n/a | 0.9990 | 0.88% | yes |
+
+![Detection coverage by framing](../evaluation/results/lfw_system_comparison_seed2026/detection_framing_comparison.png)
+
+The new `lfw_people_crop_pad64_diagnostic` run shows that neutral padding is
+not only a workaround: on the same 300 crops, padding restores 300/300
+detections and even slightly improves retrieval/verification over the
+full-frame baseline (Top-1 99.67% vs 98.99%, AUC 0.9962 vs 0.9914, EER 0.69%
+vs 1.95%). It is still diagnostic-only input framing before the unchanged
+production pipeline; production should evaluate letterbox/padding explicitly
+and keep the production-exact rows as the baseline.
+
+#### Concrete improvement tips (details in each REPORT.md)
+
+1. **Adopt the SchBenedikt/face hybrid grouper** for the Recognize app or
+offer it alongside PHP HDBSCAN: on current embeddings it raises pairwise F1
+from 0.9560 to 0.9857, removes all 15 noise faces and keeps 59/62 identities
+intact (vs 54/62); false-merge clusters stay at 1.
+2. **Do not switch embeddings alone**: SchBenedikt/face embeddings + PHP
+HDBSCAN collapses to 43.33% noise and F1 0.6712; on LFW, current
+`recognize_backend` embeddings are actually slightly better for verification
+(AUC 0.9914 vs 0.9844). A pipeline switch is mainly justified for detection
+coverage or harder pose/quality data, not for LFW embedding quality alone.
+3. **Handle tight crops** with neutral border/letterbox before SCRFD: crop
+detection rises 1/300 → 300/300 (LFW) and 137/1699 → 1620/1699 (CFP), with
+AUC 0.9962 / 0.9990 in the padding diagnostics.
+4. **Avoid relying on the emulated incremental workflow**: on the same LFW
+sample it degrades over 3 batches from pairwise F1 0.8302 to 0.4571 and noise
+64.53%; prefer periodic full re-clustering with hybrid grouping or a
+multi-prototype/centroid incremental mode.
+5. **Add review proposals** (`propose_cluster_merges` / `propose_cluster_splits`
+and same/different constraints) for the remaining fragmented identities; even
+the new hybrid grouper leaves 6/62 identities split on its own embeddings and
+3/62 split with current embeddings.
+6. **Keep threshold 0.40 as default but calibrate per model**; lowering to
+0.30 gives only a small LFW TAR gain (97.87% → 98.05%) with unchanged FAR on
+this sample, while CFP shows a larger pose-related trade-off.
+7. **Track detection coverage and multiple-face images separately** from
+retrieval/verification; the evaluation uses one largest face per image, while
+production emits all faces.
+
 ## Comparison with SchBenedikt/face v1.2.0
 
 The suite reproduces the *protocol definitions* of the v1.2.0 diagnostics
@@ -662,9 +808,10 @@ Key interpretation:
   experimental alternatives and an emulated batching harness with caveats.
 * Reproducible detection protocol matching the official WIDER FACE MATLAB
   semantics, including ignore handling, global score normalisation and VOC AP.
-* Tests (65 pytest tests) cover metrics, loaders, caches, pipeline behaviours,
-  PHP clustering integration, reporting and CLI parsing with small synthetic
-  fixtures and no dataset/model downloads.
+* Tests (71 pytest tests) cover metrics, loaders, caches, pipeline behaviours,
+  PHP clustering integration, reporting/provenance, head-to-head comparison,
+  per-identity grouping diagnostics, hybrid grouper and plots with small
+  synthetic fixtures and no dataset/model downloads.
 
 ### Weaknesses
 
@@ -676,6 +823,17 @@ Key interpretation:
 * Legacy Recognize clustering parameters (0.35/0.5) produce all-noise
   partitions on this sample; incremental emulation degrades recall
   (0.2979) and raises noise (64.53%) despite high precision.
+* Grouping still fragments identities or leaves faces ungrouped: on the
+  300-image LFW sample, current PHP HDBSCAN keeps 54/62 identities intact and
+  marks 15 faces (5.07%) as noise; the SchBenedikt/face hybrid grouper removes
+  that noise and keeps 59/62 intact on the same embeddings, but still leaves
+  3/62 identities split and 1 false-merge cluster. The dedicated 10-picture
+  sample and worst-example tables show the concrete cases (e.g. all 5 faces of
+  one identity unclustered, or an identity split into 2 groups).
+* On LFW the current SchBenedikt/face embeddings are not better than
+  `recognize_backend` embeddings (AUC 0.9844 vs 0.9914, EER 3.62% vs 1.95%);
+  its advantage is grouping and raw detection coverage, not LFW embedding
+  quality.
 * WIDER detection recall is low on tiny faces (<10 px: 3.47%; 10–20 px:
   38.46%), heavy blur (29.47%) and heavy occlusion (20.45%) at the production
   cutoff, and the production cutoff reduces hard-set AP from 0.8123 to 0.6223.
@@ -694,22 +852,43 @@ Key interpretation:
 
 1. **Handle tightly cropped inputs before production detection** (e.g.
    evaluate a neutral border/letterbox or aspect-preserving padding in the
-   production pipeline). Do not change production thresholds/behaviour without
-   running the CFP/LFW crop diagnostics again; the evaluation-only
-   `--image-pad-pixels` option demonstrates that padding restores detection
-   and enables meaningful CFP metrics.
-2. **Revisit legacy clustering thresholds** or retire the legacy 0.35/0.5
+   production pipeline). The diagnostic padding runs restore LFW crop
+   detection from 1/300 to 300/300 (Top-1 99.67%, AUC 0.9962, EER 0.69%) and
+   CFP detection from 137/1699 to 1620/1699 (AUC 0.9990, EER 0.88%). Do not
+   change production behaviour without re-running both diagnostics; report the
+   production-exact rows alongside the diagnostic rows.
+2. **Adopt the current SchBenedikt/face hybrid grouper for clustering** (or
+   add it as an alternative to the Nextcloud Recognize PHP HDBSCAN). On the
+   identical `recognize_backend` embeddings it raises pairwise F1 from 0.9560 to
+   0.9857, removes noise (15 → 0 faces), and keeps 59/62 identities intact vs
+   54/62. Keep false-merge monitoring and review proposals; the hybrid grouper
+   still leaves 3/62 identities split on current embeddings.
+3. **Do not replace the embedding model blindly**: current
+   `recognize_backend` LFW embeddings beat the current SchBenedikt/face
+   embeddings on verification (AUC 0.9914 vs 0.9844, EER 1.95% vs 3.62%);
+   SchBenedikt/face wins on detection coverage (300/300 vs 296/300) and on
+   grouping. Evaluate a pipeline change on harder pose/quality datasets and
+   both systems on identical inputs; use the common-subset comparison to
+   separate embedding quality from detection coverage.
+4. **Revisit legacy clustering thresholds** or retire the legacy 0.35/0.5
    configuration for new datasets; the taskprocessing 0.7/1.0 flow is far
    better on the same embeddings. Validate the incremental workflow with the
    real database/taskprocessing integration, since the emulated workflow
-   accumulates noise and loses recall.
-3. **Improve small/blurred/occluded face recall** if those scenarios matter
+   accumulates noise and loses recall (pairwise F1 0.8302 → 0.4571, noise
+   64.53% over 3 batches). Prefer periodic full re-clustering with the hybrid
+   grouper or an incremental mode with review/multi-prototype safeguards.
+5. **Add per-identity monitoring/review**: the new
+   `per_identity_grouping_diagnostics.csv` flags every identity with multiple
+   groups, ungrouped faces or false merges; use merge/split proposals and
+   same/different feedback to fix the remaining cases without lowering
+   automatic precision.
+6. **Improve small/blurred/occluded face recall** if those scenarios matter
    for the product (e.g. tiled or higher-resolution detection strategy), and
    monitor production cutoff trade-offs (hard AP 0.8123 full vs 0.6223
    production-filtered).
-4. **Run the GPU benchmark on a CUDA host** using the same script; keep CPU
+7. **Run the GPU benchmark on a CUDA host** using the same script; keep CPU
    numbers as the baseline for comparison.
-5. **Extend to AgeDB-30, CALFW, CPLFW and licensed IJB-C/IJB-B** using the
+8. **Extend to AgeDB-30, CALFW, CPLFW and licensed IJB-C/IJB-B** using the
    generic pair-list loader and document the dataset terms; use LFW/CFP
    diagnostics as regression checks, not as proof of demographic or
    deployment performance.
@@ -720,11 +899,12 @@ Key interpretation:
 .venv/bin/python -m pytest tests -q
 ```
 
-All 65 tests pass. The tests use synthetic fixtures and exercise metrics,
+All 71 tests pass. The tests use synthetic fixtures and exercise metrics,
 dataset loaders, caching, production-pipeline adapter statuses and diagnostic
 padding, clustering reference grouper + actual PHP HDBSCAN integration (when
-PHP/Recognize is available), reporting/provenance and CLI help/argument
-parsing. Heavy dataset/model evaluations are intentionally separate from the
+PHP/Recognize is available), reporting/provenance, head-to-head vector
+comparison, per-identity grouping diagnostics, SchBenedikt hybrid grouper port
+and new comparison plots, plus CLI help/argument parsing. Heavy dataset/model evaluations are intentionally separate from the
 unit-test suite and are reproducible via the scripts and external cache paths
 above.
 
@@ -734,6 +914,10 @@ above.
 |---|---|
 | `evaluation/results/lfw_people_seed2026/` | LFW full-frame production retrieval + all-pairs verification, curves, threshold sweep, TAR@FAR, bootstrap, plots, manifest/provenance |
 | `evaluation/results/lfw_people_crop_export_seed2026/` | Exact v1.2.0 LFW crop-input detector diagnostic (1/300 embedded) |
+| `evaluation/results/lfw_people_crop_pad64_diagnostic/` | Clearly labelled 64 px padding diagnostic on the same LFW crops (300/300 embedded, Top-1 99.67%, AUC 0.9962, EER 0.69%) |
+| `evaluation/results/lfw_system_comparison_seed2026/` | Head-to-head `recognize_backend` vs current SchBenedikt/face on the same 300-image sample: retrieval/verification, 6 clustering configurations, per-identity fragmentation, worst examples, threshold sweep, framing chart, REPORT + CSVs/PNGs |
+| `evaluation/results/lfw_10_per_identity_seed2026/` | LFW 15 identities × 10 images recognition retrieval/verification run |
+| `evaluation/results/lfw_10_per_identity_system_comparison_seed2026/` | Head-to-head comparison + per-identity grouping diagnostics on the 150-image 10-per-identity sample |
 | `evaluation/results/cfp_fp_seed20261123/` | Production-exact CFP-FP run (137/1699 embedded, 0/1000 scored pairs, skipped pairs CSV) |
 | `evaluation/results/cfp_fp_seed20261123_pad64_diagnostic/` | Clearly labelled 64 px padding diagnostic CFP-FP run |
 | `evaluation/results/wider_face_val/` | Full official WIDER FACE validation AP, curves, scenario diagnostics, plots, manifest/provenance |

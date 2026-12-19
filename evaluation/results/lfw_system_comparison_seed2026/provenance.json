@@ -1,0 +1,260 @@
+{
+  "generated_at_utc": "2026-12-19T18:19:31.318947+00:00",
+  "run_name": "lfw_system_comparison_seed2026",
+  "repo_commit": "fc22951a5ddc8172870218de008d6be9c535a64e",
+  "recognize_manifest": "/home/schaechner/work/recognize_backend/evaluation/results/lfw_people_seed2026/manifest.json",
+  "recognize_npz": "/home/schaechner/datasets/cache/lfw_people_full_frame_embeddings.npz",
+  "recognize_npz_metadata": {
+    "cache_signature": "c24765103ae2b6e60ece0a6f52f1021160ce485421930174010825550f37cbb5",
+    "dataset": {
+      "available_identities_in_filter": 62,
+      "available_people_in_filter": 3023,
+      "data_home": "/home/schaechner/datasets/lfw/sklearn",
+      "dataset": "LFW people retrieval sample",
+      "evaluation_crop": "full frame (original 250x250 LFW funneled image)",
+      "image_variant": "full_frame",
+      "min_faces_per_person": 20,
+      "requested_max_images": 300,
+      "sampled_identities": 62,
+      "sampled_images": 300,
+      "seed": 2026
+    },
+    "generated_at_utc": "2026-12-19T16:57:20.825501+00:00",
+    "item_count": 296,
+    "manifest_summary": {
+      "content_sha256": "f332282c26557c903ff8eccdc4e309ceef4f3e59bdfcb99926eff058b6ee9e2f",
+      "item_count": 300,
+      "pairs_count": 0,
+      "pairs_sha256": null,
+      "protocol_sha256": null,
+      "selection_sha256": "042feb69a10bfba95c5bac7c75f10179e0a62a131d08b708c7cd8a5548955a22"
+    },
+    "pipeline": {
+      "adapter": "classifiers.face.FacePipeline",
+      "decode_size": 1600,
+      "det_size": 640,
+      "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3",
+      "model_files": [
+        {
+          "name": "1k3d68.onnx",
+          "sha256": "df5c06b8a0c12e422b2ed8947b8869faa4105387f199c477af038aa01f9a45cc",
+          "size": 143607619
+        },
+        {
+          "name": "2d106det.onnx",
+          "sha256": "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf",
+          "size": 5030888
+        },
+        {
+          "name": "det_10g.onnx",
+          "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "size": 16923827
+        },
+        {
+          "name": "genderage.onnx",
+          "sha256": "4fde69b1c810857b88c64a335084f1c3fe8f01246c9a191b48c7bb756d6652fb",
+          "size": 1322532
+        },
+        {
+          "name": "w600k_r50.onnx",
+          "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+          "size": 174383860
+        }
+      ],
+      "model_pack": "buffalo_l",
+      "providers": {
+        "detection": [
+          "CPUExecutionProvider"
+        ],
+        "recognition": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "recognition_size": 112,
+      "storage_root": "/home/schaechner/datasets/models/insightface"
+    },
+    "protocol": "lfw-people",
+    "run_name": "lfw_people_seed2026"
+  },
+  "schbenedikt_npz": "/home/schaechner/datasets/cache/schbenedikt_lfw_people_full_frame_embeddings.npz",
+  "schbenedikt_npz_metadata": {
+    "active_detector_backends": [
+      "retinaface",
+      "mtcnn",
+      "opencv"
+    ],
+    "active_embedding_model": "Buffalo_L",
+    "active_tiled_detection": "auto",
+    "configured_detector_backends": [
+      "retinaface",
+      "mtcnn",
+      "opencv"
+    ],
+    "configured_embedding_model": "Buffalo_L",
+    "deepface_version": "0.0.105",
+    "elapsed_seconds": 360.273,
+    "embedding_errors": 0,
+    "face_data_dir": "/tmp/face_eval_data_lfw",
+    "face_repo": "/home/schaechner/Documents/face",
+    "git": {
+      "commit": "7237fc672dd18bd6c1e160ac27601ef00132bd65",
+      "describe": "v1.4.0-7-g7237fc6",
+      "dirty": false
+    },
+    "images_embedded": 300,
+    "items_processed": 300,
+    "manifest": "/home/schaechner/work/recognize_backend/evaluation/results/lfw_people_seed2026/manifest.json",
+    "manifest_items": 300,
+    "model_files": [
+      {
+        "name": "age_model_weights.h5",
+        "sha256": "0aeff75734bfe794113756d2bfd0ac823d51e9422c8961125b570871d3c2b114",
+        "size": 538771776
+      },
+      {
+        "name": "arcface_weights.h5",
+        "sha256": "6336979c0c602cae08d1122a66f4dfb862d059bbcd8ef80306aef2b2249b0c93",
+        "size": 137026640
+      },
+      {
+        "name": "buffalo_l/webface_r50.onnx",
+        "sha256": "72765763420f7a1b009227580dc094f1f622b25ea7ab3a2f2f66a0f488d8749b",
+        "size": 174383860
+      },
+      {
+        "name": "face_detection_yunet_2023mar.onnx",
+        "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+        "size": 232589
+      },
+      {
+        "name": "face_recognition_sface_2021dec.onnx",
+        "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+        "size": 38696353
+      },
+      {
+        "name": "facenet512_weights.h5",
+        "sha256": "3f76b5117a9ca574d536af8199e6720089eb4ad3dc7e93534496d88265de864f",
+        "size": 94955648
+      },
+      {
+        "name": "facial_expression_model_weights.h5",
+        "sha256": "e8e8851d3fa05c001b1c27fd8841dfe08d7f82bb786a53ad8776725b7a1e824c",
+        "size": 5977392
+      },
+      {
+        "name": "gender_model_weights.h5",
+        "sha256": "45513ce5678549112d25ab85b1926fb65986507d49c674a3d04b2ba70dba2eb5",
+        "size": 537149760
+      },
+      {
+        "name": "race_model_single_batch.h5",
+        "sha256": "eb22b28b1f6dfce65b64040af4e86003a5edccb169a1a338470dde270b6f5e54",
+        "size": 537215296
+      },
+      {
+        "name": "retinaface.h5",
+        "sha256": "ecb2393a89da3dd3d6796ad86660e298f62a0c8ae7578d92eb6af14e0bb93adf",
+        "size": 118667368
+      }
+    ],
+    "multiple_faces": 56,
+    "no_face": 0,
+    "numpy_version": "2.5.4",
+    "opencv_version": "5.1.0",
+    "pipeline": "SchBenedikt/face FaceRecognitionEngine (real external pipeline)",
+    "python_version": "3.12.14",
+    "selection_protocol": "largest detected face per image",
+    "unreadable": 0
+  },
+  "schbenedikt_external_status_provenance": {
+    "pipeline": "SchBenedikt/face FaceRecognitionEngine (real external pipeline)",
+    "face_repo": "/home/schaechner/Documents/face",
+    "git": {
+      "commit": "7237fc672dd18bd6c1e160ac27601ef00132bd65",
+      "dirty": false,
+      "describe": "v1.4.0-7-g7237fc6"
+    },
+    "face_data_dir": "/tmp/face_eval_data_lfw",
+    "configured_embedding_model": "Buffalo_L",
+    "active_embedding_model": "Buffalo_L",
+    "configured_detector_backends": [
+      "retinaface",
+      "mtcnn",
+      "opencv"
+    ],
+    "active_detector_backends": [
+      "retinaface",
+      "mtcnn",
+      "opencv"
+    ],
+    "active_tiled_detection": "auto",
+    "deepface_version": "0.0.105",
+    "opencv_version": "5.1.0",
+    "numpy_version": "2.5.4",
+    "python_version": "3.12.14",
+    "model_files": [
+      {
+        "name": "age_model_weights.h5",
+        "size": 538771776,
+        "sha256": "0aeff75734bfe794113756d2bfd0ac823d51e9422c8961125b570871d3c2b114"
+      },
+      {
+        "name": "arcface_weights.h5",
+        "size": 137026640,
+        "sha256": "6336979c0c602cae08d1122a66f4dfb862d059bbcd8ef80306aef2b2249b0c93"
+      },
+      {
+        "name": "buffalo_l/webface_r50.onnx",
+        "size": 174383860,
+        "sha256": "72765763420f7a1b009227580dc094f1f622b25ea7ab3a2f2f66a0f488d8749b"
+      },
+      {
+        "name": "face_detection_yunet_2023mar.onnx",
+        "size": 232589,
+        "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+      },
+      {
+        "name": "face_recognition_sface_2021dec.onnx",
+        "size": 38696353,
+        "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
+      },
+      {
+        "name": "facenet512_weights.h5",
+        "size": 94955648,
+        "sha256": "3f76b5117a9ca574d536af8199e6720089eb4ad3dc7e93534496d88265de864f"
+      },
+      {
+        "name": "facial_expression_model_weights.h5",
+        "size": 5977392,
+        "sha256": "e8e8851d3fa05c001b1c27fd8841dfe08d7f82bb786a53ad8776725b7a1e824c"
+      },
+      {
+        "name": "gender_model_weights.h5",
+        "size": 537149760,
+        "sha256": "45513ce5678549112d25ab85b1926fb65986507d49c674a3d04b2ba70dba2eb5"
+      },
+      {
+        "name": "race_model_single_batch.h5",
+        "size": 537215296,
+        "sha256": "eb22b28b1f6dfce65b64040af4e86003a5edccb169a1a338470dde270b6f5e54"
+      },
+      {
+        "name": "retinaface.h5",
+        "size": 118667368,
+        "sha256": "ecb2393a89da3dd3d6796ad86660e298f62a0c8ae7578d92eb6af14e0bb93adf"
+      }
+    ],
+    "manifest": "/home/schaechner/work/recognize_backend/evaluation/results/lfw_people_seed2026/manifest.json",
+    "manifest_items": 300,
+    "items_processed": 300,
+    "images_embedded": 300,
+    "no_face": 0,
+    "unreadable": 0,
+    "embedding_errors": 0,
+    "multiple_faces": 56,
+    "elapsed_seconds": 360.273,
+    "selection_protocol": "largest detected face per image"
+  },
+  "recognize_root": "/home/schaechner/work/recognize",
+  "threshold": 0.4
+}

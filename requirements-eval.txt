@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Evaluation-only dependencies for scripts/evaluate_face_*.py and benchmarks.
+# The production Docker image does not install these; see docs/EVALUATION.md.
+numpy>=1.26
+pillow>=10
+opencv-python-headless>=4.9
+onnxruntime>=1.17
+insightface>=0.7.3
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.8
+psutil>=5.9
+tqdm>=4.66
+nc-py-api>=0.22
+pytest>=8

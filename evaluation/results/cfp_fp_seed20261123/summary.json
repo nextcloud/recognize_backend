@@ -1,0 +1,63 @@
+{
+  "run_name": "cfp_fp_seed20261123",
+  "protocol": "cfp-fp",
+  "generated_at_utc": "2026-12-19T17:05:29.073047+00:00",
+  "dataset": {
+    "dataset": "CFP frontal-profile (FP) verification protocol",
+    "root": "/home/schaechner/datasets/cfp/extracted/cfp-dataset",
+    "protocol": "FP",
+    "seed": 20261123,
+    "pairs_per_class_per_fold": 50,
+    "requested_pairs": 1000,
+    "unique_images": 1699,
+    "folds": 10
+  },
+  "processing": {
+    "images_considered": 1699,
+    "images_embedded": 137,
+    "identities_embedded": 105,
+    "unreadable": 0,
+    "no_face": 1562,
+    "multiple_faces": 1,
+    "embedding_errors": 0,
+    "images_loaded_from_cache": 1699,
+    "images_processed": 0,
+    "elapsed_seconds": 0.242,
+    "embedding_cache_status": "loaded"
+  },
+  "preprocessing": {
+    "image_padding_pixels": 0,
+    "diagnostic_only": false,
+    "description": "production exact (no evaluation input preprocessing)"
+  },
+  "score_transform": "clip(cosine, 0, 1) (SchBenedikt/face v1.2.0 convention)",
+  "manifest_summary": {
+    "item_count": 1699,
+    "selection_sha256": "88eb1fc0c4066467ba2c56950635e1f2abf378924bf18796de89fdb7c8a1fd1f",
+    "content_sha256": "65b2c672b2b3f3848b4045b3db4df546c165d42d74d139db32ca0c669c90088c",
+    "protocol_sha256": "92fec3d070478f78ae0f6053614da916a21bc984d38781a661d936ba0d344f93",
+    "pairs_count": 1000,
+    "pairs_sha256": "120c2da68ea58b00dd78bbb4fc0b08344f18c773c125d5167791a9dafdcd6d1a"
+  },
+  "artifacts": [
+    "manifest.json",
+    "provenance.json",
+    "summary.json",
+    "verification_pairs.csv",
+    "skipped_pairs.csv",
+    "REPORT.md"
+  ],
+  "skipped_pairs": {
+    "requested_pairs": 1000,
+    "scored_pairs": 0,
+    "skipped_pairs": 1000,
+    "skip_reasons": {
+      "left_no_face": 993,
+      "right_no_face": 7
+    }
+  },
+  "verification": {
+    "pairs_scored": 0,
+    "message": "No pairs could be scored (all images missing usable faces)."
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "run_name": "wider_face_val",
+  "dataset": "WIDER FACE validation",
+  "generated_at_utc": "2026-12-19T17:07:23.999833+00:00",
+  "protocol": "Official WIDER FACE validation protocol: global min-max score normalisation, IoU 0.5 with pixel-inclusive box overlap, official easy/medium/hard ignore indices, 1000-threshold PR grid (1 - t/1000), VOC-style AP.",
+  "parameters": {
+    "wider_root": "/home/schaechner/datasets/wider/val",
+    "score_threshold": 0.02,
+    "production_threshold": 0.5,
+    "iou_threshold": 0.5,
+    "threshold_grid_size": 1000,
+    "limited_subset": false,
+    "limit": 0,
+    "score_threshold_note": "The SCRFD candidate score cutoff was temporarily relaxed to score_threshold for the full PR curve; detector weights, preprocessing, NMS, det_size and image decoding are the production pipeline. ap_production_filtered removes predictions below production_threshold."
+  },
+  "wider_layout": {
+    "root": "/home/schaechner/datasets/wider/val",
+    "images_root": "/home/schaechner/datasets/wider/val/WIDER_val/images",
+    "annotation_file": "/home/schaechner/datasets/wider/annotations/wider_face_split/wider_face_val_bbx_gt.txt",
+    "ground_truth_dir": "/home/schaechner/datasets/wider/eval_tools/eval_tools/ground_truth",
+    "images_found": 3226,
+    "official_subset_mats_available": true
+  },
+  "detection_counts": {
+    "images_requested": 3226,
+    "images_detected": 3226,
+    "images_loaded_from_cache": 0,
+    "detection_errors": 0,
+    "unreadable": 0,
+    "missing_images": 0,
+    "total_boxes": 848102,
+    "boxes_at_production_threshold": 20864,
+    "images_with_detections": 3226,
+    "max_boxes_in_image": 3456,
+    "elapsed_seconds": 283.092,
+    "seconds_per_image": 0.08775325480471172,
+    "detector_elapsed_seconds": 255.297,
+    "embedding_cache_status": "empty"
+  },
+  "settings": {
+    "easy": {
+      "ap": 0.9476813774754466,
+      "ap_production_filtered": 0.9225204853054407,
+      "total_ground_truth_faces": 7211,
+      "predictions_total": 848102,
+      "predictions_ignored": 23232,
+      "predictions_evaluated": 824870,
+      "images": 3226,
+      "images_with_predictions": 3226,
+      "images_skipped_no_gt_boxes": 0,
+      "score_normalisation": {
+        "raw_min": 0.02000001072883606,
+        "raw_max": 0.9483395218849182
+      },
+      "production_filtered": {
+        "ap": 0.9225204853054407,
+        "predictions_total": 20864,
+        "predictions_ignored": 13432,
+        "predictions_evaluated": 7432,
+        "score_normalisation": {
+          "raw_min": 0.500001072883606,
+          "raw_max": 0.9483395218849182
+        }
+      }
+    },
+    "medium": {
+      "ap": 0.9340224966702633,
+      "ap_production_filtered": 0.8859756808786247,
+      "total_ground_truth_faces": 13319,
+      "predictions_total": 848102,
+      "predictions_ignored": 17122,
+      "predictions_evaluated": 830980,
+      "images": 3226,
+      "images_with_predictions": 3226,
+      "images_skipped_no_gt_boxes": 0,
+      "score_normalisation": {
+        "raw_min": 0.02000001072883606,
+        "raw_max": 0.9483395218849182
+      },
+      "production_filtered": {
+        "ap": 0.8859756808786247,
+        "predictions_total": 20864,
+        "predictions_ignored": 8274,
+        "predictions_evaluated": 12590,
+        "score_normalisation": {
+          "raw_min": 0.500001072883606,
+          "raw_max": 0.9483395218849182
+        }
+      }
+    },
+    "hard": {
+      "ap": 0.8122524411112985,
+      "ap_production_filtered": 0.622265020048326,
+      "total_ground_truth_faces": 31958,
+      "predictions_total": 848102,
+      "predictions_ignored": 1756,
+      "predictions_evaluated": 846346,
+      "images": 3226,
+      "images_with_predictions": 3226,
+      "images_skipped_no_gt_boxes": 0,
+      "score_normalisation": {
+        "raw_min": 0.02000001072883606,
+        "raw_max": 0.9483395218849182
+      },
+      "production_filtered": {
+        "ap": 0.622265020048326,
+        "predictions_total": 20864,
+        "predictions_ignored": 120,
+        "predictions_evaluated": 20744,
+        "score_normalisation": {
+          "raw_min": 0.500001072883606,
+          "raw_max": 0.9483395218849182
+        }
+      }
+    }
+  },
+  "scenario_diagnostics": {
+    "score_threshold": 0.5,
+    "iou_threshold": 0.5,
+    "valid_ground_truth_faces": 39123,
+    "matched_ground_truth_faces": 20116,
+    "recall": 0.5141732484727654,
+    "predictions_at_threshold": 20864,
+    "precision": 0.964148773006135,
+    "note": "Scenario recall uses all valid annotation boxes (invalid=0) and raw detector scores at score_threshold; it is a diagnostic breakdown, not the official easy/medium/hard AP protocol.",
+    "scenarios": {
+      "blur": {
+        "heavy_blur": {
+          "ground_truth_faces": 23373,
+          "matched_faces": 6888,
+          "recall": 0.29469901168014373
+        },
+        "normal_blur": {
+          "ground_truth_faces": 10381,
+          "matched_faces": 8430,
+          "recall": 0.8120604951353434
+        },
+        "clear": {
+          "ground_truth_faces": 5369,
+          "matched_faces": 4798,
+          "recall": 0.8936487241571988
+        }
+      },
+      "expression": {
+        "typical_expression": {
+          "ground_truth_faces": 38723,
+          "matched_faces": 19770,
+          "recall": 0.5105492859540841
+        },
+        "exaggerated_expression": {
+          "ground_truth_faces": 400,
+          "matched_faces": 346,
+          "recall": 0.865
+        }
+      },
+      "illumination": {
+        "extreme_illumination": {
+          "ground_truth_faces": 2280,
+          "matched_faces": 1497,
+          "recall": 0.656578947368421
+        },
+        "normal_illumination": {
+          "ground_truth_faces": 36843,
+          "matched_faces": 18619,
+          "recall": 0.5053605841001004
+        }
+      },
+      "occlusion": {
+        "no_occlusion": {
+          "ground_truth_faces": 23434,
+          "matched_faces": 16152,
+          "recall": 0.6892549287360246
+        },
+        "partial_occlusion": {
+          "ground_truth_faces": 7099,
+          "matched_faces": 2207,
+          "recall": 0.31088885758557544
+        },
+        "heavy_occlusion": {
+          "ground_truth_faces": 8590,
+          "matched_faces": 1757,
+          "recall": 0.20454016298020955
+        }
+      },
+      "pose": {
+        "typical_pose": {
+          "ground_truth_faces": 37486,
+          "matched_faces": 19285,
+          "recall": 0.5144587312596702
+        },
+        "atypical_pose": {
+          "ground_truth_faces": 1637,
+          "matched_faces": 831,
+          "recall": 0.5076359193646915
+        }
+      },
+      "face_size": {
+        "20_to_40px": {
+          "ground_truth_faces": 9391,
+          "matched_faces": 7459,
+          "recall": 0.7942711106378447
+        },
+        "10_to_20px": {
+          "ground_truth_faces": 12236,
+          "matched_faces": 4706,
+          "recall": 0.38460281137626673
+        },
+        "lt_10px": {
+          "ground_truth_faces": 9258,
+          "matched_faces": 321,
+          "recall": 0.034672715489306546
+        },
+        "40_to_80px": {
+          "ground_truth_faces": 5189,
+          "matched_faces": 4718,
+          "recall": 0.9092310657159376
+        },
+        "80_to_160px": {
+          "ground_truth_faces": 2035,
+          "matched_faces": 1935,
+          "recall": 0.9508599508599509
+        },
+        "ge_160px": {
+          "ground_truth_faces": 1014,
+          "matched_faces": 977,
+          "recall": 0.9635108481262328
+        }
+      }
+    }
+  },
+  "cache": {
+    "path": "/home/schaechner/datasets/cache/wider_val_scores002_detection_cache.json",
+    "status": "empty",
+    "entries": 3226
+  },
+  "artifacts": [
+    "summary.json",
+    "provenance.json",
+    "wider_pr_curves.csv",
+    "wider_pr_curves_production_filtered.csv",
+    "scenario_diagnostics.csv",
+    "manifest.json",
+    "detection_wider_pr.png",
+    "detection_scenario_recall.png",
+    "REPORT.md"
+  ]
+}

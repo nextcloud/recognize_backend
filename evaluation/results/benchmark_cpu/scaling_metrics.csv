@@ -1,0 +1,4 @@
+kind,algorithm,n,pairs,seconds,retrieval_seconds,auc,retrieval_top1,rss_before_mb,rss_after_mb,rss_delta_mb
+pair_verification_metrics,pair_scores_and_verification_metrics,300,44850,0.05385602207388729,0.008367371978238225,1.0000000000000002,1.0,1593.1171875,1595.73828125,2.62109375
+pair_verification_metrics,pair_scores_and_verification_metrics,1000,499500,0.4483726320322603,0.06522468500770628,1.0,1.0,1595.73828125,1621.95703125,26.21875
+pair_verification_metrics,pair_scores_and_verification_metrics,2000,1999000,2.5857519949786365,0.24315841391216964,1.0,1.0,1609.95703125,1791.26171875,181.3046875

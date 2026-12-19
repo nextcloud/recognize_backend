@@ -75,6 +75,14 @@ for general AppAPI setup instructions.
    make register
    ```
 
+## Evaluation
+
+A reproducible evaluation suite for face detection, embedding, retrieval,
+verification, clustering and CPU/GPU performance is documented in
+[`docs/EVALUATION.md`](docs/EVALUATION.md). It exercises the exact production
+`lib/classifiers/face.py` inference pipeline (`FacePipeline`) and keeps
+datasets, model weights and embedding/detection caches outside the repository.
+
 ## How it works
 
 * On enable, the app registers one TaskProcessing provider for each of

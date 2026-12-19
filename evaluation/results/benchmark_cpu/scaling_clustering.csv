@@ -1,0 +1,10 @@
+kind,algorithm,n,seconds,predicted_clusters_excluding_noise,noise_rate,pairwise_precision,pairwise_recall,pairwise_f1,rss_before_mb,rss_after_mb,rss_delta_mb
+clustering_algorithm,experimental_connected_components,300,0.0015587909147143364,30,0.0,1.0,1.0,1.0,1604.94140625,1604.94140625,0.0
+clustering_algorithm,experimental_reference_centroid_grouper,300,0.004633539938367903,30,0.0,1.0,1.0,1.0,1604.94140625,1604.9453125,0.00390625
+clustering_algorithm,experimental_agglomerative_average,300,0.02712269895710051,30,0.0,1.0,1.0,1.0,1604.9453125,1605.4609375,0.515625
+clustering_algorithm,experimental_connected_components,1000,0.006945497938431799,100,0.0,1.0,1.0,1.0,1605.4609375,1605.4609375,0.0
+clustering_algorithm,experimental_reference_centroid_grouper,1000,0.018060742993839085,100,0.0,1.0,1.0,1.0,1605.4609375,1605.47265625,0.01171875
+clustering_algorithm,experimental_agglomerative_average,1000,0.011237038066610694,100,0.0,1.0,1.0,1.0,1605.47265625,1605.484375,0.01171875
+clustering_algorithm,experimental_connected_components,3000,0.11643799999728799,300,0.0,1.0,1.0,1.0,1628.78515625,1631.875,3.08984375
+clustering_algorithm,experimental_reference_centroid_grouper,3000,0.07124126597773284,300,0.0,1.0,1.0,1.0,1631.875,1631.8828125,0.0078125
+clustering_algorithm,experimental_agglomerative_average,3000,0.20998021704144776,300,0.0,1.0,1.0,1.0,1631.8828125,1631.96484375,0.08203125

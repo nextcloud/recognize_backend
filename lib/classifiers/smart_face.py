@@ -131,6 +131,33 @@ def _box_edges(box) -> tuple[float, float, float, float] | None:
     return edges
 
 
+def _landmarks_in_image(face: dict, width: float, height: float) -> bool:
+    """Return whether at least one predicted landmark lies inside the image.
+
+    RetinaFace occasionally extrapolates a face from a bright image border or
+    the back of a head with all five landmarks outside the frame.  Such a
+    candidate has no visible facial features and must not become a face crop.
+    Faces without a landmark list are kept so alternative detectors and test
+    doubles stay compatible.
+    """
+    landmarks = face.get("landmarks")
+    if not isinstance(landmarks, (list, tuple)) or not landmarks:
+        return True
+    saw_valid_point = False
+    for point in landmarks:
+        try:
+            x = float(point[0])
+            y = float(point[1])
+        except (IndexError, TypeError, ValueError):
+            return True
+        if not (math.isfinite(x) and math.isfinite(y)):
+            continue
+        saw_valid_point = True
+        if 0.0 <= x <= width and 0.0 <= y <= height:
+            return True
+    return not saw_valid_point
+
+
 def detect_image_bytes(data: bytes) -> str:
     """Run package detection + embeddings for one encoded image."""
     service = _load_service()
@@ -156,6 +183,8 @@ def detect_image_bytes(data: bytes) -> str:
         except (TypeError, ValueError):
             continue
         if not math.isfinite(score) or score < MIN_SCORE:
+            continue
+        if not _landmarks_in_image(face, width, height):
             continue
         edges = _box_edges(face.get("box"))
         vector = _normalise_vector(face.get("embedding") or [])

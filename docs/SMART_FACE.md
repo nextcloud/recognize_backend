@@ -69,7 +69,14 @@ The service is configured in code (not only via `settings.json`):
   `min_confidence=0.6` via `FaceService.configure_detection(...)`
 * `tiling="off"` via `FaceService.configure_detection(...)`
 * filter in `smart_face.py`: only RetinaFace results with detector confidence
-  `>= 0.6` become Recognize detections
+  `>= 0.6`, at least one predicted landmark inside the image, a valid
+  non-degenerate box and a usable embedding become Recognize detections; boxes
+  are clamped to the decoded image before normalisation
+* benchmark extra-detection audit: 25 extra detections on 19 of 1,383 images
+  were reviewed locally; most are real additional background/partial faces or
+  faces printed on posters, book covers and clothing, one pair is a duplicate
+  of the main face, two are tiny logo/watermark false positives and two had all
+  five landmarks outside the image and are now rejected by the landmark filter
 
 Tiling is disabled for two observed reasons with package 1.5.0 on large
 high-resolution photos:

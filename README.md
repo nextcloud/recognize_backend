@@ -25,6 +25,12 @@ see [`docs/SMART_FACE.md`](docs/SMART_FACE.md) for the integration, local
 Nextcloud setup and grouping bridge. The historical InsightFace pipeline in
 `lib/classifiers/face.py` is kept only for the evaluation suite.
 
+On the local 1,383-image / 475-identity benchmark (2026-12-20), the new
+pipeline left 0.0 % of main faces ungrouped (old PHP HDBSCAN: 82.9 %), kept
+98.1 % of identities intact (old: 8.6 %) and reached pairwise F1 0.983 (old:
+0.529) with pairwise precision 1.000 and 0 mixed clusters. Report, data and
+charts: [`docs/benchmarks/nextcloud_face_benchmark_2026`](docs/benchmarks/nextcloud_face_benchmark_2026/README.md).
+
 The default model for each task type can be swapped with any compatible
 Hugging Face / smart-face-recognition model via the environment variables
 documented in `appinfo/info.xml` (or the AppAPI deploy daemon UI).

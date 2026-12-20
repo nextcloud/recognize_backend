@@ -232,6 +232,58 @@ def test_rejects_faces_with_all_landmarks_outside_the_image(monkeypatch):
     assert len(lines) == 4
 
 
+def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
+    valid = _face(
+        score=0.95,
+        landmarks=[(20.0, 30.0), (80.0, 30.0), (50.0, 60.0), (35.0, 90.0), (65.0, 90.0)],
+    )
+    valid["quality_score"] = 0.9
+    valid["quality_flags"] = ["blurry"]
+    faces = [
+        valid,
+        _face(backend="mtcnn"),
+        _face(score=smart_face.MIN_SCORE - 0.01),
+        _face(landmarks=[(-60.0, 671.0), (-31.0, 675.0), (-59.0, 741.0)]),
+        _face(box={"left": 0, "top": 0, "right": 0, "bottom": 10}),
+        _face(embedding=[]),
+        "not-a-dict",
+    ]
+    service = _use_service(monkeypatch, {"width": 800, "height": 600, "faces": faces})
+
+    report = smart_face.diagnose_image_bytes(b"image")
+
+    assert service.calls == [(b"image", True)]
+    assert report["image"] == {"width": 800.0, "height": 600.0}
+    assert report["accepted_count"] == 1
+    assert report["config"]["min_confidence"] == smart_face.MIN_SCORE
+    assert report["config"]["detector_backend"] == "retinaface"
+    reasons = [face["reason"] for face in report["faces"]]
+    assert reasons == [
+        "accepted",
+        "unsupported_detector_backend",
+        "invalid_or_low_confidence",
+        "all_landmarks_outside_image",
+        "degenerate_box_after_clipping",
+        "invalid_embedding",
+        "malformed_face_entry",
+    ]
+    accepted = report["faces"][0]
+    assert accepted["decision"] == "accepted"
+    assert accepted["landmarks_inside_image"] == 5
+    assert accepted["landmarks_total"] == 5
+    assert accepted["quality_score"] == 0.9
+    assert accepted["quality_flags"] == ["blurry"]
+    assert accepted["final_box_normalized"]["x"] == pytest.approx(0.0125)
+    assert accepted["final_box_normalized"]["y"] == pytest.approx(0.03333333333333333)
+    assert accepted["final_box_normalized"]["width"] == pytest.approx(0.125)
+    assert accepted["final_box_normalized"]["height"] == pytest.approx(0.16666666666666666)
+    assert accepted["embedding_valid"] is True
+    assert "vector" not in json.dumps(report)
+
+    _use_service(monkeypatch, None)
+    assert smart_face.diagnose_image_bytes(b"image") == {"error": "invalid_detection_result"}
+
+
 def test_normalise_vector_rejects_invalid_values():
     assert smart_face._normalise_vector([]) is None
     assert smart_face._normalise_vector([0.0, 0.0]) is None

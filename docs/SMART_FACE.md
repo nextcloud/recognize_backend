@@ -126,6 +126,28 @@ confidence 0.503 and no RetinaFace hit). Lowering the floor to 0.5 would
 recover the 0.503 face but reintroduce a logo false positive (score 0.538), so
 the production configuration keeps 0.6.
 
+## Local diagnostics
+
+For an authorized local image, run the read-only diagnostic inside the ExApp
+virtual environment:
+
+```bash
+python scripts/smart_face_diagnose.py /path/to/image.jpg
+```
+
+The JSON report contains the decoded width/height, active detection profile and
+thresholds, every raw candidate (detector backend, confidence, raw pixel box,
+landmark points and how many are inside the image, quality score/flags), the
+filtering decision and reason (`accepted`, `unsupported_detector_backend`,
+`invalid_or_low_confidence`, `all_landmarks_outside_image`, `invalid_box`,
+`invalid_embedding`, `degenerate_box_after_clipping`,
+`malformed_face_entry`) and the final normalised box for accepted faces.
+Embedding vectors are never included; only their validity and dimension are
+reported. The command does not upload or log anything automatically. Compare
+`final_box_normalized` with the stored detection coordinates/crop to
+distinguish a detector hallucination from a coordinate or crop bug; keep
+reports containing landmark coordinates local and do not publish them.
+
 ## Grouping bridge
 
 `lib/smart_face_grouping.py` runs as a daemon thread inside the ExApp

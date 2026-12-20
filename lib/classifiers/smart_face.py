@@ -131,6 +131,31 @@ def _box_edges(box) -> tuple[float, float, float, float] | None:
     return edges
 
 
+def _landmark_stats(face: dict, width: float, height: float) -> tuple[int, int]:
+    """Return ``(inside_image, valid_points)`` for predicted landmarks.
+
+    Malformed landmark data returns ``(0, 0)`` so it does not reject a face;
+    non-finite coordinates are ignored.
+    """
+    landmarks = face.get("landmarks")
+    if not isinstance(landmarks, (list, tuple)) or not landmarks:
+        return 0, 0
+    inside = 0
+    total = 0
+    for point in landmarks:
+        try:
+            x = float(point[0])
+            y = float(point[1])
+        except (IndexError, TypeError, ValueError):
+            return 0, 0
+        if not (math.isfinite(x) and math.isfinite(y)):
+            continue
+        total += 1
+        if 0.0 <= x <= width and 0.0 <= y <= height:
+            inside += 1
+    return inside, total
+
+
 def _landmarks_in_image(face: dict, width: float, height: float) -> bool:
     """Return whether at least one predicted landmark lies inside the image.
 
@@ -140,55 +165,116 @@ def _landmarks_in_image(face: dict, width: float, height: float) -> bool:
     Faces without a landmark list are kept so alternative detectors and test
     doubles stay compatible.
     """
+    inside, total = _landmark_stats(face, width, height)
+    return total == 0 or inside > 0
+
+
+def _diagnostic_landmarks(face: dict) -> list[list[float]] | None:
     landmarks = face.get("landmarks")
     if not isinstance(landmarks, (list, tuple)) or not landmarks:
-        return True
-    saw_valid_point = False
+        return None
+    points: list[list[float]] = []
     for point in landmarks:
         try:
             x = float(point[0])
             y = float(point[1])
         except (IndexError, TypeError, ValueError):
-            return True
-        if not (math.isfinite(x) and math.isfinite(y)):
-            continue
-        saw_valid_point = True
-        if 0.0 <= x <= width and 0.0 <= y <= height:
-            return True
-    return not saw_valid_point
+            return None
+        if math.isfinite(x) and math.isfinite(y):
+            points.append([x, y])
+    return points or None
 
 
-def detect_image_bytes(data: bytes) -> str:
-    """Run package detection + embeddings for one encoded image."""
-    service = _load_service()
-    result = service.detect_faces_detailed(data, include_embeddings=True)
+def _diagnostic_quality(face: dict) -> tuple[float | None, list[str] | None]:
+    score = face.get("quality_score")
+    quality_score = None
+    if isinstance(score, (int, float)) and math.isfinite(float(score)):
+        quality_score = float(score)
+    flags = face.get("quality_flags")
+    quality_flags = None
+    if isinstance(flags, (list, tuple)):
+        quality_flags = [str(flag) for flag in flags]
+    elif flags is not None:
+        quality_flags = [str(flags)]
+    return quality_score, quality_flags
+
+
+def _evaluate_result(result: object) -> dict | None:
+    """Apply the production filters and return accepted outputs + decisions.
+
+    Diagnostic records never include embedding vectors; only vector validity
+    and dimension metadata are kept.
+    """
     if not isinstance(result, dict):
-        return ""
+        return None
     try:
         width = float(result.get("width") or 0.0)
         height = float(result.get("height") or 0.0)
     except (TypeError, ValueError):
-        return ""
+        return None
     if not (math.isfinite(width) and math.isfinite(height)) or width <= 0.0 or height <= 0.0:
-        return ""
-    lines: list[str] = []
-    for face in result.get("faces") or []:
+        return None
+    accepted: list[dict] = []
+    decisions: list[dict] = []
+    for index, face in enumerate(result.get("faces") or []):
         if not isinstance(face, dict):
+            decisions.append(
+                {"index": index, "decision": "rejected", "reason": "malformed_face_entry"}
+            )
             continue
         backend = str(face.get("detector_backend") or "").strip().lower()
-        if backend not in ALLOWED_DETECTOR_BACKENDS:
-            continue
         try:
             score = float(face.get("detection_confidence"))
         except (TypeError, ValueError):
-            continue
-        if not math.isfinite(score) or score < MIN_SCORE:
-            continue
-        if not _landmarks_in_image(face, width, height):
-            continue
+            score = None
+        if score is not None and not math.isfinite(score):
+            score = None
         edges = _box_edges(face.get("box"))
-        vector = _normalise_vector(face.get("embedding") or [])
-        if edges is None or vector is None:
+        raw_embedding = face.get("embedding") or []
+        vector = _normalise_vector(raw_embedding)
+        inside_count, total_count = _landmark_stats(face, width, height)
+        quality_score, quality_flags = _diagnostic_quality(face)
+        record: dict = {
+            "index": index,
+            "detector_backend": backend or None,
+            "detection_confidence": score,
+            "raw_box_pixels": (
+                {
+                    "left": edges[0],
+                    "top": edges[1],
+                    "right": edges[2],
+                    "bottom": edges[3],
+                }
+                if edges is not None
+                else None
+            ),
+            "landmarks": _diagnostic_landmarks(face),
+            "landmarks_inside_image": inside_count,
+            "landmarks_total": total_count,
+            "quality_score": quality_score,
+            "quality_flags": quality_flags,
+            "embedding_dimension": len(raw_embedding)
+            if isinstance(raw_embedding, (list, tuple))
+            else None,
+            "embedding_valid": vector is not None,
+            "decision": "rejected",
+            "reason": None,
+            "final_box_normalized": None,
+        }
+        reason: str | None = None
+        if backend not in ALLOWED_DETECTOR_BACKENDS:
+            reason = "unsupported_detector_backend"
+        elif score is None or score < MIN_SCORE:
+            reason = "invalid_or_low_confidence"
+        elif not _landmarks_in_image(face, width, height):
+            reason = "all_landmarks_outside_image"
+        elif edges is None:
+            reason = "invalid_box"
+        elif vector is None:
+            reason = "invalid_embedding"
+        if reason is not None:
+            record["reason"] = reason
+            decisions.append(record)
             continue
         left, top, right, bottom = edges
         # Clamp the box to the decoded image so TaskProcessing never receives
@@ -201,22 +287,71 @@ def detect_image_bytes(data: bytes) -> str:
         box_width = right - left
         box_height = bottom - top
         if box_width <= 0.0 or box_height <= 0.0:
+            record["reason"] = "degenerate_box_after_clipping"
+            decisions.append(record)
             continue
-        lines.append(
-            json.dumps(
-                {
-                    "x": left / width,
-                    "y": top / height,
-                    "width": box_width / width,
-                    "height": box_height / height,
+        normalised = {
+            "x": left / width,
+            "y": top / height,
+            "width": box_width / width,
+            "height": box_height / height,
+        }
+        record["decision"] = "accepted"
+        record["reason"] = "accepted"
+        record["final_box_normalized"] = normalised
+        decisions.append(record)
+        accepted.append(
+            {
+                "decision": record,
+                "output": {
+                    **normalised,
                     "score": score,
                     "angle": 0.0,
                     "vector": vector,
                 },
-                separators=(",", ":"),
-            )
+            }
         )
+    return {"width": width, "height": height, "accepted": accepted, "decisions": decisions}
+
+
+def detect_image_bytes(data: bytes) -> str:
+    """Run package detection + embeddings for one encoded image."""
+    service = _load_service()
+    result = service.detect_faces_detailed(data, include_embeddings=True)
+    evaluation = _evaluate_result(result)
+    if evaluation is None:
+        return ""
+    lines = [
+        json.dumps(item["output"], separators=(",", ":"))
+        for item in evaluation["accepted"]
+    ]
     return "\n".join(lines)
+
+
+def diagnose_image_bytes(data: bytes) -> dict:
+    """Return local, read-only detection diagnostics for one encoded image.
+
+    The report contains every raw candidate, its filtering reason and the
+    final normalised box.  Embedding vectors are never included.
+    """
+    service = _load_service()
+    result = service.detect_faces_detailed(data, include_embeddings=True)
+    evaluation = _evaluate_result(result)
+    if evaluation is None:
+        return {"error": "invalid_detection_result"}
+    return {
+        "image": {"width": evaluation["width"], "height": evaluation["height"]},
+        "config": {
+            "model": getattr(service, "model_name", None) or "Buffalo_L",
+            "profile": PACKAGE_PROFILE,
+            "detector_backend": PACKAGE_DETECTOR_BACKEND,
+            "min_confidence": MIN_SCORE,
+            "secondary_mode": PACKAGE_SECONDARY_MODE,
+            "tiling": PACKAGE_TILING,
+        },
+        "accepted_count": len(evaluation["accepted"]),
+        "faces": evaluation["decisions"],
+    }
 
 
 def _load(path: str):

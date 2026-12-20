@@ -100,10 +100,13 @@ Key points:
 - The 9 split identities are all in the 4–8-photo bucket; 76 of 85 identities
   there are still fully intact and all 413 faces in that bucket are assigned.
 - The new run found 25 extra unlabelled detections on 19 images (old: 7 on 3
-  images). Extra detections are matched separately and excluded from the
-  labelled identity metrics; the bridge filters boxes below 3 % normalized
-  width or height. The live database has 484 clusters: 483 with benchmark main
-  faces plus 1 extra-only cluster.
+  images); a local visual audit classified them as 10 additional real faces,
+  9 depicted faces, 1 duplicate of the main face and 5 non-face regions (see
+  [Audit of the 25 extra detections](#audit-of-the-25-extra-detections)). Extra
+  detections are matched separately and excluded from the labelled identity
+  metrics; the bridge filters boxes below 3 % normalized width or height. The
+  live database has 484 clusters: 483 with benchmark main faces plus 1
+  extra-only cluster.
 - The new run took about 23 minutes across six face tasks (task durations 289,
   258, 249, 235, 250 and 112 s). The old system's grouping runtime is not
   directly comparable because its clustering runs in a separate PHP job.
@@ -268,6 +271,45 @@ restart steps are documented in [`docs/SMART_FACE.md`](../../SMART_FACE.md).
 The benchmark images, model weights and original Nextcloud dataset folders stay
 outside git.
 
+## Audit of the 25 extra detections
+
+The 1,406 stored detections contain 1,381 main-face matches plus 25 detections
+on 19 images that do not match the expected main face (IoU < 0.5). All 25 were
+reviewed locally against the benchmark images; no images or embeddings are
+published. Per-detection boxes, scores and categories are in
+[`data/extra_detections_audit.json`](data/extra_detections_audit.json).
+
+| Category | Count | Notes |
+|---|---:|---|
+| Additional real faces | 10 | Background people, partial faces at image borders, tiny store-background faces and blurred background faces |
+| Depicted faces | 9 | 5 printed faces on a book cover, 1 painting, 1 poster/billboard, 1 T-shirt print, 1 blurry background portrait wall (score 0.618) |
+| Duplicate of the main face | 1 | Lower face/neck box overlapping the main face (IoU 0.173, score 0.690) |
+| Non-face regions | 5 | 2 border/back-of-head candidates with all five landmarks outside the image, 2 tiny logo/watermark boxes, 1 ear/hair/earring candidate (score 0.881) |
+
+Consequences and open issues:
+
+- Most extras are actual additional human faces or faces depicted in media, not
+detector hallucinations on face-free images. Whether printed, painted or
+poster faces should become people in Nextcloud is a product-policy decision;
+the current pipeline stores them.
+- The two non-face border candidates (`face_0352`, `face_0508`) have all five
+RetinaFace landmarks outside the decoded image and are rejected by the
+landmark-visibility filter added in PR #24. Re-checking all 102 benchmark
+border-face images plus the 19 multi-detection images rejected these 2 extra
+detections and 0 of the 102 main faces. The snapshot above predates the filter,
+so a future run would store about 1,404 detections (23 extras).
+- The duplicate lower-face box (`face_0438`, detection 3252) and the
+ear/hair/earring candidate (`face_0925`, detection 3741) have similar
+embeddings and formed extra-only cluster 4504. They did not join any labelled
+identity, so labelled pairwise precision and mixed-cluster metrics stay
+1.000, but the extra-only cluster is still an unwanted person in the overview.
+- 10 of the 25 extras are below the 3 % box-size grouping filter and stay
+ungrouped; of the 15 eligible extras, 13 stay ungrouped and 2 form cluster
+4504.
+- The audit is a single-reviewer visual classification. The background
+photo-wall candidate (`face_0109`, score 0.618) is ambiguous between a blurry
+real face and a depicted face and is counted under depicted faces.
+
 ## Fair comparison notes and limitations
 
 - The same 1,383 images and `ground_truth.csv` are used for old and new runs.
@@ -282,7 +324,10 @@ outside git.
   splits and false merges on a realistic local library.
 - The new run's 25 extra detections on 19 images are stored in Nextcloud but
   excluded from labelled identity metrics; one extra-only cluster exists in the
-  live database (484 total vs 483 main-face clusters). The run misses 2 of
+  live database (484 total vs 483 main-face clusters). The audit above
+  classifies them as 10 additional real faces, 9 depicted faces, 1 duplicate
+  of the main face and 5 non-face regions; the 2 border non-face candidates
+  are rejected by the PR #24 landmark filter. The run misses 2 of
   1,383 main faces at `min_score=0.60` (extreme close-ups); the old fallback
   chain detected them but caused the non-face false positives documented above.
 - Values in this report are from the local CPU-only run on 2026-12-20. The

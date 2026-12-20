@@ -60,6 +60,17 @@ Important:
   besides the expected main face; the grouping bridge filters boxes smaller
   than 3 % in width or height, and the evaluator excludes extra detections
   from the labelled identity metrics.
+- A local visual audit of all 25 extra detections
+  (`data/extra_detections_audit.json`) classified 10 as additional real faces,
+  9 as depicted faces (book cover, painting, poster, T-shirt print, blurred
+  background wall), 1 as a duplicate detection of the main face and 5 as
+  non-face regions (2 border/back-of-head candidates with all landmarks
+  outside the image, 2 tiny logo/watermark boxes, 1 ear/hair/earring false
+  positive). The two border candidates are rejected by the landmark filter
+  added to the Recognize Backend integration (verified on 120 benchmark
+  border/multi-detection images: 2 extra rejected, 0 main faces rejected); the
+  snapshot still contains them. The duplicate and ear/hair false positive
+  formed the extra-only cluster 4504.
 
 ## False positives on non-face images
 
@@ -124,6 +135,8 @@ New smart-face-recognition:
 - `data/baseline_smartface_package_run.json` — task IDs, completion state and
   database/grouping summary from the run watcher
 - `data/false_positive_validation.json` — 45-image non-face validation summary
+- `data/extra_detections_audit.json` — visual audit of the 25 extra detections
+  (categories, scores, boxes, cluster IDs, landmark-filter status)
 - Faces without a group: `cluster_id` is -1 or NULL; wrongly merged: precision
   below 1; lost pairs: 1 − recall (project convention: ungrouped faces count
   as singletons).

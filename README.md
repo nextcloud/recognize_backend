@@ -103,7 +103,9 @@ for general AppAPI setup instructions.
   (default `~/.local/share/recognize_backend/smart_face`).
 * In the local deployment, `lib/smart_face_grouping.py` runs the package's
   hybrid grouper against the Nextcloud database and replaces the old PHP
-  HDBSCAN clustering; see [`docs/SMART_FACE.md`](docs/SMART_FACE.md).
+  HDBSCAN clustering.  On Recognize releases with `clusterFaces.provider`
+  (nextcloud/recognize#1670), set it to `external` to disable the built-in
+  clustering; see [`docs/SMART_FACE.md`](docs/SMART_FACE.md).
 
 ## Ethical AI Rating
 ### Rating: 🟡

@@ -29,11 +29,11 @@ av>=12
 # Face detection + embeddings through the PyPI package smart-face-recognition
 # (FaceService + Buffalo_L; requires Python >=3.11,<3.13).  Package 1.5.1 fixes
 # the non-face false detections at the source; the integration also filters
-# non-RetinaFace results so package 1.5.0 stays safe.
-smart-face-recognition[service]>=1.5,<2
-# smart-face-recognition 1.5.0 checks cv2.CascadeClassifier during engine
-# startup.  Keep both OpenCV distributions on the verified 4.x series; DeepFace
-# also installs opencv-contrib-python-headless, so pin both below 5.
+# non-RetinaFace results so older 1.5.x installations stay safe.
+smart-face-recognition[service]>=1.5.1,<2
+# smart-face-recognition checks cv2.CascadeClassifier during engine startup.
+# Keep both OpenCV distributions on the verified 4.x series; DeepFace also
+# installs opencv-contrib-python-headless, so pin both below 5.
 opencv-python-headless>=4.11,<5
 opencv-contrib-python-headless>=4.11,<5
 # Local grouping bridge database access (Nextcloud MariaDB, pure Python).

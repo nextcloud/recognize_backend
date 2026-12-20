@@ -7,10 +7,11 @@
 
 The production face task and the local face grouping path are built on the
 PyPI package [`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/)
-(version 1.5.0 or newer, MIT; 1.5.1 recommended because it fixes the
-non-face false detections at the package source).  The historical InsightFace
-pipeline in `lib/classifiers/face.py` is kept only for the evaluation suite;
-it is no longer registered for production tasks.
+(version 1.5.1 or newer, MIT; 1.5.1 is required by `requirements.txt` because it
+fixes the non-face false detections at the package source, while the
+integration filters keep older 1.5.x installations safe).  The historical
+InsightFace pipeline in `lib/classifiers/face.py` is kept only for the
+evaluation suite; it is no longer registered for production tasks.
 
 ## Components
 
@@ -19,7 +20,7 @@ it is no longer registered for production tasks.
 | Face detection + embedding (`recognize:image:facerecognition`) | `lib/classifiers/smart_face.py` | `FaceService.detect_faces_detailed(..., include_embeddings=True)` with model `Buffalo_L` (512-dim vectors), RetinaFace only |
 | Face grouping | `lib/smart_face_grouping.py` | `face_core.face_grouping.group_embeddings_staged(...)` using the package's active `maximum_accuracy` profile |
 | Configuration | `lib/smart_face_config.py` | Package data directory (`FACE_DATA_DIR`), settings file, repo-local `.env` |
-| Old PHP HDBSCAN replacement | `patches/recognize-ClusterFacesJob-smartface.patch`, `patches/recognize-ClusterFacesCommand-smartface.patch` | No-op in Recognize so old clustering cannot overwrite the new groups |
+| Disable old PHP HDBSCAN | Recognize setting `clusterFaces.provider=external` (nextcloud/recognize#1670); `patches/recognize-ClusterFacesJob-smartface.patch` and `patches/recognize-ClusterFacesCommand-smartface.patch` remain as fallback for older Recognize releases | Local clustering entries return without changes so old HDBSCAN cannot overwrite the new groups |
 
 `smart_face.py` returns the existing TaskProcessing contract: one JSON object
 per line with normalised fractions `x`, `y`, `width`, `height`, detector
@@ -38,7 +39,7 @@ The package requires Python `>=3.11,<3.13` (the local deployment uses Python
 3.12).  In the local ExApp virtual environment:
 
 ```bash
-pip install "smart-face-recognition[service]>=1.5,<2" \
+pip install "smart-face-recognition[service]>=1.5.1,<2" \
   "opencv-python-headless>=4.11,<5" \
   "opencv-contrib-python-headless>=4.11,<5" \
   PyMySQL
@@ -46,14 +47,14 @@ pip install "smart-face-recognition[service]>=1.5,<2" \
 
 Pins matter:
 
-* `smart-face-recognition` 1.5.0 checks `cv2.CascadeClassifier` during
-  engine startup.  Both OpenCV distributions are pinned on the verified 4.x
-  series; DeepFace also installs `opencv-contrib-python-headless`, so both are
-  pinned below 5.
+* `smart-face-recognition` checks `cv2.CascadeClassifier` during engine
+  startup.  Both OpenCV distributions are pinned on the verified 4.x series;
+  DeepFace also installs `opencv-contrib-python-headless`, so both are pinned
+  below 5.
 * `smart-face-recognition` 1.5.1 removes the automatic MTCNN/OpenCV/dlib/Haar
   fallback chain, requires both eye landmarks for OpenCV detections and skips
-  an unavailable SCRFD secondary detector.  The integration filters the same
-  false detections for 1.5.0, so either version is safe.
+  an unavailable SCRFD secondary detector.  `requirements.txt` requires 1.5.1;
+  the integration filters the same false detections for older 1.5.x releases.
 * `PyMySQL` is used only by the local grouping bridge to write clusters into
   the Nextcloud MariaDB database.
 
@@ -160,16 +161,40 @@ The local Nextcloud `config.php` is owned by `www-data`; the ExApp runs as
 the service user.  The `.env` file must be readable only by the ExApp user
 (`chmod 600 .env`).
 
-## Nextcloud Recognize patch
+## Nextcloud Recognize integration
 
 The shipped Recognize 13.2.1 `ClusterFacesJob` runs PHP HDBSCAN (minimum
 cluster size scales with library size and leaves all 2–3-photo identities
-ungrouped).  To make the package grouping authoritative, two files inside the
-local Nextcloud installation are patched (originals are kept in `patches/`):
+ungrouped).  To make the package grouping authoritative, select the external
+clustering provider on Recognize releases that include
+`clusterFaces.provider` (nextcloud/recognize#1670):
 
-* `apps/recognize/lib/BackgroundJobs/ClusterFacesJob.php` — now only
-  releases its locks and records `clusterFaces.status` / `lastRun`; it no
-  longer runs PHP HDBSCAN.  The bridge picks up detections within 5 s.
+```bash
+occ config:app:set recognize clusterFaces.provider --value=external
+occ config:app:get recognize clusterFaces.provider
+```
+
+With `clusterFaces.provider=external`, Recognize's built-in `ClusterFacesJob`,
+`occ recognize:cluster-faces` and `FaceClusterAnalyzer` return without changing
+any clusters.  The bridge picks up detections within 5 s and updates
+`clusterFaces.status` / `clusterFaces.lastRun`.  Recognize does not call the
+bridge; the bridge observes the detection and cluster tables directly.
+
+To switch back to built-in clustering, first stop the grouping bridge (set
+`RECOGNIZE_SMART_FACE_GROUPING=0` and restart the ExApp), then set
+`clusterFaces.provider` back to `local` and run `occ recognize:cluster-faces`.
+Running both implementations against the same clusters at the same time is
+not supported.
+
+### Fallback for older Recognize releases
+
+On Recognize versions without `clusterFaces.provider`, two files inside the
+local Nextcloud installation can be patched instead (originals are kept in
+`patches/`):
+
+* `apps/recognize/lib/BackgroundJobs/ClusterFacesJob.php` — only releases its
+  locks and records `clusterFaces.status` / `lastRun`; it no longer runs PHP
+  HDBSCAN.
 * `apps/recognize/lib/Command/ClusterFaces.php` — `occ recognize:cluster-faces`
   prints a message and exits; use the bridge instead.
 
@@ -187,7 +212,8 @@ docker run --rm -v /var/www/html/nextcloud:/nc \
 ```
 
 To revert, copy `patches/ClusterFacesJob.php.orig` and
-`patches/ClusterFaces.php.orig` back to the same paths.
+`patches/ClusterFaces.php.orig` back to the same paths.  Remove the patches
+once the Recognize integration with `clusterFaces.provider` is deployed.
 
 ## Restart
 

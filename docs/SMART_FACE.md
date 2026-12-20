@@ -73,10 +73,12 @@ The service is configured in code (not only via `settings.json`):
   non-degenerate box and a usable embedding become Recognize detections; boxes
   are clamped to the decoded image before normalisation
 * benchmark extra-detection audit: 25 extra detections on 19 of 1,383 images
-  were reviewed locally; most are real additional background/partial faces or
-  faces printed on posters, book covers and clothing, one pair is a duplicate
-  of the main face, two are tiny logo/watermark false positives and two had all
-  five landmarks outside the image and are now rejected by the landmark filter
+  were reviewed locally and classified as 10 additional real faces (background,
+  tiny, blurred or partial), 9 depicted faces (book cover, painting, poster,
+  T-shirt print, background photo wall), 1 duplicate of the main face and 5
+  non-face regions (2 border/back-of-head candidates with all five landmarks
+  outside the image, now rejected by the landmark filter; 2 tiny logo/watermark
+  boxes; 1 ear/hair/earring candidate)
 
 Tiling is disabled for two observed reasons with package 1.5.0 on large
 high-resolution photos:

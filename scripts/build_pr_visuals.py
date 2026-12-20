@@ -9,7 +9,6 @@ they do not claim that the candidates are deployed or production-ready.
 
 from __future__ import annotations
 
-import csv
 import json
 from pathlib import Path
 
@@ -26,6 +25,7 @@ OUT = RESULTS / "pr_visuals"
 CURRENT = "#c43c3c"
 IMPROVED = "#167c6b"
 AMBER = "#9a6500"
+BLUE = "#2f6f8f"
 INK = "#17212b"
 MUTED = "#56616e"
 BG = "#f4f6f8"
@@ -70,24 +70,19 @@ def add_card(fig, rect, face, edge):
 
 
 def build_grouping_chart() -> Path:
-    summary = load_json(RESULTS / "large_face_grouping_100k" / "summary.json")
+    summary = load_json(RESULTS / "large_face_grouping_100k_solution" / "summary.json")
     current_2k = {s["points"]: s for s in summary["current"]["subsets"]}[2000]
     current_full = summary["current"]["full_attempt"]
     tuned = summary["hybrid_tuned"]["full"]
     active = summary["hybrid"]["full"]
-    with (RESULTS / "large_face_grouping_100k" / "grouping_comparison.csv").open(
-        encoding="utf-8", newline=""
-    ) as fh:
-        rows = {row["configuration"]: row for row in csv.DictReader(fh)}
-    tuned_2k = rows["hybrid_tuned_subset_2000"]
-    tuned_full = rows["hybrid_tuned_full"]
+    graph = summary["graph"]["full"]
 
     fig = plt.figure(figsize=(16, 10.5), facecolor=BG)
 
     fig.text(
         0.05,
         0.968,
-        "Face grouping: current production vs measured improved grouper",
+        "Face grouping: current production vs measured improved groupers",
         fontsize=22,
         fontweight="bold",
         color=INK,
@@ -103,78 +98,77 @@ def build_grouping_chart() -> Path:
         va="top",
     )
 
-    # Section 1: paired comparison on the same 2,000 images.
+    # Section 1: full 100,000-face comparison of current measured alternatives.
     fig.text(
         0.05,
         0.898,
-        "1) Same 2,000 images — paired comparison",
+        "1) Full 100,000 images (1,650 identities) — measured groupers",
         fontsize=15,
         fontweight="bold",
         color=INK,
         va="top",
     )
-    ax = fig.add_axes([0.28, 0.535, 0.64, 0.305])
+    ax = fig.add_axes([0.30, 0.535, 0.63, 0.305])
     style_axis(ax)
     metrics = [
-        (
-            "Same-face pairs kept together ↑",
-            pct(current_2k["same_identity_pair_recall"]),
-            pct(float(tuned_2k["same_identity_pair_recall"])),
-        ),
-        (
-            "Identities kept in one group ↑",
-            pct(current_2k["identities_intact_single_group_rate"]),
-            pct(float(tuned_2k["identities_intact_single_group_rate"])),
-        ),
-        (
-            "Faces left ungrouped (noise) ↓",
-            pct(current_2k["noise_rate"]),
-            pct(float(tuned_2k["noise_rate"])),
-        ),
+        ("Same-face pairs kept together ↑", "same_identity_pair_recall"),
+        ("Pairwise precision ↑", "pairwise_precision"),
+        ("Identities with one assigned group ↑\n(noise allowed)", "identities_one_assigned_group_rate"),
+        ("Identities split into 2+ groups ↓", "identities_split_into_multiple_groups_rate"),
+        ("Faces left ungrouped (noise) ↓", "noise_rate"),
     ]
-    ys = [2.0, 1.0, 0.0]
-    height = 0.31
-    for y, (_, cur, imp) in zip(ys, metrics):
-        ax.barh(y + height / 1.7, cur, height=height, color=CURRENT, label="Current production PHP HDBSCAN" if y == 2.0 else None)
-        ax.barh(y - height / 1.7, imp, height=height, color=IMPROVED, label="Improved hybrid grouper, tuned 0.45/0.05 (measured)" if y == 2.0 else None)
-        ax.text(cur + 1.2, y + height / 1.7, f"{cur:.1f}%", va="center", fontsize=10.5, color=INK, fontweight="bold")
-        ax.text(imp + 1.2, y - height / 1.7, f"{imp:.1f}%", va="center", fontsize=10.5, color=INK, fontweight="bold")
-    ax.set_yticks(ys)
-    ax.set_yticklabels([m[0] for m in metrics], fontsize=10.8, color=INK)
+    series = [
+        ("Hybrid active 0.37/0.05 (100k)", active, AMBER),
+        ("Hybrid tuned 0.45/0.05 (100k)", tuned, BLUE),
+        ("kNN graph grouper 0.45 (100k, proposed)", graph, IMPROVED),
+    ]
+    n_metrics = len(metrics)
+    bar_h = 0.24
+    for idx, (label, row, color) in enumerate(series):
+        offset = (idx - 1) * bar_h * 1.18
+        for pos, (_, key) in enumerate(metrics):
+            value = pct(float(row.get(key) or 0.0))
+            ypos = (n_metrics - 1 - pos) + offset
+            ax.barh(ypos, value, height=bar_h, color=color, label=label if pos == 0 else None)
+            ax.text(value + 1.2, ypos, f"{value:.1f}%", va="center", fontsize=8.8, color=INK)
+    ax.set_yticks(list(range(n_metrics))[::-1])
+    ax.set_yticklabels([m[0] for m in metrics], fontsize=9.8, color=INK)
     ax.tick_params(axis="y", length=0)
-    ax.set_xlim(0, 108)
+    ax.set_xlim(0, 114)
     ax.set_xticks([0, 20, 40, 60, 80, 100])
-    ax.set_xlabel("Percent of faces / identities / pairs", fontsize=10, color=MUTED)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.48, 1.15), ncol=2, frameon=False, fontsize=10.2)
+    ax.set_xlabel("Percent", fontsize=10, color=MUTED)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=3, frameon=False, fontsize=9.4)
 
     fig.text(
-        0.28,
-        0.470,
-        f"False-merge clusters on this subset: {current_2k['false_merge_clusters']} (current) vs "
-        f"{tuned_2k['false_merge_clusters']} (tuned); pairwise precision stays high for both "
-        f"({pct(current_2k['pairwise_precision']):.1f}% vs {pct(float(tuned_2k['pairwise_precision'])):.1f}%).",
+        0.30,
+        0.462,
+        f"Current PHP HDBSCAN times out on all 100,000 faces (~{current_full['runtime']['wall_seconds']:.0f} s, limit 120 s). "
+        f"On the identical 2,000-face subset it keeps {pct(current_2k['same_identity_pair_recall']):.1f}% of same-face pairs, "
+        f"puts {pct(current_2k['identities_one_assigned_group_rate']):.1f}% of identities in one assigned group "
+        f"({pct(current_2k['identities_intact_single_group_rate']):.1f}% fully intact) and leaves "
+        f"{pct(current_2k['noise_rate']):.1f}% of faces ungrouped.",
         fontsize=9.6,
         color=MUTED,
         va="top",
     )
 
-    # Section 2: full 100k result.
+    # Section 2: cards for current path and proposed graph grouper.
     fig.text(
         0.05,
-        0.432,
-        "2) Full 100,000 images (1,650 identities)",
+        0.405,
+        "2) Current production path vs proposed kNN graph grouper",
         fontsize=15,
         fontweight="bold",
         color=INK,
         va="top",
     )
 
-    left = add_card(fig, [0.05, 0.155, 0.425, 0.235], "#fff3f2", "#e4b6b0")
+    left = add_card(fig, [0.05, 0.155, 0.425, 0.225], "#fff3f2", "#e4b6b0")
     left.text(0.055, 0.90, "CURRENT PRODUCTION PATH", fontsize=10, fontweight="bold", color="#982b2b", va="top")
     left.text(0.055, 0.74, "TIMEOUT", fontsize=31, fontweight="bold", color=CURRENT, va="top")
     left.text(
         0.055,
-        0.51,
+        0.50,
         f"Stopped after {current_full['runtime']['wall_seconds']:.0f} s (limit 120 s).\nNo grouping result at 100,000 images.",
         fontsize=11,
         color=INK,
@@ -183,34 +177,45 @@ def build_grouping_chart() -> Path:
     )
     left.text(
         0.055,
-        0.22,
-        f"On the 2,000-image subset it still leaves\n{pct(current_2k['noise_rate']):.1f}% of faces ungrouped and keeps only "
-        f"{pct(current_2k['identities_intact_single_group_rate']):.1f}% of identities in one group.",
+        0.19,
+        f"2,000-image subset: {pct(current_2k['noise_rate']):.1f}% faces ungrouped,\n"
+        f"{pct(current_2k['same_identity_pair_recall']):.1f}% pairs kept, "
+        f"{pct(current_2k['identities_intact_single_group_rate']):.1f}% identities intact.",
         fontsize=10,
         color=MUTED,
         va="top",
         linespacing=1.45,
     )
 
-    right = add_card(fig, [0.525, 0.155, 0.425, 0.235], "#eef8f5", "#a9d4c8")
+    right = add_card(fig, [0.525, 0.155, 0.425, 0.225], "#eef8f5", "#a9d4c8")
     right.text(
         0.055,
         0.90,
-        "MEASURED IMPROVED PATH — HYBRID GROUPER TUNED (0.45/0.05)",
-        fontsize=9.6,
+        "PROPOSED KNN GRAPH GROUPER (k=10, 0.45, core_min=5, experimental)",
+        fontsize=9.4,
         fontweight="bold",
         color="#0f6658",
         va="top",
     )
-    right.text(0.055, 0.75, "Completes on 100,000 images", fontsize=17, fontweight="bold", color=IMPROVED, va="top")
+    right.text(
+        0.055,
+        0.75,
+        f"{graph['predicted_clusters_excluding_noise']:,} groups for {graph['identities']:,} identities",
+        fontsize=16,
+        fontweight="bold",
+        color=IMPROVED,
+        va="top",
+    )
     right.text(
         0.055,
         0.56,
-        f"Precision  {pct(tuned['pairwise_precision']):.2f}%      F1  {tuned['pairwise_f1']:.4f}\n"
-        f"Same-face pairs kept  {pct(tuned['same_identity_pair_recall']):.2f}%      Noise  {pct(tuned['noise_rate']):.2f}%\n"
-        f"Identities in one group  {pct(tuned['identities_intact_single_group_rate']):.2f}%      "
-        f"Split  {pct(tuned['identities_split_into_multiple_groups_rate']):.2f}%",
-        fontsize=10.5,
+        f"Precision  {pct(graph['pairwise_precision']):.2f}%      Pairs kept  {pct(graph['same_identity_pair_recall']):.2f}%      "
+        f"F1  {graph['pairwise_f1']:.4f}\n"
+        f"One assigned group  {pct(graph['identities_one_assigned_group_rate']):.2f}%      "
+        f"Fully intact  {pct(graph['identities_intact_single_group_rate']):.2f}%\n"
+        f"Split 2+ groups  {pct(graph['identities_split_into_multiple_groups_rate']):.2f}%      "
+        f"Noise  {pct(graph['noise_rate']):.2f}%",
+        fontsize=10.2,
         color=INK,
         va="top",
         linespacing=1.55,
@@ -218,20 +223,22 @@ def build_grouping_chart() -> Path:
     right.text(
         0.055,
         0.08,
-        f"Still {tuned_full['false_merge_clusters']} mixed-identity clusters ({int(tuned_full['false_merge_faces']):,} faces) "
-        f"and {pct(tuned['identities_split_into_multiple_groups_rate']):.1f}% of identities split.",
-        fontsize=9.7,
+        f"Still {graph['false_merge_clusters']} mixed-identity clusters ({graph['false_merge_faces']:,} faces); "
+        "parameters tuned on this same benchmark (in-sample).",
+        fontsize=9.5,
         color=AMBER,
         va="top",
     )
 
     fig.text(
         0.05,
-        0.122,
-        f"Aggressive hybrid 0.37/0.05 on 100,000 images: precision {pct(active['pairwise_precision']):.1f}% and "
-        f"{active['false_merge_clusters']} mixed-identity clusters ({active['false_merge_faces']:,} faces). "
-        "A lower threshold creates many false groups; threshold tuning is critical.",
-        fontsize=10,
+        0.118,
+        f"Hybrid tuned 0.45/0.05 on 100,000 images: {tuned['predicted_clusters_excluding_noise']:,} groups "
+        f"({tuned['clusters_per_identity']:.2f} per identity), precision {pct(tuned['pairwise_precision']):.2f}%, "
+        f"but {pct(tuned['identities_split_into_multiple_groups_rate']):.1f}% of identities split. "
+        f"Aggressive hybrid 0.37/0.05: precision {pct(active['pairwise_precision']):.1f}%, "
+        f"{active['false_merge_clusters']} mixed-identity clusters ({active['false_merge_faces']:,} faces).",
+        fontsize=9.8,
         color=AMBER,
         va="top",
     )
@@ -239,8 +246,8 @@ def build_grouping_chart() -> Path:
     fig.text(
         0.05,
         0.075,
-        "Source: evaluation/results/large_face_grouping_100k/summary.json. Hybrid grouper is an experimental measured "
-        "improvement path, not current production.",
+        "Source: evaluation/results/large_face_grouping_100k_solution/summary.json. Experimental groupers are measured "
+        "improvement paths, not current production.",
         fontsize=8.6,
         color=MUTED,
         va="top",

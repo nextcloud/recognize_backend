@@ -1,5 +1,7 @@
 # Large-scale anonymized face grouping evaluation: `large_face_grouping_100k`
 
+> Note: this is the original benchmark run (2026-12-19). A follow-up run [`large_face_grouping_100k_solution`](../large_face_grouping_100k_solution/REPORT.md) adds the proposed experimental kNN graph grouper and the updated comparison (1,667 groups, 19.70% split identities, 4.70% noise, 99.01% precision). The overview [`face_evaluation_problems_overview.md`](../face_evaluation_problems_overview.md), the interactive story [`grouping_problems_visualization.html`](../grouping_problems_visualization.html) and the PR visual [`pr_visuals/current_vs_improved_grouping.png`](../pr_visuals/current_vs_improved_grouping.png) include the new results; the measured numbers below for this run are unchanged.
+
 - Generated (UTC): 2026-12-19T21:44:14.510980+00:00
 - Dataset: **100,000 aligned face images**, **1,650 anonymized identities** (`subject_XXXX`).
 - Source: CASIA-WebFace parquet shards; embedding protocol: `aligned_112x112_crop_skip_detector` (production `buffalo_l` ArcFace recognition model).

@@ -9,12 +9,14 @@ All identity names are removed; results use anonymized `subject_XXXX` ids. Full 
 
 Current Recognize PHP HDBSCAN on 100,000 aligned CASIA-WebFace faces (1,650 identities, production `buffalo_l` embeddings, grouping-only):
 
-| Subset | Same-face pairs kept | Identities in one group | Noise faces | Result |
-|---|---:|---:|---:|---|
-| n=300 | 0.00% | 0/258 (0.00%) | 100.00% | all identities ungrouped |
-| n=1,000 | 33.60% | 11/608 (1.81%) | 89.00% | most faces ungrouped |
-| n=2,000 | 30.06% | 13/902 (1.44%) | 87.15% | 69.94% of same-face pairs separated |
-| n=100,000 | timeout | n/a | n/a | aborted after ~167 s (limit 120 s) |
+| Subset | Same-face pairs kept | One assigned group (noise allowed) | Fully intact (no noise) | Noise faces | Result |
+|---|---:|---:|---:|---:|---|
+| n=300 | 0.00% | 0/258 (0.00%) | 0/258 (0.00%) | 100.00% | all identities ungrouped |
+| n=1,000 | 33.60% | 22/608 (3.62%) | 11/608 (1.81%) | 89.00% | most faces ungrouped |
+| n=2,000 | 30.06% | 37/902 (4.10%) | 13/902 (1.44%) | 87.15% | 69.94% of same-face pairs separated |
+| n=100,000 | timeout | n/a | n/a | n/a | hits the 120 s limit (~139 s in the follow-up run, 167 s in the first run) |
+
+“One assigned group” means all assigned faces of an identity are in exactly one predicted group, while ungrouped (noise) faces are allowed. “Fully intact” requires every face of an identity to be assigned to that one group with no noise faces.
 
 ## 2. Structural defect: minimum cluster size excludes small identities
 
@@ -41,7 +43,7 @@ Real PHP HDBSCAN inside an emulated Recognize batch workflow on 296 full-frame L
 
 Final result: 25 predicted clusters for 62 identities, 191/296 faces ungrouped, 168/564 same-face pairs kept. Batching is a risk, not a fix.
 
-## 4. Hybrid grouper improves grouping but still needs tuning
+## 4. Hybrid grouper: better on small subsets, still splits most identities at 100k
 
 Paired on the same 2,000 images: current PHP HDBSCAN keeps 30.06% of same-face pairs, 1.44% of identities intact and 87.15% noise; hybrid active 0.37 keeps 89.65% of same-face pairs, 89.02% intact and 0% noise.
 
@@ -52,7 +54,7 @@ On all 100,000 images:
 | Hybrid active 0.37/0.05 | 92.68% | 432/1,650 (26.18%) | 1,218 (73.82%) | 76.58% | 0.8386 | 523 (41,059) |
 | Hybrid tuned 0.45/0.05 | 90.39% | 338/1,650 (20.48%) | 1,312 (79.52%) | 99.29% | 0.9463 | 361 (27,959) |
 
-Tuned threshold suppresses false merges but still splits most identities on 100k (6,692 groups for 1,650 identities); the hybrid grouper is not a complete solution.
+Tuned threshold suppresses false merges but still splits most identities on 100k (6,692 groups for 1,650 identities); the hybrid grouper is not a complete solution. Section 6 evaluates a grouper that avoids duplicate groups.
 
 ## 5. Detection problems on tight crops, profiles and hard faces
 
@@ -76,7 +78,9 @@ An experimental exact kNN graph grouper (`evaluation/clustering/graph_grouper.py
 | Hybrid tuned 0.45/0.05 | 6,692 | 4.06 | 90.39% | 99.29% | 0.9463 | 20.48% | 79.52% | 0.00% |
 | kNN graph grouper 0.45 (proposed) | **1,667** | **1.01** | 92.08% | 99.01% | **0.9542** | **80.06%** | **19.70%** | 4.70% |
 
-Current PHP HDBSCAN times out on all 100,000 faces. The graph grouper nearly eliminates duplicate groups (about one group per identity) and keeps precision around 99%; ambiguous faces become ungrouped instead of separate tiny groups. About 64% of the 4.70% ungrouped faces have no same-identity neighbour among their top-30 neighbours, so many are likely extreme or label-noisy faces. A core-min-size sweep, threshold sweep, paired subset comparison and detailed caveats are in the report.
+Current PHP HDBSCAN times out on all 100,000 faces. The graph grouper nearly eliminates duplicate groups (about one group per identity) and keeps precision around 99%; ambiguous faces become ungrouped instead of separate tiny groups. About 64% of the 4.70% ungrouped faces have no same-identity neighbour among their top-30 neighbours, so many are likely extreme or label-noisy faces. A core-min-size sweep (2/3/5), threshold sweep (0.35–0.60), paired subset comparison and detailed caveats are in the report. The strict “fully intact” share (every face assigned, no noise) is 21.15%; the “one assigned group (noise allowed)” share is 80.06%.
+
+Charts: [`solution_grouping_comparison.png`](large_face_grouping_100k_solution/solution_grouping_comparison.png), [`solution_groups_vs_identities.png`](large_face_grouping_100k_solution/solution_groups_vs_identities.png), [`solution_identity_group_histogram.png`](large_face_grouping_100k_solution/solution_identity_group_histogram.png), [`solution_threshold_sweep.png`](large_face_grouping_100k_solution/solution_threshold_sweep.png), [`solution_flow_diagram.png`](large_face_grouping_100k_solution/solution_flow_diagram.png); updated PR summary visual: [`pr_visuals/current_vs_improved_grouping.png`](pr_visuals/current_vs_improved_grouping.png); updated interactive story: [`grouping_problems_visualization.html`](grouping_problems_visualization.html).
 
 ## 7. What is still not covered
 
@@ -90,7 +94,8 @@ Current PHP HDBSCAN times out on all 100,000 faces. The graph grouper nearly eli
 ## Sources
 
 - `evaluation/results/large_face_grouping_100k/REPORT.md`
-- `evaluation/results/large_face_grouping_100k_solution/REPORT.md`
+- `evaluation/results/large_face_grouping_100k_solution/REPORT.md` and its CSV/JSON/PNG artifacts
+- `evaluation/results/pr_visuals/current_vs_improved_grouping.png` and `current_vs_padding_detection.png`
 - `evaluation/results/lfw_fair_comparison_redo2026/REPORT.md`
 - `evaluation/results/lfw_full_frame_clustering_redo2026/REPORT.md`
 - `evaluation/results/cfp_fp_seed20261123/REPORT.md` and `cfp_fp_seed20261123_pad64_diagnostic/REPORT.md`

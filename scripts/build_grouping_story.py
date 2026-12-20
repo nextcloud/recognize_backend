@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-LARGE = ROOT / "evaluation/results/large_face_grouping_100k/summary.json"
+LARGE = ROOT / "evaluation/results/large_face_grouping_100k_solution/summary.json"
 FAIR = ROOT / "evaluation/results/lfw_fair_comparison_redo2026/summary.json"
 INCREMENTAL = ROOT / "evaluation/results/lfw_full_frame_clustering_redo2026/summary.json"
 CFP = ROOT / "evaluation/results/cfp_fp_seed20261123/summary.json"
@@ -34,11 +34,12 @@ def large_data() -> dict:
         "name", "points", "identities", "status",
         "same_identity_pair_recall", "same_identity_pair_miss_rate",
         "identities_intact_single_group", "identities_intact_single_group_rate",
+        "identities_one_assigned_group", "identities_one_assigned_group_rate",
         "identities_split_into_multiple_groups", "identities_split_into_multiple_groups_rate",
         "identities_with_ungrouped_faces", "identities_all_faces_ungrouped",
         "noise_points", "noise_rate", "pairwise_precision", "pairwise_f1",
         "false_merge_clusters", "false_merge_faces", "false_merged_identities",
-        "group_count_histogram", "predicted_clusters_excluding_noise",
+        "group_count_histogram", "predicted_clusters_excluding_noise", "clusters_per_identity",
     ]
     subsets = []
     for row in summary["current"]["subsets"]:
@@ -46,6 +47,7 @@ def large_data() -> dict:
         item["runtime"] = pick(row.get("runtime") or {}, ["wall_seconds"])
         item["hybrid_active_same_subset"] = pick(row.get("hybrid_same_subset") or {}, row_keys)
         item["hybrid_tuned_same_subset"] = pick(row.get("hybrid_tuned_same_subset") or {}, row_keys)
+        item["graph_same_subset"] = pick(row.get("graph_same_subset") or {}, row_keys)
         subsets.append(item)
     return {
         "input": summary["input"],
@@ -53,6 +55,10 @@ def large_data() -> dict:
         "current_full": pick(summary["current"]["full_attempt"] or {}, ["status", "runtime", "points"]),
         "hybrid_active_full": pick(summary["hybrid"]["full"], row_keys + ["runtime"]),
         "hybrid_tuned_full": pick(summary["hybrid_tuned"]["full"], row_keys + ["runtime"]),
+        "graph_full": pick(summary["graph"]["full"], row_keys + ["runtime"]),
+        "graph_sweep": [pick(r, row_keys + ["parameters"]) for r in summary["graph"]["sweep"]],
+        "graph_core_min_sweep": [pick(r, row_keys + ["parameters"]) for r in summary["graph"]["core_min_sweep"]],
+        "graph_parameters": summary["graph"]["parameters"],
         "timeout": 120,
     }
 
@@ -283,12 +289,12 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 </head>
 <body>
 <header><div class="wrap">
-<span class="badge">Interactive data story · December 2026</span>
+<span class="badge">Interactive data story · updated December 2026</span>
 <h1>Faces are often put into the wrong groups</h1>
-<p>The current Recognize algorithm (PHP HDBSCAN) leaves 87% of faces ungrouped on 2,000 faces. On 100,000 faces, one single pass hits a timeout. The interactive charts show the problem and the measured path to improvement.</p>
+<p>The current Recognize algorithm (PHP HDBSCAN) leaves 87% of faces ungrouped on 2,000 faces. On 100,000 faces, one single pass hits a timeout. The interactive charts show the problem and the measured improvement paths, including the proposed kNN graph grouper.</p>
 </div></header>
 <nav class="toc" aria-label="Sections">
-  <a href="#overview">Overview</a><a href="#compare">Grouping</a><a href="#structural">Structural defect</a><a href="#scaling">Scaling</a><a href="#batch">Batching</a><a href="#detection">Detection</a><a href="#tradeoff">Trade-off</a><a href="#coverage">Scope</a><a href="#problems">Problems & fixes</a>
+  <a href="#overview">Overview</a><a href="#compare">Grouping</a><a href="#structural">Structural defect</a><a href="#scaling">Scaling</a><a href="#batch">Batching</a><a href="#detection">Detection</a><a href="#tradeoff">Trade-off</a><a href="#solution">kNN solution</a><a href="#coverage">Scope</a><a href="#problems">Problems & fixes</a>
 </nav>
 <main class="wrap">
 
@@ -298,22 +304,24 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <div class="cards">
   <div class="card bad"><div class="num">87.2%</div><div class="lbl">Current faces left ungrouped at n=2,000</div><div class="tiny">1,743 of 2,000 faces stay isolated; only 1.44% (13/902) of identities stay complete.</div></div>
   <div class="card bad"><div class="num">30.1%</div><div class="lbl">Current same-face pairs kept together at n=2,000</div><div class="tiny">69.9% of pairs of the same person are separated. At n=300 current keeps 0.0%.</div></div>
-  <div class="card bad"><div class="num">Timeout</div><div class="lbl">Current PHP HDBSCAN on 100,000 faces</div><div class="tiny">One single pass aborts after ~167 s (limit 120 s); n=2,000 already takes ~17 s.</div></div>
+  <div class="card bad"><div class="num">Timeout</div><div class="lbl">Current PHP HDBSCAN on 100,000 faces</div><div class="tiny">One single pass hits the 120 s limit after ~138 s (167 s in the first run); n=2,000 already takes ~17 s.</div></div>
   <div class="card bad"><div class="num">8.1%</div><div class="lbl">CFP-FP profile faces embedded by current detection</div><div class="tiny">Only 137/1,699 images detected; 0/1,000 verification pairs score. Tight LFW crops: 1/300 detected.</div></div>
+  <div class="card good"><div class="num">80.1%</div><div class="lbl">Identities with one assigned group — proposed kNN graph grouper (100,000 faces)</div><div class="tiny">1,667 groups for 1,650 identities (1.01 per identity); precision 99.01%; 19.70% split; 4.70% ungrouped (experimental, grouping-only).</div></div>
 </div>
 <div class="callout" id="hero-callout"></div>
 <p class="note"><b>Good news:</b> the embedding/verification model itself is strong on clean full-frame images: LFW full-frame Top-1 98.99%, AUC 0.9914, EER 1.95%. The defects are concentrated in <b>clustering</b>, <b>batch/incremental workflow</b> and <b>detector edge cases</b> (tight crops, profiles, small/blurred/occluded faces).</p>
 </section>
 
 <section id="compare">
-<h2>The same 2,000 faces, different groupers</h2>
-<p class="sub">Pick a metric. The first three bars use exactly the same 2,000 images. The last two show behaviour on all 100,000 images.</p>
+<h2>Current grouper vs. measured alternatives</h2>
+<p class="sub">Pick a metric. Current PHP HDBSCAN plus the two hybrid rows with n=2,000 use exactly the same 2,000 images. The 100,000 rows use all faces.</p>
 <div class="pillbar" id="metric-pills"></div>
 <div class="bars" id="metric-bars"></div>
 <div class="legend">
-  <span><i class="dot" style="background:#c93b3b"></i>Current (PHP HDBSCAN)</span>
-  <span><i class="dot" style="background:#235b8a"></i>Hybrid active (0.37 / 0.05)</span>
-  <span><i class="dot" style="background:#16856b"></i>Hybrid tuned (0.45 / 0.05)</span>
+  <span><i class="dot" style="background:#c93b3b"></i>Current (PHP HDBSCAN, n=2,000)</span>
+  <span><i class="dot" style="background:#c27616"></i>Hybrid active (0.37 / 0.05)</span>
+  <span><i class="dot" style="background:#235b8a"></i>Hybrid tuned (0.45 / 0.05)</span>
+  <span><i class="dot" style="background:#14755f"></i>kNN graph grouper (0.45, proposed)</span>
 </div>
 <p class="callout" id="metric-callout"></p>
 </section>
@@ -338,10 +346,10 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 
 <section id="scaling">
 <h2>Scaling: the current algorithm times out at 100,000</h2>
-<p class="sub">Runtime of the current PHP HDBSCAN (real PHP execution) on growing subsets and the attempted run on all 100,000 faces. The hybrid grouper needs only ~8–11 seconds on 100,000 images.</p>
+<p class="sub">Runtime of the current PHP HDBSCAN (real PHP execution) on growing subsets and the attempted run on all 100,000 faces. The hybrid grouper needs ~8–10 seconds on 100,000 images; the proposed kNN graph grouper needs ~120 seconds for exact top-10 neighbour search on CPU (graph construction is under a second).</p>
 <div class="pillbar" id="scale-pills"></div>
 <div class="bars" id="scale-bars"></div>
-<p class="callout">The 2,000-face subset already needs ~17 seconds. At 100,000, the attempt ends in a timeout after ~167 seconds. Use the log scale to compare short hybrid runs (~11 s) with slow or timed-out current runs. Production uses batches; the emulated batch run below shows that batching can make fragmentation worse.</p>
+<p class="callout">The 2,000-face subset already needs ~17 seconds. At 100,000, the attempt hits the 120 s limit after ~138 seconds (167 s in the first run). Use the log scale to compare short hybrid runs (~10 s) and the ~120 s graph neighbour search with slow or timed-out current runs. Production uses batches; the emulated batch run below shows that batching can make fragmentation worse.</p>
 </section>
 
 <section id="detection">
@@ -365,14 +373,26 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 
 <section id="tradeoff">
 <h2>Same-face pairs vs. precision: the grouping trade-off</h2>
-<p class="sub">Each point is a measured grouper configuration. Top-right is better: many same-face pairs kept together and few false merges. Hover a point for details. Current PHP HDBSCAN sits far left; hybrid tuned is top-right.</p>
+<p class="sub">Each point is a measured grouper configuration on 100,000 faces (current PHP HDBSCAN: 1,000 and 2,000 subsets). Top-right is better: many same-face pairs kept together and few false merges. Hover a point for details. Current PHP HDBSCAN sits far left; the proposed kNN graph grouper and the tuned hybrid are top-right.</p>
 <div class="pillbar" id="scatter-legend">
   <span class="pill" style="cursor:default"><i class="dot" style="background:#d84343"></i>Current PHP HDBSCAN</span>
-  <span class="pill" style="cursor:default"><i class="dot" style="background:#235b8a"></i>Hybrid active (0.37)</span>
-  <span class="pill" style="cursor:default"><i class="dot" style="background:#16856b"></i>Hybrid tuned (0.45)</span>
+  <span class="pill" style="cursor:default"><i class="dot" style="background:#c27616"></i>Hybrid active (0.37)</span>
+  <span class="pill" style="cursor:default"><i class="dot" style="background:#235b8a"></i>Hybrid tuned (0.45)</span>
+  <span class="pill" style="cursor:default"><i class="dot" style="background:#14755f"></i>kNN graph grouper (0.45)</span>
 </div>
 <div id="pr-scatter" style="border:1px solid #dce5ee;border-radius:12px;padding:8px;background:#fff"></div>
 <p class="callout" id="pr-callout"></p>
+</section>
+
+<section id="solution">
+<h2>Proposed system: kNN graph grouper (experimental)</h2>
+<p class="sub">The hybrid grouper still splits most identities at 100,000 faces. The proposed kNN graph grouper links each face to its top-10 cosine neighbours, keeps edges with similarity ≥ 0.45, groups connected components and leaves components with fewer than 5 faces ungrouped. It has no greedy centroid assignment and no library-size dependent minimum cluster size.</p>
+<div class="cards" id="solution-cards"></div>
+<h3 style="margin:16px 0 4px">Threshold sweep on 100,000 faces (k=10, core_min_size=5)</h3>
+<table class="table mini-table" id="graph-sweep-table"></table>
+<h3 style="margin:16px 0 4px">Core-min-size sweep (threshold 0.45)</h3>
+<table class="table mini-table" id="graph-coremin-table"></table>
+<p class="callout" id="solution-callout"></p>
 </section>
 
 <section id="batch">
@@ -390,12 +410,12 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <table class="table">
 <thead><tr><th>Area</th><th>Status</th><th>What we have</th><th>What is still missing</th></tr></thead>
 <tbody>
-<tr><td>Same-face grouping at 100k</td><td><span class="badge" style="background:#e9f8f3;color:#14755f;border-color:#a8dcd0;margin:0">Measured</span></td><td>100,000 aligned CASIA-WebFace images, 1,650 anonymized identities; same-face pair recall, intact/split/ungrouped identities, precision/F1.</td><td>Real photos with detection/alignment; clean manual labels.</td></tr>
+<tr><td>Same-face grouping at 100k</td><td><span class="badge" style="background:#e9f8f3;color:#14755f;border-color:#a8dcd0;margin:0">Measured</span></td><td>100,000 aligned CASIA-WebFace images, 1,650 anonymized identities; current PHP HDBSCAN (subsets + timeout), hybrid grouper and proposed kNN graph grouper; pair recall/precision/F1, one-group/split/ungrouped identities, threshold and core-min sweeps.</td><td>Real photos with detection/alignment; clean manual labels; independent validation data.</td></tr>
 <tr><td>Detection and alignment</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Partly measured</span></td><td>LFW full-frame: 296/300 embedded; Top-1 98.99%, AUC 0.9914. CFP-FP profile: 137/1,699 detected, 0/1,000 pairs scored. Tight LFW crops: 1/300 detected. WIDER production cut-off recall: 51.4%. Diagnostic padding raises CFP to 1,620/1,699 and crops to 300/300.</td><td>Detection/alignment at 100k scale on real user photos; detector fix for profiles/tight crops/hard faces.</td></tr>
 <tr><td>Production batch/incremental workflow</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Partly measured</span></td><td>Emulated around real PHP HDBSCAN on 296 LFW faces: 64.53% noise, 29.79% same-face pair recall, 25 clusters for 62 identities.</td><td>100k batch run; actual taskprocessing queue, DB mappers, ACL scoping.</td></tr>
 <tr><td>Nextcloud server end-to-end</td><td><span class="badge" style="background:#fff0f0;color:#b52d2d;border-color:#f0b8b8;margin:0">Not measured</span></td><td>Only core PHP HDBSCAN and an emulated wrapper are exercised by the suite.</td><td>Real server, database, API, queue, user feedback constraints (must-link / cannot-link), memory and timing limits.</td></tr>
 <tr><td>Labels and domain bias</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Caveat</span></td><td>CASIA-WebFace labels and LFW sample are documented; all results use only relative comparisons.</td><td>Clean manual labels and representative private photo collections.</td></tr>
-<tr><td>Hardware and tuning</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Limited</span></td><td>CPU-only host; active 0.37 vs tuned 0.45 compared on full 100k; tuned still splits 79.52% of identities.</td><td>Target hardware/GPU runs and better sub-group merge/refinement tuning.</td></tr>
+<tr><td>Hardware and tuning</td><td><span class="badge" style="background:#fff7e8;color:#a56610;border-color:#f0d09a;margin:0">Limited</span></td><td>CPU-only host; hybrid (0.37 and 0.45) and kNN graph grouper compared on full 100k; graph still splits 19.70% of identities, leaves 4.70% ungrouped and its parameters were tuned on the same benchmark (in-sample); exact top-10 neighbour search ~120 s.</td><td>Target hardware/GPU runs, independent validation and an end-to-end Nextcloud test.</td></tr>
 </tbody>
 </table>
 </section>
@@ -419,11 +439,11 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
     <div class="step"><div class="n">4</div><div><b>No scaling to 100,000</b><span>One single pass of the real PHP HDBSCAN needs over 120 seconds on 100,000 faces and aborts. Already 2,000 faces need ~17 seconds.</span></div></div>
   </div>
   <div>
-    <h3>How to improve it clearly</h3>
-    <div class="step"><div class="n">1</div><div><b>Hybrid grouper instead of PHP HDBSCAN</b><span>On the same 2,000 images, “same faces kept together” rises from 30.06% to 89.65%, noise falls from 87.15% to 0%, and 89.02% of identities stay intact (instead of 1.44%).</span></div></div>
-    <div class="step"><div class="n">2</div><div><b>Calibrate the threshold</b><span>The active hybrid threshold 0.37 creates many false merges on 100,000 images (precision 76.58%). With 0.45, precision rises to 99.29% and F1 to 0.9463 — while still keeping 90.39% of same-face pairs together.</span></div></div>
-    <div class="step"><div class="n">3</div><div><b>Reduce the remaining splits</b><span>Even with 0.45, 79.52% of identities on 100,000 images are still split across multiple groups. The next step is better merging of sub-groups without mixing identities.</span></div></div>
-    <div class="step"><div class="n">4</div><div><b>Measure the right metrics over time</b><span>The evaluation now counts what matters: same-face pairs kept together, intact identities, splits and ungrouped faces — anonymized and reproducible.</span></div></div>
+    <h3>Measured improvement paths</h3>
+    <div class="step"><div class="n">1</div><div><b>Hybrid grouper on small samples</b><span>On the same 2,000 images, “same faces kept together” rises from 30.06% to 89.65%, noise falls from 87.15% to 0%, and 89.02% of identities stay intact (instead of 1.44%).</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>At 100,000 faces the hybrid still splits identities</b><span>The active hybrid threshold 0.37 creates many false merges on 100,000 images (precision 76.58%). With 0.45, precision rises to 99.29% and F1 to 0.9463, but 79.52% of identities are still split across multiple groups.</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>Proposed kNN graph grouper reduces duplicate groups</b><span>On 100,000 faces it creates 1,667 groups for 1,650 identities (1.01 per identity), keeps 92.08% of same-face pairs at 99.01% precision, puts 80.06% of identities in one assigned group (noise allowed) and reduces split identities to 19.70% (4.70% of faces ungrouped). 21.15% of identities are fully intact with no noise.</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>Next step: validate and decide</b><span>The graph grouper is experimental, not production code; threshold, k and core_min_size were tuned on the same benchmark, exact top-10 neighbour search takes ~120 s on this CPU host, and 298 mixed-identity clusters remain. An end-to-end Nextcloud test and an independent validation set are still needed.</span></div></div>
   </div>
 </div>
 </section>
@@ -431,13 +451,13 @@ footer{color:var(--muted);font-size:.78rem;max-width:1160px;margin:0 auto;paddin
 <section id="table">
 <h2>All key numbers at a glance</h2>
 <table class="table">
-<thead><tr><th>Method</th><th>Same-face pairs kept together</th><th>Intact identities</th><th>Split into 2+ groups</th><th>Ungrouped</th><th>Precision</th><th>F1</th></tr></thead>
+<thead><tr><th>Method</th><th>Groups</th><th>Pairs kept</th><th>One assigned group (noise allowed)</th><th>Fully intact (no noise)</th><th>Split into 2+ groups</th><th>Ungrouped</th><th>Precision</th><th>F1</th></tr></thead>
 <tbody id="summary-table"></tbody>
 </table>
-<p class="note">Important caveat: The 100k benchmark uses already aligned 112×112 faces; detection and alignment are excluded. CASIA-WebFace labels are web-collected and may contain errors. The numbers are therefore not a guarantee of production accuracy, but they clearly show the relative difference between the groupers. All identities are anonymized (`subject_XXXX`). This is a grouping-only benchmark, not an end-to-end production test.</p>
+<p class="note">Important caveat: The 100k benchmark uses already aligned 112×112 faces; detection and alignment are excluded. CASIA-WebFace labels are web-collected and may contain errors. The numbers are therefore not a guarantee of production accuracy, but they clearly show the relative difference between the groupers. All identities are anonymized (`subject_XXXX`). This is a grouping-only benchmark, not an end-to-end production test. The kNN graph grouper used core_min_size=5, which suits this 100k set; on the small n=300/1,000/2,000 subsets it leaves most faces ungrouped, so those rows are not directly comparable to the 100k tuning (small libraries need a smaller fixed value such as 2–3, see the core-min sweep).</p>
 </section>
 
-<footer>Sources: <code>evaluation/results/large_face_grouping_100k/REPORT.md</code>, <code>evaluation/results/lfw_fair_comparison_redo2026/REPORT.md</code>, <code>evaluation/results/lfw_full_frame_clustering_redo2026/REPORT.md</code>. Interactive and dependency-free, generated by <code>scripts/build_grouping_story.py</code>.</footer>
+<footer>Sources: <code>evaluation/results/large_face_grouping_100k_solution/REPORT.md</code>, <code>evaluation/results/large_face_grouping_100k/REPORT.md</code>, <code>evaluation/results/lfw_fair_comparison_redo2026/REPORT.md</code>, <code>evaluation/results/lfw_full_frame_clustering_redo2026/REPORT.md</code>. Interactive and dependency-free, generated by <code>scripts/build_grouping_story.py</code>.</footer>
 </main>
 <div class="tip" id="tip"></div>
 <script>
@@ -446,18 +466,20 @@ const DATA = __DATA__;
 const fmtPct = v => (v === null || v === undefined) ? 'n/a' : (v * 100).toFixed(1) + '%';
 const fmtNum = v => (v === null || v === undefined) ? 'n/a' : Number(v).toFixed(4);
 const labels = {
-  current: 'Current: PHP HDBSCAN',
+  current: 'Current: PHP HDBSCAN (n=2,000)',
   activeSame: 'Hybrid active (same n=2,000)',
   tunedSame: 'Hybrid tuned (same n=2,000)',
   activeFull: 'Hybrid active (100,000)',
-  tunedFull: 'Hybrid tuned (100,000)'
+  tunedFull: 'Hybrid tuned (100,000)',
+  graphFull: 'kNN graph grouper 0.45 (100,000)'
 };
 const tips = {
   current: 'Current Recognize production algorithm (PHP HDBSCAN, min_cluster_separation=0.7, max_edge_length=1.0) on a random fixed subset of 2,000 faces.',
   activeSame: 'SchBenedikt/face hybrid grouper with current local settings 0.37 / 0.05 on exactly the same 2,000 faces.',
   tunedSame: 'Hybrid grouper with tuned threshold 0.45 / 0.05 on exactly the same 2,000 faces.',
   activeFull: 'Hybrid active 0.37 / 0.05 on all 100,000 faces. Low noise, but false merges (precision 76.58%).',
-  tunedFull: 'Hybrid tuned 0.45 / 0.05 on all 100,000 faces. Clearly fewer false merges (precision 99.29%).'
+  tunedFull: 'Hybrid tuned 0.45 / 0.05 on all 100,000 faces. Clearly fewer false merges (precision 99.29%), but 79.52% of identities split.',
+  graphFull: 'Proposed experimental kNN graph grouper (top-10 cosine neighbours, edge >= 0.45, components <5 faces ungrouped) on all 100,000 faces: 1,667 groups (1.01 per identity), precision 99.01%, 80.06% identities with one assigned group, 19.70% split, 4.70% ungrouped.'
 };
 
 const cur = DATA.large.current_subsets.find(r => r.points === 2000);
@@ -466,20 +488,22 @@ const rowsFor = () => ({
   activeSame: cur.hybrid_active_same_subset,
   tunedSame: cur.hybrid_tuned_same_subset,
   activeFull: DATA.large.hybrid_active_full,
-  tunedFull: DATA.large.hybrid_tuned_full
+  tunedFull: DATA.large.hybrid_tuned_full,
+  graphFull: DATA.large.graph_full
 });
 const rows = rowsFor();
 const metrics = {
   recall: {label:'Same-face pairs kept together', key:'same_identity_pair_recall', better:'higher', desc:'Share of all pairs of two images of the same person that land in the same group.'},
-  intact: {label:'Identities in exactly one group', key:'identities_intact_single_group_rate', better:'higher', desc:'Share of people whose faces are all in exactly one group.'},
+  oneGroup: {label:'Identities with one assigned group (noise allowed)', key:'identities_one_assigned_group_rate', better:'higher', desc:'Share of people whose assigned faces are all in exactly one group; ungrouped faces are allowed.'},
+  intact: {label:'Identities fully intact (no noise)', key:'identities_intact_single_group_rate', better:'higher', desc:'Share of people whose faces are all assigned to exactly one group with no ungrouped faces.'},
   noise: {label:'Faces ungrouped (noise)', key:'noise_rate', better:'lower', desc:'Share of faces that the algorithm does not assign to any group.'},
   precision: {label:'Pairwise precision', key:'pairwise_precision', better:'higher', desc:'Share of merged pairs that are really the same person.'},
   f1: {label:'Pairwise F1', key:'pairwise_f1', better:'higher', desc:'Combination of precision and recall for grouping.'},
   split: {label:'Identities split into 2+ groups', key:'identities_split_into_multiple_groups_rate', better:'lower', desc:'Share of people split across multiple groups.'}
 };
 let activeMetric = 'recall';
-const colors = {current:'bad', activeSame:'', tunedSame:'good', activeFull:'', tunedFull:'good'};
-const order = ['current','activeSame','tunedSame','activeFull','tunedFull'];
+const colors = {current:'bad', activeSame:'warn', tunedSame:'', activeFull:'warn', tunedFull:'', graphFull:'good'};
+const order = ['current','activeSame','tunedSame','activeFull','tunedFull','graphFull'];
 
 function buildPills(el, entries, active, onPick) {
   el.innerHTML = '';
@@ -513,10 +537,9 @@ function renderMetric() {
     const v = rows[key] ? rows[key][m.key] : null;
     el.appendChild(barRow(labels[key], v, colors[key], `${labels[key]}: ${fmtPct(v)} · ${m.desc}`));
   });
-  const curV = rows.current[m.key], bestV = rows.tunedSame[m.key];
-  const diff = (curV === null || bestV === null) ? 'n/a' : ((bestV - curV) * 100).toFixed(1) + ' percentage points';
+  const curV = rows.current[m.key], graphV = rows.graphFull[m.key];
   const verb = m.better === 'higher' ? 'higher is better' : 'lower is better';
-  document.getElementById('metric-callout').textContent = `${m.label}: ${verb}. Difference between current (n=2,000) and hybrid tuned on the same 2,000 images: ${diff}. On all 100,000 images, the current algorithm stays in timeout.`;
+  document.getElementById('metric-callout').textContent = `${m.label}: ${verb}. Current PHP HDBSCAN (n=2,000): ${fmtPct(curV)}. kNN graph grouper (n=100,000): ${fmtPct(graphV)}. Hybrid tuned (n=100,000): ${fmtPct(rows.tunedFull[m.key])}. Current PHP HDBSCAN times out on all 100,000 faces.`;
 }
 
 buildPills(document.getElementById('metric-pills'),
@@ -529,7 +552,9 @@ renderMetric();
 const waffleSets = {
   current: {title:'Current: PHP HDBSCAN (n=2,000)', row: cur},
   activeSame: {title:'Hybrid active 0.37 (same n=2,000)', row: cur.hybrid_active_same_subset},
-  tunedSame: {title:'Hybrid tuned 0.45 (same n=2,000)', row: cur.hybrid_tuned_same_subset}
+  tunedSame: {title:'Hybrid tuned 0.45 (same n=2,000)', row: cur.hybrid_tuned_same_subset},
+  tunedFull: {title:'Hybrid tuned 0.45 (n=100,000)', row: DATA.large.hybrid_tuned_full},
+  graphFull: {title:'kNN graph grouper 0.45 (n=100,000)', row: DATA.large.graph_full}
 };
 let activeWaffle = 'current';
 function renderWaffle() {
@@ -564,7 +589,8 @@ function renderWaffle() {
   document.getElementById('waffle-legend').innerHTML = `
     <div class="big-number">${fmtPct(intact/total)}</div>
     <p><b>${intact} of ${total}</b> identities stay in exactly one group.</p>
-    <p><span class="dot" style="background:#16856b"></span> Intact: ${intact}</p>
+    <p><span class="dot" style="background:#16856b"></span> Fully intact (all faces in one group, no noise): ${intact}</p>
+    <p><span class="dot" style="background:#4c78a8"></span> One assigned group (noise allowed): ${fmtPct(r.identities_one_assigned_group_rate)}</p>
     <p><span class="dot" style="background:#e08a1e"></span> Split into 2+ groups: ${split}</p>
     <p><span class="dot" style="background:#d84343"></span> Contains ungrouped faces: ${ungrouped} (all faces ungrouped: ${allUngrouped})</p>
     <p style="color:#5a6b7f;font-size:.8rem">Each square stands for about 1% of the ${total} identities.</p>`;
@@ -608,33 +634,32 @@ renderLfw();
 
 // Summary table
 const summaryRows = [
-  ['Current · PHP HDBSCAN · n=300', cur, true],
+  ['Current · PHP HDBSCAN · n=300', DATA.large.current_subsets.find(r=>r.points===300)],
   ['Current · PHP HDBSCAN · n=1,000', DATA.large.current_subsets.find(r=>r.points===1000)],
   ['Current · PHP HDBSCAN · n=2,000', cur],
   ['Hybrid active · 0.37 · n=2,000', cur.hybrid_active_same_subset],
   ['Hybrid tuned · 0.45 · n=2,000', cur.hybrid_tuned_same_subset],
   ['Hybrid active · 0.37 · n=100,000', DATA.large.hybrid_active_full],
-  ['Hybrid tuned · 0.45 · n=100,000', DATA.large.hybrid_tuned_full]
+  ['Hybrid tuned · 0.45 · n=100,000', DATA.large.hybrid_tuned_full],
+  ['kNN graph 0.45 · n=2,000 (core_min=5)', cur.graph_same_subset],
+  ['kNN graph 0.45 · n=100,000', DATA.large.graph_full]
 ];
-// fix n=300 row from actual data
-summaryRows[0][1] = DATA.large.current_subsets.find(r=>r.points===300);
 const tbody = document.getElementById('summary-table');
 summaryRows.forEach(([label, r]) => {
   if (!r) return;
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${label}</td><td>${fmtPct(r.same_identity_pair_recall)}</td><td>${r.identities_intact_single_group}/${r.identities} (${fmtPct(r.identities_intact_single_group_rate)})</td><td>${fmtPct(r.identities_split_into_multiple_groups_rate)}</td><td>${fmtPct(r.noise_rate)}</td><td>${fmtPct(r.pairwise_precision)}</td><td>${fmtNum(r.pairwise_f1)}</td>`;
+  tr.innerHTML = `<td>${label}</td><td>${(r.predicted_clusters_excluding_noise ?? 0).toLocaleString('en-US')}</td><td>${fmtPct(r.same_identity_pair_recall)}</td><td>${fmtPct(r.identities_one_assigned_group_rate)}</td><td>${fmtPct(r.identities_intact_single_group_rate)}</td><td>${fmtPct(r.identities_split_into_multiple_groups_rate)}</td><td>${fmtPct(r.noise_rate)}</td><td>${fmtPct(r.pairwise_precision)}</td><td>${fmtNum(r.pairwise_f1)}</td>`;
   tbody.appendChild(tr);
 });
 
 // Precision-recall scatter (measured official points)
 function renderScatter() {
   const pts = [
-    {label:'Current n=1,000', x: DATA.large.current_subsets.find(r=>r.points===1000), color:'#d84343', tip:'Current PHP HDBSCAN on n=1,000: 33.6% same-face pairs kept, 98.83% precision, 89.00% noise.'},
-    {label:'Current n=2,000', x: cur, color:'#d84343', tip:'Current PHP HDBSCAN on n=2,000: 30.06% same-face pairs kept, 99.54% precision, 87.15% noise.'},
-    {label:'Hybrid active · same 2k', x: cur.hybrid_active_same_subset, color:'#235b8a', tip:'Hybrid active 0.37 on same 2,000: 89.65% same-face pairs kept, 98.63% precision, 0% noise.'},
-    {label:'Hybrid tuned · same 2k', x: cur.hybrid_tuned_same_subset, color:'#16856b', tip:'Hybrid tuned 0.45 on same 2,000: 83.97% same-face pairs kept, 99.59% precision, 0% noise.'},
-    {label:'Hybrid active · 100k', x: DATA.large.hybrid_active_full, color:'#235b8a', tip:'Hybrid active 0.37 on full 100,000: 92.68% same-face pairs kept, 76.58% precision (false-merge chains).'},
-    {label:'Hybrid tuned · 100k', x: DATA.large.hybrid_tuned_full, color:'#16856b', tip:'Hybrid tuned 0.45 on full 100,000: 90.39% same-face pairs kept, 99.29% precision, F1 0.9463; still 79.52% identities split.'}
+    {label:'Current n=1,000', x: DATA.large.current_subsets.find(r=>r.points===1000), color:'#d84343', anchor:'start', dx:11, dy:8, tip:'Current PHP HDBSCAN on n=1,000: 33.60% same-face pairs kept, 98.83% precision, 89.00% noise.'},
+    {label:'Current n=2,000', x: cur, color:'#d84343', anchor:'start', dx:11, dy:-8, tip:'Current PHP HDBSCAN on n=2,000: 30.06% same-face pairs kept, 99.54% precision, 87.15% noise, 4.10% identities with one assigned group.'},
+    {label:'Hybrid active · 100k', x: DATA.large.hybrid_active_full, color:'#c27616', anchor:'end', dx:-11, dy:4, tip:'Hybrid active 0.37 on full 100,000: 92.68% same-face pairs kept, 76.58% precision (false-merge chains), 73.82% identities split.'},
+    {label:'Hybrid tuned · 100k', x: DATA.large.hybrid_tuned_full, color:'#235b8a', anchor:'end', dx:-11, dy:-8, tip:'Hybrid tuned 0.45 on full 100,000: 90.39% same-face pairs kept, 99.29% precision, F1 0.9463; still 79.52% identities split.'},
+    {label:'kNN graph grouper · 100k', x: DATA.large.graph_full, color:'#14755f', anchor:'end', dx:-11, dy:16, tip:'Proposed kNN graph grouper 0.45 on full 100,000: 92.08% same-face pairs kept, 99.01% precision, F1 0.9542, 80.06% identities with one assigned group, 19.70% split, 4.70% noise.'}
   ].filter(p => p.x && p.x.pairwise_precision !== null && p.x.pairwise_precision !== undefined);
   const W=760,H=360,padL=58,padR=22,padT=22,padB=50;
   const sx = v => padL + v*(W-padL-padR);
@@ -648,10 +673,7 @@ function renderScatter() {
   pts.forEach((p,i) => {
     const x=sx(p.x.same_identity_pair_recall), y=sy(p.x.pairwise_precision);
     svg += `<circle class="pr-dot" data-tip="${p.tip}" cx="${x}" cy="${y}" r="8" fill="${p.color}" stroke="#fff" stroke-width="2" style="cursor:pointer"/>`;
-    const anchor = (p.label.includes('100k') && p.label.includes('Hybrid active')) ? 'end' : 'start';
-    const dx = anchor === 'end' ? -11 : 11;
-    const dy = (p.label.includes('current n=1')) ? -9 : (p.label.includes('Hybrid tuned · same') ? 16 : 4);
-    svg += `<text x="${x+dx}" y="${y+dy}" text-anchor="${anchor}" font-size="10.5" fill="#132235">${p.label}</text>`;
+    svg += `<text x="${x+p.dx}" y="${y+p.dy}" text-anchor="${p.anchor}" font-size="10.5" fill="#132235">${p.label}</text>`;
   });
   svg += `</svg>`;
   const container = document.getElementById('pr-scatter');
@@ -660,7 +682,7 @@ function renderScatter() {
     dot.addEventListener('mousemove', e => showTip(e, dot.dataset.tip));
     dot.addEventListener('mouseleave', hideTip);
   });
-  document.getElementById('pr-callout').textContent = 'Current PHP HDBSCAN stays near 30% same-face pairs kept even on small subsets. Hybrid tuned keeps ~84–90% of same-face pairs and stays above 99% precision on both 2,000 and 100,000 images; the active 0.37 setting on 100k drops to 76.58% precision because of false-merge chains.';
+  document.getElementById('pr-callout').textContent = 'Current PHP HDBSCAN stays near 30% same-face pairs kept on small subsets and times out at 100,000. Hybrid tuned reaches 99.29% precision and 90.39% pairs kept at 100k but splits 79.52% of identities. The proposed kNN graph grouper keeps 92.08% of pairs at 99.01% precision and reduces splits to 19.70% (4.70% ungrouped), in an experimental grouping-only evaluation.';
 }
 renderScatter();
 
@@ -694,7 +716,7 @@ function renderScaling() {
     el.appendChild(row);
   });
   const timeoutRow = document.createElement('div'); timeoutRow.className = 'bar-row';
-  const timeoutSec = (DATA.large.current_full.runtime && DATA.large.current_full.runtime.wall_seconds) || 167;
+  const timeoutSec = (DATA.large.current_full.runtime && DATA.large.current_full.runtime.wall_seconds) || 138;
   timeoutRow.innerHTML = `<div class="bar-label">Current · n=100,000 <small>Timeout (limit 120 s)</small></div><div class="bar-track"><div class="bar-fill bad"></div></div><div class="bar-val">~${timeoutSec.toFixed(0)} s</div>`;
   const tf = timeoutRow.querySelector('.bar-fill');
   requestAnimationFrame(() => tf.style.width = widthFor(timeoutSec) + '%');
@@ -709,6 +731,14 @@ function renderScaling() {
   hybridRow.addEventListener('mousemove', e => showTip(e, `Hybrid grouper on all 100,000 faces: ${hSec.toFixed(1)} s, ${fmtPct(DATA.large.hybrid_tuned_full.same_identity_pair_recall)} same-face pairs kept together, precision ${fmtPct(DATA.large.hybrid_tuned_full.pairwise_precision)}.`));
   hybridRow.addEventListener('mouseleave', hideTip);
   el.appendChild(hybridRow);
+  const graphRow = document.createElement('div'); graphRow.className = 'bar-row';
+  const gSec = (DATA.large.graph_full.runtime && DATA.large.graph_full.runtime.wall_seconds) || 0;
+  graphRow.innerHTML = `<div class="bar-label">kNN graph grouper · n=100,000 <small>exact top-10 neighbour search, CPU</small></div><div class="bar-track"><div class="bar-fill good"></div></div><div class="bar-val">${gSec.toFixed(1)} s</div>`;
+  const gf = graphRow.querySelector('.bar-fill');
+  requestAnimationFrame(() => gf.style.width = widthFor(gSec) + '%');
+  graphRow.addEventListener('mousemove', e => showTip(e, `Proposed kNN graph grouper on all 100,000 faces: ${gSec.toFixed(1)} s for exact top-10 neighbour search (graph construction and components under a second), ${fmtPct(DATA.large.graph_full.same_identity_pair_recall)} same-face pairs kept together, precision ${fmtPct(DATA.large.graph_full.pairwise_precision)}.`));
+  graphRow.addEventListener('mouseleave', hideTip);
+  el.appendChild(graphRow);
 }
 buildPills(document.getElementById('scale-pills'), [['linear','Linear scale'],['log','Log scale']], scaleMode, key => { scaleMode = key; renderScaling(); });
 renderScaling();
@@ -764,6 +794,22 @@ function renderBatches() {
 }
 renderBatches();
 
+// Proposed kNN graph grouper
+function renderSolution() {
+  const g = DATA.large.graph_full;
+  document.getElementById('solution-cards').innerHTML = `
+    <div class="card good"><div class="num">${g.predicted_clusters_excluding_noise.toLocaleString('en-US')}</div><div class="lbl">Groups for ${g.identities.toLocaleString('en-US')} true identities (${Number(g.clusters_per_identity).toFixed(2)} per identity)</div><div class="tiny">Hybrid tuned: 6,692 groups (4.06 per identity); current PHP HDBSCAN: timeout at 100k.</div></div>
+    <div class="card good"><div class="num">${fmtPct(g.identities_one_assigned_group_rate)}</div><div class="lbl">Identities with one assigned group (noise allowed)</div><div class="tiny">Fully intact (no noise): ${fmtPct(g.identities_intact_single_group_rate)}. Split into 2+ groups: ${fmtPct(g.identities_split_into_multiple_groups_rate)}.</div></div>
+    <div class="card good"><div class="num">${fmtPct(g.pairwise_precision)}</div><div class="lbl">Pairwise precision</div><div class="tiny">${fmtPct(g.same_identity_pair_recall)} of same-face pairs kept; pairwise F1 ${fmtNum(g.pairwise_f1)}.</div></div>
+    <div class="card"><div class="num">${fmtPct(g.noise_rate)}</div><div class="lbl">Faces left ungrouped (noise)</div><div class="tiny">${g.false_merge_clusters} mixed-identity clusters (${Number(g.false_merge_faces).toLocaleString('en-US')} faces) remain. Exact top-10 neighbour search took ~${Number((g.runtime||{}).wall_seconds||0).toFixed(0)} s on CPU.</div></div>`;
+  document.getElementById('graph-sweep-table').innerHTML = `<thead><tr><th>Threshold</th><th>Groups</th><th>Pairs kept</th><th>Precision</th><th>F1</th><th>One group</th><th>Fully intact</th><th>Split 2+</th><th>Noise</th><th>Mixed clusters</th></tr></thead><tbody>` +
+    DATA.large.graph_sweep.map(r => `<tr${Math.abs((r.parameters||{}).threshold - 0.45) < 1e-9 ? ' style="font-weight:650"' : ''}><td>${Number((r.parameters||{}).threshold).toFixed(2)}</td><td>${r.predicted_clusters_excluding_noise.toLocaleString('en-US')}</td><td>${fmtPct(r.same_identity_pair_recall)}</td><td>${fmtPct(r.pairwise_precision)}</td><td>${fmtNum(r.pairwise_f1)}</td><td>${fmtPct(r.identities_one_assigned_group_rate)}</td><td>${fmtPct(r.identities_intact_single_group_rate)}</td><td>${fmtPct(r.identities_split_into_multiple_groups_rate)}</td><td>${fmtPct(r.noise_rate)}</td><td>${r.false_merge_clusters}</td></tr>`).join('') + `</tbody>`;
+  document.getElementById('graph-coremin-table').innerHTML = `<thead><tr><th>core_min_size</th><th>Groups</th><th>Pairs kept</th><th>Precision</th><th>One group</th><th>Split 2+</th><th>Noise</th></tr></thead><tbody>` +
+    DATA.large.graph_core_min_sweep.map(r => `<tr${(r.parameters||{}).core_min_size === 5 ? ' style="font-weight:650"' : ''}><td>${(r.parameters||{}).core_min_size}</td><td>${r.predicted_clusters_excluding_noise.toLocaleString('en-US')}</td><td>${fmtPct(r.same_identity_pair_recall)}</td><td>${fmtPct(r.pairwise_precision)}</td><td>${fmtPct(r.identities_one_assigned_group_rate)}</td><td>${fmtPct(r.identities_split_into_multiple_groups_rate)}</td><td>${fmtPct(r.noise_rate)}</td></tr>`).join('') + `</tbody>`;
+  document.getElementById('solution-callout').textContent = `Experimental kNN graph grouper, not production code. Threshold, k and core_min_size were tuned on this same 100k benchmark (in-sample). core_min_size=5 suits this 100k set; small libraries with few photos per person need a smaller fixed value such as 2–3 (measured above; with core_min_size=5 the n=300/1,000/2,000 subsets leave most faces ungrouped). About 64% of the 4.70% ungrouped faces have no same-identity face among their top-30 neighbours, so many are likely extreme or label-noisy faces. No detection/alignment, batching or Nextcloud end-to-end test is included.`;
+}
+renderSolution();
+
 // Tooltip helper
 const tipEl = document.getElementById('tip');
 function showTip(e, text) {
@@ -775,7 +821,7 @@ function showTip(e, text) {
 function hideTip(){ tipEl.style.opacity = 0; }
 
 // Hero callout
-document.getElementById('hero-callout').textContent = 'In short: the current grouper detects most faces but does not assign them to groups. On the same 2,000 images, the hybrid grouper improves “in one group” from 1.44% to 89.02% and lowers noise from 87.15% to 0%.';
+document.getElementById('hero-callout').textContent = 'In short: the current grouper detects most faces but does not assign them to groups and times out on 100,000 faces. On the same 2,000 images, the hybrid grouper improves “fully intact” from 1.44% to 82.37% and lowers noise from 87.15% to 0%. On 100,000 faces, the hybrid still splits 79.52% of identities, while the proposed kNN graph grouper puts 80.06% of identities in one assigned group (noise allowed) with 99.01% precision and splits 19.70% (experimental, grouping-only).';
 </script>
 </body>
 </html>

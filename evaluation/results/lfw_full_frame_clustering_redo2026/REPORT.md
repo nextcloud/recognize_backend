@@ -1,5 +1,7 @@
 # Face clustering evaluation: `lfw_full_frame_clustering_redo2026`
 
+> Note: this report documents the 296-face LFW clustering and emulated batch run. The large 100,000-face grouping results and the proposed experimental kNN graph grouper are in [`large_face_grouping_100k_solution/REPORT.md`](../large_face_grouping_100k_solution/REPORT.md) and [`face_evaluation_problems_overview.md`](../face_evaluation_problems_overview.md); the numbers in this report are unchanged.
+
 - Generated (UTC): 2026-12-19T19:07:31.188150+00:00
 - Points: 296 (62 true identities)
 - Ownership note: `recognize_backend` performs face detection and embedding only; the clustering algorithm evaluated here is the Nextcloud Recognize app's PHP `OCA\Recognize\Clustering\HDBSCAN` core.

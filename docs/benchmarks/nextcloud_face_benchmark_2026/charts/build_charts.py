@@ -47,6 +47,15 @@ def pct(value: float | None) -> float:
     return 100.0 * float(value or 0.0)
 
 
+def assigned_rate(data: dict) -> float:
+    total = float(data.get("source_images") or data.get("labelled_detections") or 0)
+    return float(data.get("assigned_detections") or 0) / total if total else 0.0
+
+
+def unassigned_rate(data: dict) -> float:
+    return 1.0 - assigned_rate(data)
+
+
 def style_axis(ax, grid_axis: str = "x") -> None:
     ax.set_facecolor(CARD)
     ax.spines[["top", "right", "left"]].set_visible(False)
@@ -100,9 +109,9 @@ def build_headline(old: dict, old_auto: dict, new: dict) -> None:
     cards = [
         (
             "Ungrouped main faces",
-            f"{pct(old['ungrouped_rate']):.1f}%",
-            f"{pct(new['ungrouped_rate']):.1f}%",
-            f"{pct(new['ungrouped_rate']) - pct(old['ungrouped_rate']):+.1f} pp",
+            f"{pct(unassigned_rate(old)):.1f}%",
+            f"{pct(unassigned_rate(new)):.1f}%",
+            f"{pct(unassigned_rate(new)) - pct(unassigned_rate(old)):+.1f} pp",
         ),
         (
             "Identities fully intact",
@@ -141,8 +150,8 @@ def build_headline(old: dict, old_auto: dict, new: dict) -> None:
     ax = fig.add_axes([0.185, 0.14, 0.335, 0.47])
     style_axis(ax)
     metrics = [
-        ("Main faces assigned ↑", lambda d: d["assigned_detections"] / d["labelled_detections"]),
-        ("Main faces ungrouped ↓", lambda d: d["ungrouped_rate"]),
+        ("Main faces assigned ↑", assigned_rate),
+        ("Main faces ungrouped ↓", unassigned_rate),
         ("Identities fully intact ↑", lambda d: d["identities_fully_intact_rate"]),
         ("Identities all noise ↓", lambda d: d["identities_all_noise_rate"]),
     ]
@@ -295,7 +304,7 @@ def build_identity_sizes(old: dict, old_auto: dict, new: dict) -> None:
     footer(
         fig,
         "Old system: 0 of 200 two-photo and 0 of 190 three-photo identities got a group in both runs. "
-        "New: all 1,383 main faces assigned; 9 of 85 four-to-eight-photo identities split.",
+        "New: 1,380 of 1,383 main faces assigned; 2 extreme close-ups missed; 9 of 85 four-to-eight-photo identities split.",
     )
     fig.savefig(OUT / "02_identity_size_outcomes.png", dpi=160, facecolor=BG)
     plt.close(fig)
@@ -337,10 +346,12 @@ def build_pairwise(old: dict, old_auto: dict, new: dict) -> None:
     ax.tick_params(axis="x", length=0)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=3, frameon=False, fontsize=8.4)
 
+    old_total = old["pairwise_noise_as_singletons"]["true_same_identity_pairs"]
+    new_total = new["pairwise_noise_as_singletons"]["true_same_identity_pairs"]
     fig.text(
         0.57,
         0.865,
-        "2) Same-identity pairs out of 1,620",
+        f"2) Same-identity pairs (old: {old_total:,} · new: {new_total:,})",
         fontsize=13,
         fontweight="bold",
         color=INK,
@@ -348,19 +359,20 @@ def build_pairwise(old: dict, old_auto: dict, new: dict) -> None:
     )
     ax2 = fig.add_axes([0.70, 0.17, 0.26, 0.58])
     style_axis(ax2)
-    total = old["pairwise_noise_as_singletons"]["true_same_identity_pairs"]
+    total = max(old_total, new_total)
     y_positions = [2, 1, 0]
     for (name, data), ypos, color in zip(series, y_positions, colors):
         block = data["pairwise_noise_as_singletons"]
         tp = block["tp_pairs"]
         fn = block["fn_pairs"]
+        block_total = block["true_same_identity_pairs"]
         ax2.barh(ypos, tp, height=0.55, color=color, edgecolor="white", linewidth=0.8)
         ax2.barh(ypos, fn, left=tp, height=0.55, color=LOST, edgecolor="white", linewidth=0.8)
         ax2.text(tp / 2, ypos, f"{tp:,} kept", va="center", ha="center", fontsize=8.5, color="white", fontweight="bold")
         if fn > 100:
             ax2.text(tp + fn / 2, ypos, f"{fn:,} lost", va="center", ha="center", fontsize=8.8, color=INK)
         else:
-            ax2.text(total + 20, ypos, f"{fn} lost", va="center", ha="left", fontsize=8.6, color=MUTED)
+            ax2.text(block_total + 20, ypos, f"{fn} lost", va="center", ha="left", fontsize=8.6, color=MUTED)
     ax2.set_yticks(y_positions)
     ax2.set_yticklabels([s[0] for s in series], fontsize=9.0, color=INK)
     ax2.tick_params(axis="y", length=0)
@@ -372,8 +384,8 @@ def build_pairwise(old: dict, old_auto: dict, new: dict) -> None:
     fig.text(
         0.065,
         0.095,
-        "False-positive pairs (wrong merges): 0 in all runs. "
-        "New run loses 53 of 1,620 same-identity pairs because 9 identities are split into two groups.",
+        f"False-positive pairs (wrong merges): 0 in all runs. New run: 1,381 of 1,383 main faces detected ({new_total:,} true pairs), "
+        f"{new['pairwise_noise_as_singletons']['tp_pairs']:,} kept, {new['pairwise_noise_as_singletons']['fn_pairs']} lost because 9 identities are split into two groups.",
         fontsize=8.8,
         color=MUTED,
         va="top",
@@ -425,11 +437,12 @@ def build_cluster_sizes(old: dict, old_auto: dict, new: dict) -> None:
     ax.set_ylim(0, max_value * 1.18)
     ax.legend(loc="upper right", frameon=False, fontsize=9.0)
 
+    new_dist = new["cluster_size_distribution"]
     fig.text(
         0.065,
         0.095,
-        "Old HDBSCAN cannot form clusters below 4–5 faces. New grouping creates 213 two-face and 194 three-face clusters,\n"
-        "matching the 200 two-photo and 190 three-photo identities. New DB total: 486 clusters (484 with main faces + 2 extra-only).",
+        f"Old HDBSCAN cannot form clusters below 4–5 faces. New grouping creates {new_dist.get('2', 0)} two-face and {new_dist.get('3', 0)} three-face clusters,\n"
+        f"matching the 200 two-photo and 190 three-photo identities except 2 extreme close-up faces undetected (one 2-photo identity all noise). New DB total: {new['clusters_created'] + 1} clusters ({new['clusters_created']} with main faces + 1 extra-only).",
         fontsize=8.6,
         color=MUTED,
         va="top",
@@ -475,8 +488,14 @@ def build_detections(old: dict, old_auto: dict, new: dict) -> None:
     ax.set_xlabel("Detections", fontsize=9.5, color=MUTED)
     ax.legend(
         handles=[
-            Patch(facecolor=NEW, label="Main benchmark faces (1,383)"),
-            Patch(facecolor="#D89B2E", label="Extra unlabelled detections (7 / 7 / 27)"),
+            Patch(
+                facecolor=NEW,
+                label=f"Labelled main faces ({old['labelled_detections']:,} / {old_auto['labelled_detections']:,} / {new['labelled_detections']:,})",
+            ),
+            Patch(
+                facecolor="#D89B2E",
+                label=f"Extra unlabelled detections ({old['extra_unlabelled_detections']} / {old_auto['extra_unlabelled_detections']} / {new['extra_unlabelled_detections']})",
+            ),
         ],
         loc="upper center",
         bbox_to_anchor=(0.5, 1.17),
@@ -502,8 +521,8 @@ def build_detections(old: dict, old_auto: dict, new: dict) -> None:
     fig.text(
         0.045,
         0.095,
-        "New run: 27 extra detections on 20 images (old: 7 extra on 3 images). Extra boxes are unlabelled and excluded from identity metrics;\n"
-        "the bridge filters boxes below 3% normalized width or height. New DB total: 486 clusters, 484 with main faces.",
+        f"New run: {new['extra_unlabelled_detections']} extra detections on {new['files_with_multiple_detections']} images (old: {old['extra_unlabelled_detections']} extra on 3 images); {new['images_without_detection']} main faces not detected at min 0.60.\n"
+        f"Extra boxes are unlabelled and excluded from identity metrics; the bridge filters boxes below 3% normalized width or height. New DB total: {new['clusters_created'] + 1} clusters, {new['clusters_created']} with main faces.",
         fontsize=8.6,
         color=MUTED,
         va="top",
@@ -511,6 +530,137 @@ def build_detections(old: dict, old_auto: dict, new: dict) -> None:
     )
     footer(fig, "Source: baseline_old_hdbscan*.json and baseline_smartface_package.json")
     fig.savefig(OUT / "05_detections_and_clusters.png", dpi=160, facecolor=BG)
+    plt.close(fig)
+
+
+def build_false_positives() -> None:
+    data = load("false_positive_validation.json")
+    validation = data["validation"]
+    configs = validation["configs"]
+    total_images = int(validation["images"])
+
+    fig = plt.figure(figsize=(15, 8.6), facecolor=BG)
+    header(
+        fig,
+        "False face detections on non-face images",
+        f"{total_images} non-face validation images · maps, charts, logos, icons, screenshots, document pages · local run {validation['date']}",
+    )
+
+    old_cfg = next(c for c in configs if c["id"] == "old_production_auto")
+    new_cfg = next(c for c in configs if c["id"] == "retinaface_060")
+    cards = [
+        (
+            "False boxes",
+            str(old_cfg["false_boxes"]),
+            str(new_cfg["false_boxes"]),
+            f"-{old_cfg['false_boxes']} boxes on {total_images} images",
+        ),
+        (
+            "Images with false faces",
+            f"{old_cfg['images_with_false_boxes']} / {total_images}",
+            f"{new_cfg['images_with_false_boxes']} / {total_images}",
+            "all false detections removed",
+        ),
+    ]
+    benchmark = validation.get("benchmark") or {}
+    if benchmark.get("main_faces_kept"):
+        total_faces = int(benchmark.get("main_faces_total", benchmark["main_faces_kept"]))
+        lost_faces = int(benchmark.get("main_faces_lost", total_faces - benchmark["main_faces_kept"]))
+        cards.append(
+            (
+                "Benchmark main faces kept",
+                f"{total_faces:,}",
+                f"{benchmark['main_faces_kept']:,}",
+                f"{lost_faces} extreme close-ups missed at min 0.60",
+            )
+        )
+    gap = 0.018
+    width = (0.91 - (len(cards) - 1) * gap) / len(cards)
+    for idx, card in enumerate(cards):
+        kpi_card(fig, 0.045 + idx * (width + gap), width, *card)
+
+    fig.text(
+        0.045,
+        0.675,
+        "False boxes by detector configuration (lower is better)",
+        fontsize=13.5,
+        fontweight="bold",
+        color=INK,
+        va="top",
+    )
+
+    ax = fig.add_axes([0.285, 0.24, 0.66, 0.42])
+    style_axis(ax)
+    colors = {
+        "old_production_auto": OLD,
+        "opencv_only": "#B85C4A",
+        "mtcnn_only": OLD_AUTO,
+        "retinaface_045": SPLIT,
+        "retinaface_060": NEW,
+    }
+    y_positions = list(range(len(configs)))[::-1]
+    max_boxes = max(int(c["false_boxes"]) for c in configs)
+    for cfg, ypos in zip(configs, y_positions):
+        boxes = int(cfg["false_boxes"])
+        color = colors.get(cfg["id"], MUTED)
+        ax.barh(ypos, boxes, height=0.56, color=color)
+        if boxes:
+            ax.text(
+                boxes + max_boxes * 0.018,
+                ypos,
+                f"{boxes} {'box' if boxes == 1 else 'boxes'}",
+                va="center",
+                fontsize=9.4,
+                color=INK,
+                fontweight="bold" if cfg["id"] == "old_production_auto" else "normal",
+            )
+        else:
+            ax.text(
+                max_boxes * 0.018,
+                ypos,
+                "0 boxes",
+                va="center",
+                fontsize=9.6,
+                color=NEW,
+                fontweight="bold",
+            )
+        if "images_with_false_boxes" in cfg:
+            ax.text(
+                max_boxes * 0.018 + max_boxes * 0.17,
+                ypos,
+                f"({cfg['images_with_false_boxes']} of {total_images} images affected)",
+                va="center",
+                fontsize=8.6,
+                color=MUTED if cfg["id"] != "old_production_auto" else INK,
+            )
+    ax.set_yticks(y_positions)
+    ax.set_yticklabels([c["label"] for c in configs], fontsize=9.4, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, max_boxes * 1.42)
+    ax.set_xlabel("False face detections on non-face images", fontsize=9.5, color=MUTED)
+    ax.grid(axis="y", visible=False)
+
+    fig.text(
+        0.045,
+        0.165,
+        "Old production config: 9 false boxes on 3 of 45 images (2 coat of arms, 3 map, 4 statistics). OpenCV Haar reported scores 0.94-0.98; real OpenCV faces scored lower.",
+        fontsize=8.8,
+        color=MUTED,
+        va="top",
+    )
+    fig.text(
+        0.045,
+        0.128,
+        "New detection: RetinaFace only, min_confidence 0.60, secondary/tiling off, backend + confidence filter in smart_face.py. Package 1.5.1 also disables uncalibrated fallbacks at the source.",
+        fontsize=8.8,
+        color=MUTED,
+        va="top",
+    )
+    footer(
+        fig,
+        "Source: data/false_positive_validation.json · local non-face validation run · benchmark main faces: 1,381 of 1,383 detected at min 0.60",
+    )
+    fig.savefig(OUT / "06_false_positives.png", dpi=160, facecolor=BG)
     plt.close(fig)
 
 
@@ -523,6 +673,7 @@ def main() -> int:
     build_pairwise(old, old_auto, new)
     build_cluster_sizes(old, old_auto, new)
     build_detections(old, old_auto, new)
+    build_false_positives()
     print("Wrote charts to", OUT)
     return 0
 

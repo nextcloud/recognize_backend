@@ -19,7 +19,7 @@ subject_017,4,4,4,1,0,fully_intact
 subject_018,5,5,5,1,0,fully_intact
 subject_019,4,4,4,1,0,fully_intact
 subject_020,4,4,4,1,0,fully_intact
-subject_021,3,3,3,1,0,fully_intact
+subject_021,3,2,2,1,0,fully_intact
 subject_022,2,2,2,1,0,fully_intact
 subject_023,4,4,4,1,0,fully_intact
 subject_024,4,4,4,1,0,fully_intact
@@ -117,7 +117,7 @@ subject_115,2,2,2,1,0,fully_intact
 subject_116,3,3,3,1,0,fully_intact
 subject_117,2,2,2,1,0,fully_intact
 subject_118,2,2,2,1,0,fully_intact
-subject_119,2,2,2,1,0,fully_intact
+subject_119,2,1,0,0,1,all_noise
 subject_120,2,2,2,1,0,fully_intact
 subject_121,3,3,3,1,0,fully_intact
 subject_122,3,3,3,1,0,fully_intact

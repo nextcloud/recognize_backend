@@ -210,21 +210,25 @@ single-face photos, 475 anonymized identities), the package pipeline produced:
 
 | Metric | Old PHP HDBSCAN single pass | New smart-face-recognition |
 |---|---:|---:|
-| Assigned main faces | 236 / 1,383 (17.1 %) | **1,383 / 1,383 (100.0 %)** |
-| Ungrouped main faces | 1,147 / 1,383 (82.9 %) | **0 / 1,383 (0.0 %)** |
-| Identities fully intact | 41 / 475 (8.6 %) | **466 / 475 (98.1 %)** |
-| Identities all noise | 434 / 475 (91.4 %) | **0 / 475 (0.0 %)** |
+| Assigned main faces | 236 / 1,383 (17.1 %) | **1,380 / 1,383 (99.8 %)** |
+| Ungrouped or undetected main faces | 1,147 / 1,383 (82.9 %) | **3 / 1,383 (0.2 %)** (1 ungrouped + 2 undetected) |
+| Identities fully intact | 41 / 475 (8.6 %) | **465 / 475 (97.9 %)** |
+| Identities all noise | 434 / 475 (91.4 %) | **1 / 475 (0.2 %)** |
 | Identities split into 2+ groups | 0 / 475 (0.0 %) | 9 / 475 (1.9 %, all 4–8 photos) |
 | Pairwise precision | 1.000 | **1.000** |
 | Pairwise recall | 0.359 | **0.967** |
 | Pairwise F1 | 0.529 | **0.983** |
 | Mixed clusters | 0 | **0** |
 
-The run took about 31 minutes on a CPU-only host for all 1,383 images and
-stored 1,410 detections (1,383 main faces + 27 extra faces on 20 images; the
-bridge filters boxes smaller than 3 % width/height and the evaluator uses the
-main face per image by IoU). Full tables, error rates, data and charts are in
+The run took about 23 minutes on a CPU-only host for all 1,383 images and
+stored 1,406 detections (1,381 main faces + 25 extra faces on 19 images; 2
+extreme close-ups were not detected at `min_score=0.60`; the bridge filters
+boxes smaller than 3 % width/height and the evaluator uses the main face per
+image by IoU). On the 45-image non-face validation set, false boxes dropped
+from 9 to 0. Full tables, error rates, data and charts are in
 [`benchmarks/nextcloud_face_benchmark_2026/README.md`](benchmarks/nextcloud_face_benchmark_2026/README.md)
 and [`ERROR_RATES.md`](benchmarks/nextcloud_face_benchmark_2026/ERROR_RATES.md).
 
 ![Benchmark headline improvement](benchmarks/nextcloud_face_benchmark_2026/charts/01_headline_improvement.png)
+
+![False face detections on non-face images](benchmarks/nextcloud_face_benchmark_2026/charts/06_false_positives.png)

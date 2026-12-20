@@ -1,0 +1,48 @@
+{
+  "validation": {
+    "name": "local non-face validation set",
+    "date": "2026-12-20",
+    "images": 45,
+    "source": "Local validation run on 45 non-face images (maps, charts/statistics, logos, icons, screenshots, book/document pages, poster, menu); image files stay outside git.",
+    "configs": [
+      {
+        "id": "old_production_auto",
+        "label": "Old production config\n(auto + uncalibrated fallbacks, min 0.5)",
+        "false_boxes": 9,
+        "images_with_false_boxes": 3,
+        "note": "2 coat of arms, 3 map, 4 statistics; OpenCV Haar scores 0.94-0.98"
+      },
+      {
+        "id": "opencv_only",
+        "label": "OpenCV Haar only",
+        "false_boxes": 9,
+        "note": "uncalibrated confidence; false boxes score higher than real faces"
+      },
+      {
+        "id": "mtcnn_only",
+        "label": "MTCNN only",
+        "false_boxes": 1,
+        "note": "coat-of-arms graphic, score 0.98"
+      },
+      {
+        "id": "retinaface_045",
+        "label": "RetinaFace only, min 0.45",
+        "false_boxes": 1,
+        "note": "small logo mark-128.png at score 0.538"
+      },
+      {
+        "id": "retinaface_060",
+        "label": "New: RetinaFace only, min 0.60\n(backend + confidence filter)",
+        "false_boxes": 0,
+        "images_with_false_boxes": 0,
+        "note": "0 false boxes on all 45 images"
+      }
+    ],
+    "benchmark": {
+      "main_faces_total": 1383,
+      "main_faces_kept": 1381,
+      "main_faces_lost": 2,
+      "note": "Full 1,383-image grouping benchmark at min_score 0.60: 1,381 main faces detected (99.86%); 2 extreme close-ups missed (face_0660 RetinaFace confidence 0.503; face_0806 no RetinaFace hit). The 60-image sample had scores >0.99."
+    }
+  }
+}

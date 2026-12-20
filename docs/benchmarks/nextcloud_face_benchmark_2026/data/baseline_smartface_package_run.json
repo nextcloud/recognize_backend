@@ -1,40 +1,40 @@
 {
   "queue": 0,
-  "detections": 1410,
-  "clusters": 486,
+  "detections": 1406,
+  "clusters": 484,
   "appconfig": {
     "clusterFaces.concurrency": "1",
-    "clusterFaces.lastRun": "1797766441",
+    "clusterFaces.lastRun": "1797790942",
     "clusterFaces.status": "true"
   },
   "tasks": [
     {
-      "id": 66,
+      "id": 72,
       "status": 3,
       "progress": 1.0
     },
     {
-      "id": 67,
+      "id": 73,
       "status": 3,
       "progress": 1.0
     },
     {
-      "id": 68,
+      "id": 74,
       "status": 3,
       "progress": 1.0
     },
     {
-      "id": 69,
+      "id": 75,
       "status": 3,
       "progress": 1.0
     },
     {
-      "id": 70,
+      "id": 76,
       "status": 3,
       "progress": 1.0
     },
     {
-      "id": 71,
+      "id": 77,
       "status": 3,
       "progress": 1.0
     }
@@ -43,69 +43,69 @@
     "benchmark": "nextcloud-local-face-grouping-2026",
     "source_images": 1383,
     "source_identities": 475,
-    "detections_total": 1410,
-    "labelled_detections": 1383,
-    "extra_unlabelled_detections": 27,
-    "images_with_detections": 1383,
-    "images_without_detection": 0,
+    "detections_total": 1406,
+    "labelled_detections": 1381,
+    "extra_unlabelled_detections": 25,
+    "images_with_detections": 1381,
+    "images_without_detection": 2,
     "unexpected_files": [],
-    "files_with_multiple_detections": 20,
-    "assigned_detections": 1383,
-    "ungrouped_detections": 0,
-    "ungrouped_rate": 0.0,
-    "clusters_created": 484,
+    "files_with_multiple_detections": 19,
+    "assigned_detections": 1380,
+    "ungrouped_detections": 1,
+    "ungrouped_rate": 0.000724,
+    "clusters_created": 483,
     "identities_detected": 475,
-    "identities_fully_intact": 466,
-    "identities_fully_intact_rate": 0.981053,
-    "identities_one_assigned_group_noise_allowed": 466,
-    "identities_one_assigned_group_rate": 0.981053,
+    "identities_fully_intact": 465,
+    "identities_fully_intact_rate": 0.978947,
+    "identities_one_assigned_group_noise_allowed": 465,
+    "identities_one_assigned_group_rate": 0.978947,
     "identities_one_group_with_noise": 0,
     "identities_split": 9,
     "identities_split_rate": 0.018947,
-    "identities_all_noise": 0,
-    "identities_all_noise_rate": 0.0,
+    "identities_all_noise": 1,
+    "identities_all_noise_rate": 0.002105,
     "identities_no_detection": 0,
     "pairwise_noise_as_singletons": {
-      "tp_pairs": 1567,
+      "tp_pairs": 1564,
       "fp_pairs": 0,
       "fn_pairs": 53,
-      "true_same_identity_pairs": 1620,
-      "predicted_same_identity_pairs": 1567,
+      "true_same_identity_pairs": 1617,
+      "predicted_same_identity_pairs": 1564,
       "pairwise_precision": 1.0,
-      "pairwise_recall": 0.967284,
-      "pairwise_f1": 0.98337
+      "pairwise_recall": 0.967223,
+      "pairwise_f1": 0.983339
     },
     "pairwise_assigned_only": {
-      "tp_pairs": 1567,
+      "tp_pairs": 1564,
       "fp_pairs": 0,
       "fn_pairs": 53,
-      "true_same_identity_pairs": 1620,
-      "predicted_same_identity_pairs": 1567,
+      "true_same_identity_pairs": 1617,
+      "predicted_same_identity_pairs": 1564,
       "pairwise_precision": 1.0,
-      "pairwise_recall": 0.967284,
-      "pairwise_f1": 0.98337
+      "pairwise_recall": 0.967223,
+      "pairwise_f1": 0.983339
     },
     "pairwise_precision": 1.0,
-    "pairwise_recall": 0.967284,
-    "pairwise_f1": 0.98337,
+    "pairwise_recall": 0.967223,
+    "pairwise_f1": 0.983339,
     "clustered_pairwise_precision": 1.0,
-    "clustered_pairwise_recall": 0.967284,
-    "clustered_pairwise_f1": 0.98337,
+    "clustered_pairwise_recall": 0.967223,
+    "clustered_pairwise_f1": 0.983339,
     "by_identity_size": {
       "2": {
         "identities": 200,
         "faces": 400,
-        "fully_intact": 200,
-        "fully_intact_rate": 1.0,
-        "one_assigned_group_noise_allowed": 200,
-        "one_assigned_group_rate": 1.0,
+        "fully_intact": 199,
+        "fully_intact_rate": 0.995,
+        "one_assigned_group_noise_allowed": 199,
+        "one_assigned_group_rate": 0.995,
         "split": 0,
-        "all_noise": 0,
+        "all_noise": 1,
         "no_detection": 0,
-        "detections": 400,
-        "assigned": 400,
-        "ungrouped": 0,
-        "ungrouped_rate": 0.0
+        "detections": 399,
+        "assigned": 398,
+        "ungrouped": 1,
+        "ungrouped_rate": 0.002506
       },
       "3": {
         "identities": 190,
@@ -117,8 +117,8 @@
         "split": 0,
         "all_noise": 0,
         "no_detection": 0,
-        "detections": 570,
-        "assigned": 570,
+        "detections": 569,
+        "assigned": 569,
         "ungrouped": 0,
         "ungrouped_rate": 0.0
       },
@@ -144,12 +144,13 @@
     "mixed_clusters_detail": [],
     "cluster_size_distribution": {
       "2": 213,
-      "3": 194,
+      "3": 193,
       "4": 38,
       "5": 22,
       "6": 9,
       "7": 5,
       "8": 3
     }
-  }
+  },
+  "note": "New benchmark run after the false-positive fix (package 1.5.1, RetinaFace only, min_score 0.60); tasks 66-71 in the earlier reference run are excluded."
 }

@@ -6,15 +6,18 @@
 # Nextcloud face-grouping benchmark 2026
 
 Local Nextcloud benchmark comparing the old Recognize PHP HDBSCAN grouping with
-the `smart-face-recognition` production integration (package 1.5.0, model
-`Buffalo_L`, active `maximum_accuracy` profile, tiling disabled).
+the `smart-face-recognition` production integration (package 1.5.1, model
+`Buffalo_L`, RetinaFace only with minimum score 0.60, active
+`maximum_accuracy` profile, tiling and fallback/secondary detectors disabled).
 
 **Benchmark:** 1,383 high-resolution images, 475 anonymized identities
 (`subject_001` ... `subject_475`), 1,620 true same-identity image pairs.
 
-**Result:** ungrouped main faces dropped from 82.9 % to 0.0 %, identities fully
-intact rose from 8.6 % to 98.1 %, and pairwise F1 rose from 0.529 to 0.983 with
-pairwise precision 1.000 and 0 mixed clusters.
+**Result:** ungrouped main faces dropped from 82.9 % to 0.2 % (1,380 of 1,383
+main faces assigned; 2 extreme close-ups were not detected), identities fully
+intact rose from 8.6 % to 97.9 %, and pairwise F1 rose from 0.529 to 0.983 with
+pairwise precision 1.000 and 0 mixed clusters. On a separate 45-image non-face
+validation set, false boxes dropped from 9 to 0.
 
 ![Headline improvement: old PHP HDBSCAN vs smart-face-recognition](charts/01_headline_improvement.png)
 
@@ -51,13 +54,13 @@ Ground truth and source metadata are in [`data/manifest.json`](data/manifest.jso
 |---|---|---|
 | Old PHP HDBSCAN — single pass | Historical production InsightFace `buffalo_l` | Recognize PHP HDBSCAN on the final library |
 | Old PHP HDBSCAN — automatic upload | Historical production InsightFace `buffalo_l` | Recognize PHP HDBSCAN during automatic upload batches |
-| New `smart-face-recognition` | Package 1.5.0, `FaceService`, `Buffalo_L`, `maximum_accuracy`, `tiling="off"` | Package `group_embeddings_staged`, threshold 0.37, margin 0.05, `core_min_size=3`, `min_cluster_size=2`, minimum box size 0.03 |
+| New `smart-face-recognition` | Package 1.5.1, `FaceService.detect_faces_detailed`, RetinaFace only, minimum score 0.60, backend + confidence filter, `maximum_accuracy`, `tiling="off"` | Package `group_embeddings_staged`, threshold 0.37, margin 0.05, `core_min_size=3`, `min_cluster_size=2`, minimum box size 0.03 |
 
 The old snapshots are the saved reference states of the old PHP HDBSCAN system
 (`data/snapshot_old_hdbscan.csv` and
 `data/snapshot_old_hdbscan_incremental.csv`). For the new run the live Nextcloud
 state was reset and requeued through Recognize (`data/baseline_smartface_package_run.json`:
-tasks 66–71 finished, face queue 0); the grouping bridge wrote the clusters
+new tasks 72–77 finished, face queue 0); the grouping bridge wrote the clusters
 directly into the Recognize tables. The old Recognize PHP clustering entry
 points are patched to no-ops so they cannot overwrite the new groups (see
 [`docs/SMART_FACE.md`](../../SMART_FACE.md)).
@@ -67,12 +70,12 @@ points are patched to no-ops so they cannot overwrite the new groups (see
 | Metric | Old HDBSCAN single pass | Old HDBSCAN automatic upload | New smart-face-recognition |
 |---|---:|---:|---:|
 | Images / identities | 1,383 / 475 | 1,383 / 475 | 1,383 / 475 |
-| Stored detections | 1,390 (1,383 main + 7 extra) | 1,390 (1,383 main + 7 extra) | 1,410 (1,383 main + 27 extra) |
-| Groups with benchmark main faces | 41 | 50 | **484** |
-| Assigned main faces | 236 / 1,383 (17.1 %) | 272 / 1,383 (19.7 %) | **1,383 / 1,383 (100.0 %)** |
-| Ungrouped main faces | **1,147 / 1,383 (82.9 %)** | **1,111 / 1,383 (80.3 %)** | **0 / 1,383 (0.0 %)** |
-| Identities fully intact | **41 / 475 (8.6 %)** | **50 / 475 (10.5 %)** | **466 / 475 (98.1 %)** |
-| Identities all noise | **434 / 475 (91.4 %)** | **425 / 475 (89.5 %)** | **0 / 475 (0.0 %)** |
+| Stored detections | 1,390 (1,383 main + 7 extra) | 1,390 (1,383 main + 7 extra) | 1,406 (1,381 main + 25 extra) |
+| Groups with benchmark main faces | 41 | 50 | **483** |
+| Assigned main faces | 236 / 1,383 (17.1 %) | 272 / 1,383 (19.7 %) | **1,380 / 1,383 (99.8 %)** |
+| Ungrouped or undetected main faces | **1,147 / 1,383 (82.9 %)** | **1,111 / 1,383 (80.3 %)** | **3 / 1,383 (0.2 %)** (1 ungrouped + 2 undetected) |
+| Identities fully intact | **41 / 475 (8.6 %)** | **50 / 475 (10.5 %)** | **465 / 475 (97.9 %)** |
+| Identities all noise | **434 / 475 (91.4 %)** | **425 / 475 (89.5 %)** | **1 / 475 (0.2 %)** |
 | Identities split into 2+ groups | 0 / 475 (0.0 %) | 0 / 475 (0.0 %) | 9 / 475 (1.9 %) |
 | Pairwise precision (noise as singletons) | 1.000 | 1.000 | **1.000** |
 | Pairwise recall (noise as singletons) | **0.359** | **0.393** | **0.967** |
@@ -84,21 +87,66 @@ Key points:
 - The old system has perfect precision (no wrong merges) but is extremely
   conservative: it leaves 82.9 % of main faces and 91.4 % of identities
   ungrouped in the single-pass reference.
-- The new system assigns every benchmark main face and keeps 466 of 475
-  identities intact, with 0 false merges and 0 mixed clusters.
+- The new system assigns 1,380 of 1,383 main faces (99.8 %) and keeps 465 of
+  475 identities intact, with 0 false merges and 0 mixed clusters.
+- Two extreme close-up images have no detection at `min_score=0.60`: one has
+  RetinaFace confidence 0.503 (below the floor), the other has no RetinaFace
+  hit. One belongs to a 2-photo identity whose remaining face is ungrouped
+  (the single all-noise identity); the other belongs to a 3-photo identity
+  whose other faces still cluster. The old automatic fallback chain detected
+  both, but RetinaFace-only at 0.60 removes all 9 false boxes on the 45-image
+  non-face validation set; lowering to 0.50 would recover the 0.503 face but
+  reintroduce a logo false positive (score 0.538).
 - The 9 split identities are all in the 4–8-photo bucket; 76 of 85 identities
   there are still fully intact and all 413 faces in that bucket are assigned.
-- The new run found 27 extra unlabelled detections on 20 images (old: 7 on 3
+- The new run found 25 extra unlabelled detections on 19 images (old: 7 on 3
   images). Extra detections are matched separately and excluded from the
   labelled identity metrics; the bridge filters boxes below 3 % normalized
-  width or height. The live database has 486 clusters: 484 with benchmark main
-  faces plus 2 extra-only clusters.
-- The new run took about 31 minutes of CPU time across six face tasks (task
-  durations 397, 305, 290, 422, 354 and 116 s). The old system's grouping
-  runtime is not directly comparable because its clustering runs in a separate
-  PHP job.
+  width or height. The live database has 484 clusters: 483 with benchmark main
+  faces plus 1 extra-only cluster.
+- The new run took about 23 minutes across six face tasks (task durations 289,
+  258, 249, 235, 250 and 112 s). The old system's grouping runtime is not
+  directly comparable because its clustering runs in a separate PHP job.
 
 Full error-rate percentages are in [`ERROR_RATES.md`](ERROR_RATES.md).
+
+## False-positive guard on non-face images
+
+![False face detections on non-face images](charts/06_false_positives.png)
+
+A separate local validation set of 45 non-face images (maps,
+charts/statistics, logos, icons, screenshots, book/document pages, a poster and
+a menu) measured false face detections:
+
+| Configuration | False boxes | Notes |
+|---|---:|---|
+| Old production config (auto + uncalibrated fallbacks, min 0.5) | **9** on 3 of 45 images | 2 coat of arms, 3 map, 4 statistics |
+| OpenCV Haar only | 9 | uncalibrated confidence; false boxes scored 0.94–0.98, real faces lower |
+| MTCNN only | 1 | coat-of-arms graphic, score 0.98 |
+| RetinaFace only, min 0.45 | 1 | small logo (`mark-128.png`, score 0.538) |
+| New RetinaFace only, min 0.60 + backend/confidence filter | **0** on 0 of 45 images | production configuration of this benchmark |
+
+Root causes were the automatic MTCNN/OpenCV Haar fallback after a RetinaFace
+miss, the always-on dlib/Haar last-resort fallbacks, missing fallback
+confidence being mapped to `1.0`, and an unavailable SCRFD secondary detector
+silently substituting MTCNN/OpenCV. The fix has two layers:
+
+* `lib/classifiers/smart_face.py` configures RetinaFace only with
+  `min_confidence=0.6`, secondary mode off and tiling off, and additionally
+  filters every package result to `detector_backend == "retinaface"` with
+  `detection_confidence >= 0.6` (also safe with package 1.5.0).
+* Package 1.5.1 (`SchBenedikt/face`) makes RetinaFace the only auto backend,
+  makes MTCNN/OpenCV and dlib/Haar fallbacks opt-in, requires both eye
+  landmarks for OpenCV detections, reports fallback confidence 0.0 and never
+  substitutes another detector when SCRFD is unavailable.
+
+The full 1,383-image benchmark confirms the trade-off: 1,381 of 1,383 main
+faces (99.9 %) are still detected at 0.60. The two misses are extreme
+close-ups (RetinaFace confidence 0.503 and no RetinaFace hit). Lowering the
+floor to 0.50 would recover the 0.503 face but also let the small logo false
+positive (0.538) through, so the production configuration keeps 0.60. The
+validation image files and logo paths stay outside git; the anonymized summary
+is in [`data/false_positive_validation.json`](data/false_positive_validation.json).
 
 ## Outcomes by identity size
 
@@ -108,50 +156,57 @@ Full error-rate percentages are in [`ERROR_RATES.md`](ERROR_RATES.md).
 |---|---|---:|---:|---:|---:|---:|---:|
 | 2 images | Old single pass | 200 | 400 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) | 200 (100.0 %) |
 | 2 images | Old automatic | 200 | 400 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) | 200 (100.0 %) |
-| 2 images | New smart-face | 200 | 400 | 400 (100.0 %) | 200 (100.0 %) | 0 (0.0 %) | 0 (0.0 %) |
+| 2 images | New smart-face | 200 | 400 | 398 (99.5 %) | 199 (99.5 %) | 0 (0.0 %) | 1 (0.5 %) |
 | 3 images | Old single pass | 190 | 570 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) | 190 (100.0 %) |
 | 3 images | Old automatic | 190 | 570 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) | 190 (100.0 %) |
-| 3 images | New smart-face | 190 | 570 | 570 (100.0 %) | 190 (100.0 %) | 0 (0.0 %) | 0 (0.0 %) |
+| 3 images | New smart-face | 190 | 570 | 569 (99.8 %) | 190 (100.0 %) | 0 (0.0 %) | 0 (0.0 %) |
 | 4–8 images | Old single pass | 85 | 413 | 236 (57.1 %) | 41 (48.2 %) | 0 (0.0 %) | 44 (51.8 %) |
 | 4–8 images | Old automatic | 85 | 413 | 272 (65.9 %) | 50 (58.8 %) | 0 (0.0 %) | 35 (41.2 %) |
 | 4–8 images | New smart-face | 85 | 413 | 413 (100.0 %) | 76 (89.4 %) | 9 (10.6 %) | 0 (0.0 %) |
 | **Total** | **Old single pass** | **475** | **1,383** | **236 (17.1 %)** | **41 (8.6 %)** | **0 (0.0 %)** | **434 (91.4 %)** |
 | **Total** | **Old automatic** | **475** | **1,383** | **272 (19.7 %)** | **50 (10.5 %)** | **0 (0.0 %)** | **425 (89.5 %)** |
-| **Total** | **New smart-face** | **475** | **1,383** | **1,383 (100.0 %)** | **466 (98.1 %)** | **9 (1.9 %)** | **0 (0.0 %)** |
+| **Total** | **New smart-face** | **475** | **1,383** | **1,380 (99.8 %)** | **465 (97.9 %)** | **9 (1.9 %)** | **1 (0.2 %)** |
 
 Old cluster sizes: single pass has only 5 faces × 23, 6 × 9, 7 × 5, 8 × 4;
 automatic upload has 4 faces × 9, 5 × 23, 6 × 9, 7 × 5, 8 × 4. The new run
-produces cluster sizes 2 faces × 213, 3 × 194, 4 × 38, 5 × 22, 6 × 9, 7 × 5,
+produces cluster sizes 2 faces × 213, 3 × 193, 4 × 38, 5 × 22, 6 × 9, 7 × 5,
 8 × 3 (`data/baseline_smartface_package.json`).
 
 ## Pairwise quality
 
 ![Pairwise grouping quality](charts/03_pairwise_quality.png)
 
-There are 1,620 true same-identity pairs. The old single pass keeps 582 pairs
-and loses 1,038; the old automatic upload keeps 636 and loses 984; the new
-pipeline keeps 1,567 and loses 53. All three runs have 0 false-positive pairs
-(wrongly merged different-identity pairs), so pairwise precision is 1.000 in
-every case. The 53 lost pairs come from the 9 split identities.
+The full library has 1,620 true same-identity pairs. The new run detects 1,381
+of 1,383 main faces, so 1,617 pairs have both faces detected. The old single
+pass keeps 582 pairs and loses 1,038; the old automatic upload keeps 636 and
+loses 984; the new pipeline keeps 1,564 and loses 53. All three runs have 0
+false-positive pairs (wrongly merged different-identity pairs), so pairwise
+precision is 1.000 in every case. The 53 lost pairs come from the 9 split
+identities; the 3 pairs involving the two undetected extreme close-ups are not
+in the new pairwise denominator.
 
 ## Cluster sizes
 
 ![Cluster size distribution](charts/04_cluster_size_distribution.png)
 
 The old HDBSCAN cannot form clusters smaller than 4–5 faces on this library
-size. The new grouping creates 213 two-face clusters and 194 three-face
-clusters, matching the 200 two-photo and 190 three-photo identities.
+size. The new grouping creates 213 two-face clusters and 193 three-face
+clusters (one two-photo identity loses a face to the undetected extreme
+close-up).
 
 ## Detections and clusters
 
 ![Stored detections and clusters](charts/05_detections_and_clusters.png)
 
-The package detected all 1,383 main faces. It also returned 27 extra unlabelled
-detections on 20 images (old pipeline: 7 extra on 3 images). The grouping
-bridge stores 1,410 detections, 1,400 eligible after the 3 % box-size filter,
-486 clusters, 1,387 assigned detections and 23 ungrouped detections (10 tiny
-boxes filtered plus 13 eligible detections not clustered). Benchmark metrics are
-computed on the 1,383 main faces matched to the expected box by IoU.
+The package detected 1,381 of 1,383 main faces (99.8 %); 2 extreme close-ups
+had no detection at `min_score=0.60` (one RetinaFace confidence 0.503, one no
+RetinaFace hit). It also returned 25 extra unlabelled detections on 19 images
+(old pipeline: 7 extra on 3 images). The grouping bridge stores 1,406
+detections, 1,396 eligible after the 3 % box-size filter, 484 clusters (483
+with benchmark main faces plus 1 extra-only), 1,382 assigned detections and 24
+ungrouped detections (1 labelled main face, 13 eligible extra boxes and 10
+tiny extra boxes filtered by the 3 % rule). Benchmark metrics are computed on
+the detected main faces matched to the expected box by IoU.
 
 ## Source and license
 
@@ -177,11 +232,13 @@ Committed artifacts in this directory:
 - `data/baseline_smartface_package.json`,
   `data/baseline_smartface_package_outcomes.csv` and
   `data/baseline_smartface_package_run.json` — new package results and run
-  metadata (task IDs 66–71, queue 0, 1,410 detections, 486 clusters).
+  metadata (new task IDs 72–77, queue 0, detections/clusters as above).
+- `data/false_positive_validation.json` — summary of the 45-image non-face
+  false-positive validation (old vs new detector configuration).
 - `data/snapshot_old_hdbscan.csv`, `data/snapshot_old_hdbscan_incremental.csv`,
   `data/snapshot_smartface_package.csv` — per-detection snapshots used to
   compute the metrics.
-- `charts/*.png` — the five charts in this report; `charts/build_charts.py`
+- `charts/*.png` — the six charts in this report; `charts/build_charts.py`
   regenerates them from the JSON summaries.
 - `scripts/evaluate_grouping.py` — metric computation for the snapshots
   (pairwise precision/recall/F1 with noise as singletons, identity outcomes,
@@ -223,8 +280,10 @@ outside git.
 - The benchmark is pre-screened for one main face per image and is not an
   official LFW/CFP protocol. It is designed to measure small-group completeness,
   splits and false merges on a realistic local library.
-- The new run's 27 extra detections on 20 images are stored in Nextcloud but
-  excluded from labelled identity metrics; two extra-only clusters exist in the
-  live database (486 total vs 484 main-face clusters).
+- The new run's 25 extra detections on 19 images are stored in Nextcloud but
+  excluded from labelled identity metrics; one extra-only cluster exists in the
+  live database (484 total vs 483 main-face clusters). The run misses 2 of
+  1,383 main faces at `min_score=0.60` (extreme close-ups); the old fallback
+  chain detected them but caused the non-face false positives documented above.
 - Values in this report are from the local CPU-only run on 2026-12-20. The
   Docker image build and a GPU run were not part of this benchmark.

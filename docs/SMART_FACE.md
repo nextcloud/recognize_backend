@@ -110,8 +110,11 @@ The integration now prevents this on two layers:
   SCRFD never substitutes another detector.  `maximum_accuracy` uses 0.55.
 
 Validation result: **9 false detections on 3 images -> 0 false detections on
-45 non-face images**; the 60-image benchmark sample kept all faces at the 0.6
-threshold (RetinaFace scores were >0.99 for every benchmark main face).
+45 non-face images**. In the full 1,383-image benchmark, 1,381 main faces
+(99.9 %) are still detected at 0.6; 2 extreme close-ups are missed (RetinaFace
+confidence 0.503 and no RetinaFace hit). Lowering the floor to 0.5 would
+recover the 0.503 face but reintroduce a logo false positive (score 0.538), so
+the production configuration keeps 0.6.
 
 ## Grouping bridge
 

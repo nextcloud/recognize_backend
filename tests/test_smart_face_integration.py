@@ -42,13 +42,17 @@ def _face(
     backend: str = "retinaface",
     score: object = 0.95,
     embedding: object = None,
+    landmarks: object = None,
 ) -> dict:
-    return {
+    face = {
         "box": {"left": 10.0, "top": 20.0, "right": 110.0, "bottom": 120.0} if box is None else box,
         "detector_backend": backend,
         "detection_confidence": score,
         "embedding": _embedding() if embedding is None else embedding,
     }
+    if landmarks is not None:
+        face["landmarks"] = landmarks
+    return face
 
 
 @dataclass
@@ -202,6 +206,30 @@ def test_filters_backend_score_and_malformed_candidates(monkeypatch):
     assert parsed["y"] == pytest.approx(20.0 / 600.0)
     assert parsed["width"] == pytest.approx(100.0 / 800.0)
     assert parsed["height"] == pytest.approx(100.0 / 600.0)
+
+
+def test_rejects_faces_with_all_landmarks_outside_the_image(monkeypatch):
+    outside_left = _face(landmarks=[(-60.0, 671.0), (-31.0, 675.0), (-59.0, 741.0), (-28.0, 784.0), (-9.0, 786.0)])
+    outside_right = _face(landmarks=[(801.0, 10.0), (900.0, 10.0), (820.0, 20.0), (850.0, 30.0), (860.0, 40.0)])
+    border_visible = _face(landmarks=[(0.0, 0.0), (-20.0, 10.0), (-10.0, 10.0), (-5.0, 20.0), (-2.0, 21.0)])
+    visible = _face(landmarks=[(-5.0, 10.0), (15.0, 10.0), (10.0, 30.0), (5.0, 45.0), (15.0, 45.0)])
+    invalid_points = _face(landmarks=[("bad", 1.0), (None, 2.0)])
+    empty_landmarks = _face(landmarks=[])
+    _use_service(
+        monkeypatch,
+        {
+            "width": 800,
+            "height": 600,
+            "faces": [outside_left, outside_right, border_visible, visible, invalid_points, empty_landmarks],
+        },
+    )
+
+    lines = [json.loads(line) for line in smart_face.detect_image_bytes(b"image").split("\n") if line]
+
+    # All-outside candidates are rejected; a landmark on the image border,
+    # malformed/empty landmark lists and candidates with a visible landmark
+    # stay compatible.
+    assert len(lines) == 4
 
 
 def test_normalise_vector_rejects_invalid_values():

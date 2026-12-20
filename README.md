@@ -93,8 +93,9 @@ for general AppAPI setup instructions.
   comma-separated label list; for face recognition it is a `\n`-separated
   list of JSON-encoded 512-dim embedding vectors, one per detected face.
   Face detection and embeddings use `smart-face-recognition`
-  (`FaceService.detect_faces_with_embeddings`, model `Buffalo_L`, tiling
-  disabled).
+  (`FaceService.detect_faces_detailed`, model `Buffalo_L`, RetinaFace only,
+  minimum score 0.6, tiling and fallback/secondary detectors disabled); see
+  `docs/SMART_FACE.md` for the false-positive guard.
 * Models are lazy-loaded the first time a task of their type is seen and
   cached in-process. Hugging Face weights are cached in
   `/nc_app_recognize_backend_data/huggingface`; smart-face-recognition

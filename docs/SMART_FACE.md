@@ -7,15 +7,16 @@
 
 The production face task and the local face grouping path are built on the
 PyPI package [`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/)
-(version 1.5.0, MIT).  The historical InsightFace pipeline in
-`lib/classifiers/face.py` is kept only for the evaluation suite; it is no
-longer registered for production tasks.
+(version 1.5.0 or newer, MIT; 1.5.1 recommended because it fixes the
+non-face false detections at the package source).  The historical InsightFace
+pipeline in `lib/classifiers/face.py` is kept only for the evaluation suite;
+it is no longer registered for production tasks.
 
 ## Components
 
 | Stage | Code | Package API used |
 |---|---|---|
-| Face detection + embedding (`recognize:image:facerecognition`) | `lib/classifiers/smart_face.py` | `FaceService.detect_faces_with_embeddings(..., include_embeddings=True)` with model `Buffalo_L` (512-dim vectors) |
+| Face detection + embedding (`recognize:image:facerecognition`) | `lib/classifiers/smart_face.py` | `FaceService.detect_faces_detailed(..., include_embeddings=True)` with model `Buffalo_L` (512-dim vectors), RetinaFace only |
 | Face grouping | `lib/smart_face_grouping.py` | `face_core.face_grouping.group_embeddings_staged(...)` using the package's active `maximum_accuracy` profile |
 | Configuration | `lib/smart_face_config.py` | Package data directory (`FACE_DATA_DIR`), settings file, repo-local `.env` |
 | Old PHP HDBSCAN replacement | `patches/recognize-ClusterFacesJob-smartface.patch`, `patches/recognize-ClusterFacesCommand-smartface.patch` | No-op in Recognize so old clustering cannot overwrite the new groups |
@@ -25,6 +26,11 @@ per line with normalised fractions `x`, `y`, `width`, `height`, detector
 `score`, `angle` (0.0, TaskProcessing path does not use it for filtering) and a
 L2-normalised 512-dim `vector`.  Nextcloud Recognize stores the detections in
 `oc_recognize_face_detections` exactly as before.
+
+Every package detection is filtered by real detector backend and confidence:
+only `detector_backend == "retinaface"` with `detection_confidence >= 0.6` is
+written.  This works with package 1.5.0 and keeps protection even when an older
+package still runs uncalibrated fallback detectors internally.
 
 ## Installation
 
@@ -44,6 +50,10 @@ Pins matter:
   engine startup.  Both OpenCV distributions are pinned on the verified 4.x
   series; DeepFace also installs `opencv-contrib-python-headless`, so both are
   pinned below 5.
+* `smart-face-recognition` 1.5.1 removes the automatic MTCNN/OpenCV/dlib/Haar
+  fallback chain, requires both eye landmarks for OpenCV detections and skips
+  an unavailable SCRFD secondary detector.  The integration filters the same
+  false detections for 1.5.0, so either version is safe.
 * `PyMySQL` is used only by the local grouping bridge to write clusters into
   the Nextcloud MariaDB database.
 
@@ -54,7 +64,11 @@ The service is configured in code (not only via `settings.json`):
 * package model: `Buffalo_L`, 512-dim L2-normalised embeddings
 * recognition profile: `maximum_accuracy` (default package profile; grouping
   threshold 0.37, margin 0.05)
+* detector backend: `retinaface` only, `secondary_mode="off"` and
+  `min_confidence=0.6` via `FaceService.configure_detection(...)`
 * `tiling="off"` via `FaceService.configure_detection(...)`
+* filter in `smart_face.py`: only RetinaFace results with detector confidence
+  `>= 0.6` become Recognize detections
 
 Tiling is disabled for two observed reasons with package 1.5.0 on large
 high-resolution photos:
@@ -65,6 +79,39 @@ high-resolution photos:
 2. With tiling enabled, one 2,000–3,500 px image took 8–35 s on this host; with
    tiling disabled the same image takes about 1–3 s and returns one clean face
    box with IoU 0.87–0.98 against the benchmark ground-truth box.
+
+## False-positive protection
+
+The first integration used the package default `detector_backend="auto"`
+(RetinaFace, then MTCNN, then OpenCV Haar on misses) plus the uncalibrated
+dlib/Haar last-resort fallbacks, with `min_score=0.5` and no backend filter.
+In a real photo library this created faces on many non-face images.  Three
+concrete causes were reproduced on 45 non-face validation images (maps,
+charts, logos, icons, screenshots and document pages):
+
+1. DeepFace's OpenCV Haar backend derives its confidence from raw cascade
+   weights (`(100 - score) / 100`); on the map and statistics screenshots it
+   reported 3 and 4 false boxes with scores 0.95–0.98, while genuine OpenCV
+   detections had lower scores.  9 false boxes appeared on 3 of 45 images.
+2. Fallback detections had no detector confidence (`None`), which the service
+   previously turned into score `1.0`, so `min_score=0.5` never filtered them.
+3. An unavailable SCRFD secondary detector silently fell back to MTCNN or
+   OpenCV; MTCNN also produced a false box on a coat-of-arms graphic (0.98).
+
+The integration now prevents this on two layers:
+
+* **Recognition backend (this PR):** RetinaFace-only configuration,
+  `secondary_mode="off"`, `min_confidence=0.6`, and an explicit backend and
+  confidence filter in `lib/classifiers/smart_face.py` (works with package
+  1.5.0).
+* **Package 1.5.1 (`SchBenedikt/face`):** auto mode is RetinaFace-only,
+  MTCNN/OpenCV and dlib/Haar fallbacks are opt-in, OpenCV detections require
+  both eye landmarks, fallback detections report confidence 0.0, and missing
+  SCRFD never substitutes another detector.  `maximum_accuracy` uses 0.55.
+
+Validation result: **9 false detections on 3 images -> 0 false detections on
+45 non-face images**; the 60-image benchmark sample kept all faces at the 0.6
+threshold (RetinaFace scores were >0.99 for every benchmark main face).
 
 ## Grouping bridge
 

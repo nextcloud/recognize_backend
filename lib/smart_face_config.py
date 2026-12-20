@@ -18,11 +18,17 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_PROFILE = "maximum_accuracy"
 PACKAGE_TILING = "off"
 PACKAGE_EMBEDDING_MODEL = "buffalo_l"
+# RetinaFace only: MTCNN/OpenCV Haar and the dlib/Haar fallbacks produced
+# false faces on non-face images when RetinaFace found nothing.
+PACKAGE_DETECTOR_BACKEND = "retinaface"
+PACKAGE_SECONDARY_MODE = "off"
+PACKAGE_MIN_CONFIDENCE = 0.6
 
 PACKAGE_SETTINGS = {
     "recognition_profile": PACKAGE_PROFILE,
     "tiled_detection": PACKAGE_TILING,
     "embedding_model": PACKAGE_EMBEDDING_MODEL,
+    "detector_backend": PACKAGE_DETECTOR_BACKEND,
 }
 
 _ENV_LOADED = False

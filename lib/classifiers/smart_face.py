@@ -2,12 +2,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Face recognition task processor backed by ``smart-face-recognition``.
 
-The production face task now uses the PyPI package
-``smart-face-recognition`` (``FaceService`` + ``Buffalo_L`` embeddings instead
-of the former InsightFace-only pipeline).  Each input image is downloaded to a
-temporary file by the task loop and loaded as bytes here; detection and
-embedding extraction run through the package's public
-``detect_faces_with_embeddings`` method.
+The production face task uses the PyPI package ``smart-face-recognition``
+(``FaceService`` + ``Buffalo_L`` embeddings instead of the former
+InsightFace-only pipeline).  Each input image is downloaded to a temporary
+file by the task loop and loaded as bytes here; detection and embedding
+extraction run through the package's ``detect_faces_detailed`` method.
+
+Only the calibrated RetinaFace detector is accepted.  MTCNN, OpenCV Haar and
+the uncalibrated dlib/Haar fallbacks produced false faces with high scores on
+maps, charts, logos, icons, screenshots and document pages when RetinaFace
+found nothing.  The package is configured to use RetinaFace only, and this
+module additionally filters every result by detector backend and confidence
+so package 1.5.0 (without the package-level fix) stays safe as well.
 
 Output keeps the existing Recognize TaskProcessing contract: one JSON object
 per line with normalised ``x``/``y``/``width``/``height`` fractions in
@@ -23,7 +29,14 @@ import os
 import threading
 from pathlib import Path
 
-from smart_face_config import PACKAGE_PROFILE, PACKAGE_TILING, configure_package_env
+from smart_face_config import (
+    PACKAGE_DETECTOR_BACKEND,
+    PACKAGE_MIN_CONFIDENCE,
+    PACKAGE_PROFILE,
+    PACKAGE_SECONDARY_MODE,
+    PACKAGE_TILING,
+    configure_package_env,
+)
 
 from ._processor import Processor
 
@@ -32,7 +45,8 @@ PROVIDER_NAME = "Recognize Face Recognition (smart-face-recognition)"
 DEFAULT_MODEL = "smart-face-recognition/Buffalo_L"
 MODEL_PACK = DEFAULT_MODEL
 EXPECTED_RUNTIME = 15
-MIN_SCORE = 0.5
+MIN_SCORE = PACKAGE_MIN_CONFIDENCE
+ALLOWED_DETECTOR_BACKENDS = frozenset({PACKAGE_DETECTOR_BACKEND})
 MAX_IMAGE_BYTES = 100 * 1024 * 1024
 
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
@@ -56,14 +70,25 @@ def _load_service():
             FaceServiceConfig(data_dir=data_dir, max_image_bytes=MAX_IMAGE_BYTES)
         )
         # Keep the package's validated maximum_accuracy profile for grouping
-        # thresholds, but disable the tiled detector pass: package 1.5.0
-        # returns duplicate, tile-clipped boxes on large high-resolution
-        # photos (and tiling makes single-image detection 8-35x slower).
-        service.configure_detection(profile=PACKAGE_PROFILE, tiling=PACKAGE_TILING)
+        # thresholds, but use RetinaFace only with a strict confidence floor
+        # and disable tiling and secondary detectors:
+        # - package 1.5.0 returns duplicate, tile-clipped boxes on large
+        #   high-resolution photos (and tiling makes detection 8-35x slower);
+        # - MTCNN/OpenCV Haar were tried automatically after a RetinaFace miss
+        #   and produced false faces on non-face images (maps, charts, logos).
+        service.configure_detection(
+            profile=PACKAGE_PROFILE,
+            tiling=PACKAGE_TILING,
+            detector_backend=PACKAGE_DETECTOR_BACKEND,
+            min_confidence=MIN_SCORE,
+            secondary_mode=PACKAGE_SECONDARY_MODE,
+        )
         LOGGER.info(
-            "smart-face-recognition ready: model=%s data_dir=%s",
+            "smart-face-recognition ready: model=%s data_dir=%s detector=%s min_score=%.2f",
             service.model_name or "Buffalo_L",
             data_dir,
+            PACKAGE_DETECTOR_BACKEND,
+            MIN_SCORE,
         )
         _SERVICE = service
         return _SERVICE
@@ -82,25 +107,56 @@ def _normalise_vector(values) -> list[float] | None:
     return [value / norm for value in vector]
 
 
+def _box_edges(box) -> tuple[float, float, float, float] | None:
+    """Return ``(left, top, right, bottom)`` for a dict or FaceBox."""
+    try:
+        if isinstance(box, dict):
+            edges = (
+                float(box["left"]),
+                float(box["top"]),
+                float(box["right"]),
+                float(box["bottom"]),
+            )
+        else:
+            edges = (
+                float(box.left),
+                float(box.top),
+                float(box.right),
+                float(box.bottom),
+            )
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+    if not all(math.isfinite(value) for value in edges):
+        return None
+    return edges
+
+
 def detect_image_bytes(data: bytes) -> str:
     """Run package detection + embeddings for one encoded image."""
     service = _load_service()
-    result = service.detect_faces_with_embeddings(
-        data, include_embeddings=True, min_score=MIN_SCORE
-    )
+    result = service.detect_faces_detailed(data, include_embeddings=True)
     width = float(result.get("width") or 0.0)
     height = float(result.get("height") or 0.0)
     if width <= 0.0 or height <= 0.0:
         return ""
     lines: list[str] = []
     for face in result.get("faces") or []:
-        box = face.get("box")
-        vector = _normalise_vector(face.get("embedding") or [])
-        if box is None or vector is None:
+        backend = str(face.get("detector_backend") or "").strip().lower()
+        if backend not in ALLOWED_DETECTOR_BACKENDS:
             continue
-        left, top = float(box.left), float(box.top)
-        box_width = float(box.right - box.left)
-        box_height = float(box.bottom - box.top)
+        try:
+            score = float(face.get("detection_confidence"))
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(score) or score < MIN_SCORE:
+            continue
+        edges = _box_edges(face.get("box"))
+        vector = _normalise_vector(face.get("embedding") or [])
+        if edges is None or vector is None:
+            continue
+        left, top, right, bottom = edges
+        box_width = right - left
+        box_height = bottom - top
         if box_width <= 0.0 or box_height <= 0.0:
             continue
         lines.append(
@@ -110,7 +166,7 @@ def detect_image_bytes(data: bytes) -> str:
                     "y": top / height,
                     "width": box_width / width,
                     "height": box_height / height,
-                    "score": float(face.get("score", 0.0)),
+                    "score": score,
                     "angle": 0.0,
                     "vector": vector,
                 },

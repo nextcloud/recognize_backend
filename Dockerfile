@@ -1,12 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PIP_NO_CACHE_DIR=1
 ENV HF_HOME=/nc_app_recognize_backend_data/huggingface
 ENV TRANSFORMERS_CACHE=/nc_app_recognize_backend_data/huggingface
 ENV INSIGHTFACE_HOME=/nc_app_recognize_backend_data/insightface
+ENV RECOGNIZE_SMART_FACE_DATA_DIR=/nc_app_recognize_backend_data/smart_face
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -43,8 +44,8 @@ ADD li[b] /app/lib
 RUN set -ex; \
     apt-get update; \
     apt-get install -y --no-install-recommends build-essential; \
-    python3 -m pip install --upgrade pip; \
-    python3 -m pip install -r /requirements.txt; \
+    python3 -m pip install --break-system-packages --upgrade pip; \
+    python3 -m pip install --break-system-packages -r /requirements.txt; \
     apt-get purge -y --auto-remove build-essential; \
     rm -rf /var/lib/apt/lists/* /root/.cache /requirements.txt
 

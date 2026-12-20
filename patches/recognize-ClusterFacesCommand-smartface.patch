@@ -1,0 +1,21 @@
+--- patches/ClusterFaces.php.orig	2026-12-20 10:59:52.276007207 +0000
++++ patches/ClusterFaces.php.patched	2026-12-20 10:59:52.301007173 +0000
+@@ -62,17 +62,7 @@
+ 			return 1;
+ 		}
+ 
+-		foreach ($userIds as $userId) {
+-			$this->logger->info('Clustering face detections for user ' . $userId);
+-			try {
+-				do {
+-					$moreDetectionsLeft = $this->clusterAnalyzer->calculateClusters($userId, (int)$input->getOption('batch-size'));
+-				} while ($moreDetectionsLeft);
+-			} catch (\JsonException|Exception $e) {
+-				$this->settingsService->setSetting('clusterFaces.status', 'false');
+-				$this->logger->error($e->getMessage(), ['exception' => $e]);
+-			}
+-		}
++		$output->writeln('Face clustering is handled by the recognize_backend smart-face-recognition bridge; nothing to do.');
+ 		return 0;
+ 	}
+ }

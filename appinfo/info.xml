@@ -17,11 +17,12 @@ classification task types contributed by the
 
 * `recognize:audio:classification` — Audio Spectrogram Transformer fine-tuned on AudioSet
 * `recognize:image:classification` — ConvNeXt V2 (Large) pretrained on ImageNet-22k
-* `recognize:image:facerecognition` — InsightFace `buffalo_l` (SCRFD + ArcFace) face embeddings
+* `recognize:image:facerecognition` — `smart-face-recognition` (`FaceService` + `Buffalo_L`) face embeddings
 * `recognize:video:classification` — VideoMAE (Large) fine-tuned on Kinetics-400
 
 All models are loaded through their canonical Python libraries
-(Hugging Face `transformers`, `insightface`) rather than being reimplemented.
+(Hugging Face `transformers`, `smart-face-recognition`) rather than being
+reimplemented.
 
 GPU acceleration requires an NVIDIA GPU with compute capability 7.0 or newer
 (Volta, Turing / RTX 20xx, or later). Older GPUs such as Pascal (GTX 10xx) are
@@ -75,9 +76,14 @@ Learn more about the Nextcloud Ethical AI Rating [in our blog](https://nextcloud
 				<description>Hugging Face model id for video classification. Default: MCG-NJU/videomae-large-finetuned-kinetics</description>
 			</variable>
 			<variable>
-				<name>RECOGNIZE_FACE_MODEL</name>
-				<display-name>Face recognition model pack</display-name>
-				<description>InsightFace model pack name for face recognition. Default: buffalo_l</description>
+				<name>RECOGNIZE_SMART_FACE_DATA_DIR</name>
+				<display-name>smart-face-recognition data directory</display-name>
+				<description>Directory for smart-face-recognition settings and package data. Default: ~/.local/share/recognize_backend/smart_face</description>
+			</variable>
+			<variable>
+				<name>RECOGNIZE_SMART_FACE_GROUPING</name>
+				<display-name>Local smart-face grouping bridge</display-name>
+				<description>Set to 1 to run the local Nextcloud database grouping bridge with the smart-face-recognition grouper. Default: disabled</description>
 			</variable>
 			<variable>
 				<name>RECOGNIZE_AUDIO_TOP_K</name>
@@ -145,14 +151,9 @@ Learn more about the Nextcloud Ethical AI Rating [in our blog](https://nextcloud
 				<description>Number of evenly spaced frames sampled per video clip. Default: 16</description>
 			</variable>
 			<variable>
-				<name>RECOGNIZE_FACE_DET_SIZE</name>
-				<display-name>Face detector input size</display-name>
-				<description>Square input size in pixels for the face detector. Default: 640</description>
-			</variable>
-			<variable>
-				<name>RECOGNIZE_FACE_DECODE_SIZE</name>
-				<display-name>Face image decode size</display-name>
-				<description>JPEGs are decoded at a reduced scale as long as their long side stays at least this many pixels. Default: 1600</description>
+				<name>SMARTFACE_BATCH_SIZE</name>
+				<display-name>Face task download batch size</display-name>
+				<description>Number of downloaded images buffered for a smart-face-recognition face task. Default: 4</description>
 			</variable>
 			<variable>
 				<name>RECOGNIZE_BATCH_SIZE</name>

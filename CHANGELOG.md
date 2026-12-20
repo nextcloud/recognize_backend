@@ -5,6 +5,13 @@
 
 # Changelog
 
+## [Unreleased]
+
+#### Changed
+- face: switch the production `recognize:image:facerecognition` task to the PyPI package `smart-face-recognition` (`FaceService` + `Buffalo_L` embeddings); the old InsightFace pipeline remains in `lib/classifiers/face.py` for the evaluation suite
+- face: add a local grouping bridge that uses the package's hybrid grouper (`group_embeddings_staged`, profile `maximum_accuracy`: threshold 0.37, margin 0.05, `core_min_size=3`) and writes clusters into the Recognize tables; local Recognize PHP HDBSCAN is patched to a no-op
+- build: require Python 3.12 (Ubuntu 24.04 base), pin OpenCV below 5 for `smart-face-recognition` 1.5.0, add `PyMySQL` for the local grouping bridge
+
 ## [1.1.0] - 2026-10-28
 
 #### Added

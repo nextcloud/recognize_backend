@@ -16,12 +16,18 @@ TaskProcessing task types contributed by
 |------------------------------------|-------------------------------------------------|------------------------|
 | `recognize:audio:classification`   | Audio Spectrogram Transformer (AudioSet, 527 c.)| 🤗 `transformers`      |
 | `recognize:image:classification`   | ConvNeXt V2 (Large, ImageNet-22k)               | 🤗 `transformers`      |
-| `recognize:image:facerecognition`  | InsightFace `buffalo_l` (SCRFD + ArcFace)       | `insightface`          |
+| `recognize:image:facerecognition`  | `smart-face-recognition` (`Buffalo_L`)          | `smart-face-recognition` |
 | `recognize:video:classification`   | VideoMAE (Large, Kinetics-400)                  | 🤗 `transformers` + PyAV |
 
+Face recognition and grouping use the PyPI package
+[`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/);
+see [`docs/SMART_FACE.md`](docs/SMART_FACE.md) for the integration, local
+Nextcloud setup and grouping bridge. The historical InsightFace pipeline in
+`lib/classifiers/face.py` is kept only for the evaluation suite.
+
 The default model for each task type can be swapped with any compatible
-Hugging Face / InsightFace model via the environment variables documented
-in `appinfo/info.xml` (or the AppAPI deploy daemon UI).
+Hugging Face / smart-face-recognition model via the environment variables
+documented in `appinfo/info.xml` (or the AppAPI deploy daemon UI).
 
 This app is to be deployed via Nextcloud
 [AppAPI](https://github.com/cloud-py-api/app_api) like
@@ -86,10 +92,17 @@ for general AppAPI setup instructions.
   appended to `output`. For image/audio/video classification this is a
   comma-separated label list; for face recognition it is a `\n`-separated
   list of JSON-encoded 512-dim embedding vectors, one per detected face.
+  Face detection and embeddings use `smart-face-recognition`
+  (`FaceService.detect_faces_with_embeddings`, model `Buffalo_L`, tiling
+  disabled).
 * Models are lazy-loaded the first time a task of their type is seen and
   cached in-process. Hugging Face weights are cached in
-  `/nc_app_recognize_backend_data/huggingface`; InsightFace packs in
-  `/nc_app_recognize_backend_data/insightface`.
+  `/nc_app_recognize_backend_data/huggingface`; smart-face-recognition
+  settings and package data live in `RECOGNIZE_SMART_FACE_DATA_DIR`
+  (default `~/.local/share/recognize_backend/smart_face`).
+* In the local deployment, `lib/smart_face_grouping.py` runs the package's
+  hybrid grouper against the Nextcloud database and replaces the old PHP
+  HDBSCAN clustering; see [`docs/SMART_FACE.md`](docs/SMART_FACE.md).
 
 ## Ethical AI Rating
 ### Rating: 🟡

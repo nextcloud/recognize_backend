@@ -37,6 +37,7 @@ provenance) are written below `evaluation/results/`.
 | Retrieval and verification | `scripts/evaluate_face_recognition.py` | `evaluation/results/<run>/` |
 | Detection (WIDER FACE) | `scripts/evaluate_face_detection.py` | `evaluation/results/<run>/` |
 | Clustering (Recognize PHP + experimental) | `scripts/evaluate_face_clustering.py` | `evaluation/results/<run>/` |
+| Large-scale grouping (PHP HDBSCAN, hybrid, proposed kNN graph grouper) | `scripts/evaluate_large_grouping.py`, `scripts/evaluate_improved_grouping.py` | `evaluation/results/<run>/` |
 | Head-to-head system comparison + per-identity grouping diagnostics | `scripts/compare_face_systems.py` | `evaluation/results/<run>/` |
 | SchBenedikt/face embedding extraction helper (run with the external checkout's venv) | `scripts/extract_schbenedikt_embeddings.py` | external NPZ + status JSON outside git |
 | CPU/GPU performance and scalability | `scripts/benchmark_face_recognition.py` | `evaluation/results/<run>/` |
@@ -778,6 +779,45 @@ few photos therefore cannot form stable groups in a single pass.
 - User feedback constraints (must-link / cannot-link), private real photo
   collections, label noise, target hardware/GPU and the remaining split
   identities after threshold tuning all need follow-up evaluation.
+
+## Proposed grouping system: experimental kNN graph grouper
+
+To address the duplicate-group/split problem measured on 100,000 faces, a
+separate evaluation run measures an experimental exact kNN graph grouper
+(`evaluation/clustering/graph_grouper.py`): each face is linked to its top-10
+cosine neighbours with similarity >= 0.45, connected components become groups,
+and components smaller than 5 faces stay ungrouped (noise). It is evaluated
+with `scripts/evaluate_improved_grouping.py` on the same aligned CASIA-WebFace
+embeddings; it is not production code.
+
+```bash
+.venv/bin/python scripts/evaluate_improved_grouping.py \
+  --embeddings-npz /path/to/external/casia_100k.npz \
+  --recognize-root "$RECOGNIZE_ROOT" \
+  --output-dir evaluation/results --run-name large_face_grouping_100k_solution
+```
+
+Results in `evaluation/results/large_face_grouping_100k_solution/` (again
+grouping-only, all methods receive identical production `buffalo_l` vectors):
+
+| Configuration | Groups | Groups per identity | Same-face pairs kept | Precision | F1 | One assigned group | Split 2+ groups | Noise |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Current PHP HDBSCAN (2,000-face subset) | 36 | n/a | 30.06% | 99.54% | 0.4617 | 4.10% | 0.00% | 87.15% |
+| Hybrid active 0.37/0.05 (100k) | 5,071 | 3.07 | 92.68% | 76.58% | 0.8386 | 26.18% | 73.82% | 0.00% |
+| Hybrid tuned 0.45/0.05 (100k) | 6,692 | 4.06 | 90.39% | 99.29% | 0.9463 | 20.48% | 79.52% | 0.00% |
+| kNN graph grouper 0.45 (100k) | 1,667 | 1.01 | 92.08% | 99.01% | 0.9542 | 80.06% | 19.70% | 4.70% |
+
+Current PHP HDBSCAN times out on all 100,000 faces in this run too (120 s
+limit). “One assigned group” means all assigned faces of an identity are in
+exactly one group; ungrouped (noise) faces are allowed. The graph grouper
+reduces duplicate groups to about one group per identity and keeps pairwise
+precision at 99.01%; ambiguous faces stay ungrouped instead of becoming tiny
+groups. About 64% of the ungrouped outlier faces have no same-identity face
+among their top-30 neighbours, so many are likely extreme or label-noisy
+faces. Threshold and core-min-size sweeps (a smaller fixed core minimum such
+as 2–3 is more suitable for small libraries), paired subset comparisons,
+charts and caveats are in
+`evaluation/results/large_face_grouping_100k_solution/REPORT.md`.
 
 ## Comparison with SchBenedikt/face v1.2.0
 

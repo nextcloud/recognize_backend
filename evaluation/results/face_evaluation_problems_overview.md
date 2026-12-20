@@ -52,7 +52,7 @@ On all 100,000 images:
 | Hybrid active 0.37/0.05 | 92.68% | 432/1,650 (26.18%) | 1,218 (73.82%) | 76.58% | 0.8386 | 523 (41,059) |
 | Hybrid tuned 0.45/0.05 | 90.39% | 338/1,650 (20.48%) | 1,312 (79.52%) | 99.29% | 0.9463 | 361 (27,959) |
 
-Tuned threshold suppresses false merges but still splits most identities on 100k; better sub-group merge/refinement is needed.
+Tuned threshold suppresses false merges but still splits most identities on 100k (6,692 groups for 1,650 identities); the hybrid grouper is not a complete solution.
 
 ## 5. Detection problems on tight crops, profiles and hard faces
 
@@ -65,7 +65,20 @@ Tuned threshold suppresses false merges but still splits most identities on 100k
 
 The embedding/verification core is strong on clean full-frame faces; detector edge cases and grouping are the failing areas.
 
-## 6. What is still not covered
+## 6. Proposed grouping system: experimental kNN graph grouper
+
+An experimental exact kNN graph grouper (`evaluation/clustering/graph_grouper.py`, evaluation only, not production) links each face to its top-10 cosine neighbours with similarity >= 0.45 and groups connected components; components with fewer than 5 faces stay ungrouped. On the same 100,000 aligned faces:
+
+| Configuration (100k) | Groups | Groups per identity | Same-face pairs kept | Precision | F1 | One assigned group (noise allowed) | Split 2+ groups | Noise |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Current PHP HDBSCAN (2,000-face subset) | 36 | n/a | 30.06% | 99.54% | 0.4617 | 4.10% | 0.00% | 87.15% |
+| Hybrid active 0.37/0.05 | 5,071 | 3.07 | 92.68% | 76.58% | 0.8386 | 26.18% | 73.82% | 0.00% |
+| Hybrid tuned 0.45/0.05 | 6,692 | 4.06 | 90.39% | 99.29% | 0.9463 | 20.48% | 79.52% | 0.00% |
+| kNN graph grouper 0.45 (proposed) | **1,667** | **1.01** | 92.08% | 99.01% | **0.9542** | **80.06%** | **19.70%** | 4.70% |
+
+Current PHP HDBSCAN times out on all 100,000 faces. The graph grouper nearly eliminates duplicate groups (about one group per identity) and keeps precision around 99%; ambiguous faces become ungrouped instead of separate tiny groups. About 64% of the 4.70% ungrouped faces have no same-identity neighbour among their top-30 neighbours, so many are likely extreme or label-noisy faces. A core-min-size sweep, threshold sweep, paired subset comparison and detailed caveats are in the report.
+
+## 7. What is still not covered
 
 - No real-photo production pipeline at 100k (detection/alignment excluded).
 - No full Nextcloud server/DB/API/queue/ACL end-to-end run.
@@ -77,6 +90,7 @@ The embedding/verification core is strong on clean full-frame faces; detector ed
 ## Sources
 
 - `evaluation/results/large_face_grouping_100k/REPORT.md`
+- `evaluation/results/large_face_grouping_100k_solution/REPORT.md`
 - `evaluation/results/lfw_fair_comparison_redo2026/REPORT.md`
 - `evaluation/results/lfw_full_frame_clustering_redo2026/REPORT.md`
 - `evaluation/results/cfp_fp_seed20261123/REPORT.md` and `cfp_fp_seed20261123_pad64_diagnostic/REPORT.md`

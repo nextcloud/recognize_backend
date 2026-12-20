@@ -135,12 +135,19 @@ def detect_image_bytes(data: bytes) -> str:
     """Run package detection + embeddings for one encoded image."""
     service = _load_service()
     result = service.detect_faces_detailed(data, include_embeddings=True)
-    width = float(result.get("width") or 0.0)
-    height = float(result.get("height") or 0.0)
-    if width <= 0.0 or height <= 0.0:
+    if not isinstance(result, dict):
+        return ""
+    try:
+        width = float(result.get("width") or 0.0)
+        height = float(result.get("height") or 0.0)
+    except (TypeError, ValueError):
+        return ""
+    if not (math.isfinite(width) and math.isfinite(height)) or width <= 0.0 or height <= 0.0:
         return ""
     lines: list[str] = []
     for face in result.get("faces") or []:
+        if not isinstance(face, dict):
+            continue
         backend = str(face.get("detector_backend") or "").strip().lower()
         if backend not in ALLOWED_DETECTOR_BACKENDS:
             continue
@@ -155,6 +162,13 @@ def detect_image_bytes(data: bytes) -> str:
         if edges is None or vector is None:
             continue
         left, top, right, bottom = edges
+        # Clamp the box to the decoded image so TaskProcessing never receives
+        # normalised coordinates outside [0, 1] (which would produce a wrong
+        # crop in Recognize). A box clipped away completely is rejected.
+        left = max(0.0, min(width, left))
+        right = max(0.0, min(width, right))
+        top = max(0.0, min(height, top))
+        bottom = max(0.0, min(height, bottom))
         box_width = right - left
         box_height = bottom - top
         if box_width <= 0.0 or box_height <= 0.0:

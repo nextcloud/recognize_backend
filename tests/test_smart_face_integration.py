@@ -39,7 +39,7 @@ def _embedding() -> list[float]:
 def _face(
     box: object = None,
     *,
-    backend: str = "retinaface",
+    backend: str = "scrfd",
     score: object = 0.95,
     embedding: object = None,
     landmarks: object = None,
@@ -256,7 +256,7 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
     assert report["image"] == {"width": 800.0, "height": 600.0}
     assert report["accepted_count"] == 1
     assert report["config"]["min_confidence"] == smart_face.MIN_SCORE
-    assert report["config"]["detector_backend"] == "retinaface"
+    assert report["config"]["detector_backend"] == "scrfd"
     reasons = [face["reason"] for face in report["faces"]]
     assert reasons == [
         "accepted",

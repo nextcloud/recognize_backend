@@ -27,10 +27,10 @@ Pillow>=10
 # Video decoding (PyAV ships ffmpeg)
 av>=12
 # Face detection + embeddings through the PyPI package smart-face-recognition
-# (FaceService + Buffalo_L; requires Python >=3.11,<3.13).  Package 1.5.1 fixes
-# the non-face false detections at the source; the integration also filters
-# non-RetinaFace results so older 1.5.x installations stay safe.
-smart-face-recognition[service]>=1.5.1,<2
+# (FaceService + Buffalo_L; requires Python >=3.11,<3.13).  Package 1.6.0 adds
+# the corrected SCRFD detector adapter, two-tier mutual-kNN grouping and the
+# incremental assignment API used by the local grouping bridge.
+smart-face-recognition[service]>=1.6.0,<2
 # smart-face-recognition checks cv2.CascadeClassifier during engine startup.
 # Keep both OpenCV distributions on the verified 4.x series; DeepFace also
 # installs opencv-contrib-python-headless, so pin both below 5.

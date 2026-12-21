@@ -15,7 +15,14 @@ Design for large libraries (hundreds of thousands of detections):
 * New detections are fetched incrementally with ``id > max_id`` in batches and
   attached to existing clusters using the package's multi-member vote matcher
   (Immich-style minimum match rule, centroid ambiguity margin).  Remaining new
-  and existing ungrouped faces are grouped with the two-tier mutual-kNN graph.
+  and existing ungrouped faces are grouped with the two-tier mutual-kNN graph
+  (density cores, Immich-style ``minFaces`` core size, weak singleton
+  attachments, articulation bridge removal).
+* Like Immich's periodic unassigned-face job, eligible ungrouped faces are
+  re-matched against existing clusters at a configurable interval
+  (``SMARTFACE_GROUPING_REMATCH_INTERVAL``) or on demand with ``--rematch``.
+  Re-matching only attaches faces with the multi-vote + margin rule; it never
+  creates new clusters or touches titles.
 * Existing cluster IDs and titles are never deleted or recreated by normal
   polling.  Only new clusters are inserted, member detections are updated when
   their assignment changes, and empty untitled clusters are removed.
@@ -52,7 +59,7 @@ from smart_face_config import configure_package_env, load_local_env, smart_face_
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
 _PREFIX_RE = re.compile(r"^[A-Za-z0-9_]+$")
 _MIN_DETECTION_SIZE_DEFAULT = 0.03
-_ALGORITHM_VERSION = "2"
+_ALGORITHM_VERSION = "3"
 _DEFAULT_DIMENSION = 512
 
 
@@ -284,9 +291,11 @@ class SmartFaceGrouper:
         min_detection_size: float | None = None,
         min_votes: int | None = None,
         k_neighbors: int | None = None,
+        weak_threshold: float | None = None,
         batch_size: int | None = None,
         interval: float | None = None,
         sync_interval: float | None = None,
+        rematch_interval: float | None = None,
         cache_save_interval: float | None = None,
         full_regroup_limit: int | None = None,
         cache_dir: Path | str | None = None,
@@ -297,6 +306,7 @@ class SmartFaceGrouper:
         from face_core.face_grouping import (  # noqa: PLC0415
             DEFAULT_CORE_MIN_SIZE,
             DEFAULT_NEIGHBOR_COUNT,
+            DEFAULT_WEAK_MARGIN,
             assign_new_faces_incremental,
             group_embeddings_staged,
         )
@@ -311,6 +321,23 @@ class SmartFaceGrouper:
             float(threshold) if threshold is not None else float(active_grouping_threshold())
         )
         self.margin = float(margin) if margin is not None else float(active_grouping_margin())
+        raw_weak_threshold = (
+            weak_threshold
+            if weak_threshold is not None
+            else os.environ.get("SMARTFACE_GROUPING_WEAK_THRESHOLD", "").strip()
+        )
+        if raw_weak_threshold not in (None, ""):
+            self.weak_threshold = max(
+                0.0, min(self.threshold, float(raw_weak_threshold))
+            )
+        else:
+            raw_weak_margin = (
+                os.environ.get("SMARTFACE_GROUPING_WEAK_MARGIN", "").strip()
+            )
+            weak_margin = (
+                float(raw_weak_margin) if raw_weak_margin else float(DEFAULT_WEAK_MARGIN)
+            )
+            self.weak_threshold = max(0.0, self.threshold - max(0.0, weak_margin))
         self.core_min_size = (
             int(core_min_size)
             if core_min_size is not None
@@ -366,6 +393,14 @@ class SmartFaceGrouper:
                 else os.environ.get("SMARTFACE_GROUPING_SYNC_INTERVAL", "300")
             ),
         )
+        self.rematch_interval = max(
+            0.0,
+            float(
+                rematch_interval
+                if rematch_interval is not None
+                else os.environ.get("SMARTFACE_GROUPING_REMATCH_INTERVAL", "86400")
+            ),
+        )
         self.cache_save_interval = max(
             0.0,
             float(
@@ -410,6 +445,7 @@ class SmartFaceGrouper:
         self._last_global_max = -1
         self._last_sync_check = 0.0
         self._last_cache_save: dict[str, float] = {}
+        self._last_rematch: dict[str, float] = {}
         self._contact_supported_cache: bool | None = None
         self._warned_large_users: set[str] = set()
         self._reconcile_state_path = (
@@ -1064,7 +1100,7 @@ class SmartFaceGrouper:
                 heap = heaps[row_index]
                 for column in columns.tolist():
                     similarity = float(row_sims[column])
-                    if similarity < self.threshold - 1e-6:
+                    if similarity < self.weak_threshold - 1e-6:
                         continue
                     position = int(chunk[column])
                     entry = (similarity, position)
@@ -1122,6 +1158,8 @@ class SmartFaceGrouper:
                 margin=self.margin,
                 min_votes=self.min_votes,
                 k_neighbors=self.k_neighbors,
+                weak_threshold=self.weak_threshold,
+                core_min_size=self.core_min_size,
             )
 
             db_written = False
@@ -1206,6 +1244,100 @@ class SmartFaceGrouper:
         return summary
 
     # ------------------------------------------------------------------
+    # Periodic ungrouped re-matching (Immich-style "missing" pass)
+    # ------------------------------------------------------------------
+    def _process_ungrouped_rematch(
+        self, conn, user_id: str, cache: _UserFaceCache
+    ) -> dict[str, Any]:
+        summary = self._empty_summary()
+        if cache.size == 0 or cache.cluster_count <= 0:
+            return summary
+        positions = np.flatnonzero(
+            cache.eligible[: cache.size]
+            & (cache.cluster_ids[: cache.size] == 0)
+        )
+        if positions.size == 0:
+            return summary
+        if cache.pending_new:
+            pending_positions, pending_found = _resolve_ids(cache, cache.pending_new)
+            pending_positions = pending_positions[pending_found]
+            if pending_positions.size:
+                positions = positions[~np.isin(positions, pending_positions)]
+        if positions.size == 0:
+            return summary
+
+        checked = 0
+        attached = 0
+        db_written = False
+        for start in range(0, positions.size, self.batch_size):
+            chunk_positions = positions[start : start + self.batch_size]
+            chunk_ids = [int(cache.ids[position]) for position in chunk_positions]
+            chunk_face_ids = [str(value) for value in chunk_ids]
+            new_matrix = _normalise_rows(
+                cache.vectors[chunk_positions].astype(np.float32)
+            )
+            checked += len(chunk_ids)
+            existing_payload = self._shortlist_clusters(cache, new_matrix)
+            if not existing_payload:
+                continue
+            result = self._assign_fn(
+                existing_payload,
+                chunk_face_ids,
+                [new_matrix[row] for row in range(new_matrix.shape[0])],
+                threshold=self.threshold,
+                margin=self.margin,
+                min_votes=self.min_votes,
+                k_neighbors=self.k_neighbors,
+                weak_threshold=self.weak_threshold,
+                core_min_size=self.core_min_size,
+                create_groups=False,
+            )
+            existing_updates: dict[int, list[int]] = defaultdict(list)
+            for raw_face_id, raw_cluster_id in (
+                result.get("existing_assignments") or {}
+            ).items():
+                try:
+                    face_id = int(raw_face_id)
+                    cluster_id = int(raw_cluster_id)
+                except (TypeError, ValueError):
+                    continue
+                if cluster_id > 0:
+                    existing_updates[cluster_id].append(face_id)
+            for cluster_id, face_ids in existing_updates.items():
+                found_positions, found_mask = _resolve_ids(cache, face_ids)
+                updated: list[int] = []
+                for position, ok in zip(
+                    found_positions.tolist(), found_mask.tolist()
+                ):
+                    if (
+                        not ok
+                        or not cache.eligible[position]
+                        or int(cache.cluster_ids[position]) != 0
+                    ):
+                        continue
+                    face_id = int(cache.ids[position])
+                    cache.cluster_ids[position] = cluster_id
+                    cache.add_member_vector(
+                        cluster_id,
+                        cache.vectors[position].astype(np.float32),
+                        position,
+                    )
+                    updated.append(face_id)
+                if updated:
+                    self._update_detections_cluster(conn, user_id, cluster_id, updated)
+                    attached += len(updated)
+                    summary["attached_existing"] += len(updated)
+                    db_written = True
+        if db_written:
+            conn.commit()
+            cache.dirty = True
+        summary["processed"] = checked
+        summary["assigned"] = attached
+        summary["unmatched"] = checked - attached
+        summary["changed"] = bool(attached)
+        return summary
+
+    # ------------------------------------------------------------------
     # Full title-preserving reconcile (migration / CLI)
     # ------------------------------------------------------------------
     def _full_reconcile_user(
@@ -1252,6 +1384,7 @@ class SmartFaceGrouper:
                 core_min_size=self.core_min_size,
                 include_proposals=False,
                 k_neighbors=self.k_neighbors,
+                weak_threshold=self.weak_threshold,
             )
             for group in result.get("groups") or []:
                 members = []
@@ -1495,6 +1628,30 @@ class SmartFaceGrouper:
                     user_summary = self._merge_summary(
                         user_summary, self._process_pending(conn, user_id, cache)
                     )
+                rematch_now = time.monotonic()
+                last_rematch = self._last_rematch.get(user_id)
+                if last_rematch is None:
+                    self._last_rematch[user_id] = rematch_now
+                elif (
+                    self.rematch_interval > 0
+                    and rematch_now - last_rematch >= self.rematch_interval
+                    and not cache.pending_new
+                ):
+                    rematch_summary = self._process_ungrouped_rematch(
+                        conn, user_id, cache
+                    )
+                    self._last_rematch[user_id] = rematch_now
+                    if rematch_summary.get("processed"):
+                        user_summary = self._merge_summary(
+                            user_summary, rematch_summary
+                        )
+                        _log(
+                            "smart-face rematch: user=%s checked=%d attached=%d unmatched=%d",
+                            user_id,
+                            int(rematch_summary.get("processed", 0)),
+                            int(rematch_summary.get("assigned", 0)),
+                            int(rematch_summary.get("unmatched", 0)),
+                        )
                 self._maybe_save_cache(user_id, cache)
                 self._last_status[user_id] = (
                     detection_count,
@@ -1529,14 +1686,18 @@ class SmartFaceGrouper:
         """Poll the Nextcloud database until the process stops."""
         _log(
             "smart-face grouping bridge started: interval=%.1fs sync_interval=%.0fs "
-            "threshold=%.3f margin=%.3f min_votes=%d k=%d batch=%d cache=%s",
+            "threshold=%.3f weak_threshold=%.3f margin=%.3f core_min_size=%d "
+            "min_votes=%d k=%d batch=%d rematch_interval=%.0fs cache=%s",
             self.interval,
             self.sync_interval,
             self.threshold,
+            self.weak_threshold,
             self.margin,
+            self.core_min_size,
             self.min_votes,
             self.k_neighbors,
             self.batch_size,
+            self.rematch_interval,
             self.cache_dir or "disabled",
         )
         while True:
@@ -1578,7 +1739,14 @@ def main() -> int:
         action="store_true",
         help="full title-preserving regroup (preserves named/contact clusters)",
     )
-    parser.add_argument("--user", default=None, help="limit --reconcile to one user")
+    parser.add_argument(
+        "--rematch",
+        action="store_true",
+        help="re-match ungrouped faces against existing clusters and exit",
+    )
+    parser.add_argument(
+        "--user", default=None, help="limit --reconcile/--rematch to one user"
+    )
     args = parser.parse_args()
     logging.basicConfig(
         level=logging.INFO,
@@ -1588,7 +1756,7 @@ def main() -> int:
     if args.once:
         grouper.poll_once()
         return 0
-    if args.reconcile:
+    if args.reconcile or args.rematch:
         conn = grouper._connect()
         try:
             statuses = grouper._user_statuses(conn)
@@ -1606,8 +1774,14 @@ def main() -> int:
                         conn, user_id, cache, mark_missing_new=True
                     )
                 grouper._caches[user_id] = cache
-                summary = grouper._full_reconcile_user(conn, user_id, cache)
-                grouper._reconciled_users.add(user_id)
+                summary: dict[str, Any] = {}
+                if args.reconcile:
+                    summary = grouper._full_reconcile_user(conn, user_id, cache)
+                    grouper._reconciled_users.add(user_id)
+                if args.rematch:
+                    summary["rematch"] = grouper._process_ungrouped_rematch(
+                        conn, user_id, cache
+                    )
                 grouper._maybe_save_cache(user_id, cache, force=True)
                 grouper._write_appconfig(conn)
                 print(json.dumps({user_id: summary}, default=str))

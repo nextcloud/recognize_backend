@@ -205,3 +205,46 @@ def test_strategy_docs_threshold_consistency(grouper):
     assert grouper.min_cluster_size == 2
     assert smart_face_config.PACKAGE_DETECTOR_BACKEND == "scrfd"
     assert smart_face_config.PACKAGE_FALLBACK_DETECTOR_BACKEND == "retinaface"
+
+def test_ungrouped_rematch_attaches_with_votes_and_preserves_cluster(grouper):
+    a1 = _unit([1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    a2 = _unit([0.9, 0.4358899, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    a3 = _unit([0.8, 0.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    cache = _UserFaceCache(dimension=8)
+    cache.append_parsed((1, 10, True, a1.astype(np.float16)), update_index=False)
+    cache.append_parsed((2, 10, True, a2.astype(np.float16)), update_index=False)
+    cache.append_parsed((3, 0, True, a3.astype(np.float16)), update_index=False)
+    cache.rebuild_index()
+    conn = _FakeConnection(next_cluster_id=200)
+
+    summary = grouper._process_ungrouped_rematch(conn, "alice", cache)
+
+    assert summary["processed"] == 1
+    assert summary["assigned"] == 1
+    assert summary["attached_existing"] == 1
+    assert summary["changed"] is True
+    assert sorted(tuple(sorted(ids)) for _cid, ids in conn.updates) == [(3,)]
+    positions = {int(cache.ids[i]): i for i in range(cache.size)}
+    assert int(cache.cluster_ids[positions[3]]) == 10
+    assert sorted(cache.members[10]) == [0, 1, 2]
+    assert conn.commits == 1
+
+    # A second pass has no ungrouped faces and does nothing.
+    second = grouper._process_ungrouped_rematch(conn, "alice", cache)
+    assert second["processed"] == 0
+    assert second["changed"] is False
+
+
+def test_new_defaults_use_core_weak_threshold_and_core_min_size(tmp_path, monkeypatch):
+    monkeypatch.setenv("NEXTCLOUD_DB_NAME", "test")
+    monkeypatch.setenv("NEXTCLOUD_DB_PREFIX", "oc_")
+    monkeypatch.setenv("NEXTCLOUD_DB_USER", "test")
+    monkeypatch.setenv("NEXTCLOUD_DB_PASSWORD", "test")
+    monkeypatch.setattr(smart_face_config, "_ENV_LOADED", True)
+    grouper = SmartFaceGrouper(cache_dir=tmp_path / "cache")
+    assert grouper.threshold == pytest.approx(0.45)
+    assert grouper.margin == pytest.approx(0.05)
+    assert grouper.weak_threshold == pytest.approx(0.36)
+    assert grouper.core_min_size == 3
+    assert grouper.rematch_interval == 86400
+

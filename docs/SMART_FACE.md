@@ -7,9 +7,10 @@
 
 The production face task and the local face grouping path are built on the
 PyPI package [`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/)
-(version 1.6.0 or newer, MIT). Version 1.6.0 is required by
-`requirements.txt`: it adds the corrected SCRFD detector adapter, the two-tier
-mutual-kNN grouping algorithm and the incremental multi-vote assignment API
+(version 1.7.0 or newer, MIT). Version 1.7.0 is required by
+`requirements.txt`: it adds the corrected SCRFD detector adapter, the
+Immich-inspired two-tier mutual-kNN grouping algorithm with core-point/minFaces
+gating, and the incremental multi-vote assignment / attach-only re-matching API
 used by the grouping bridge. The historical InsightFace pipeline in
 `lib/classifiers/face.py` is kept only for the evaluation suite; it is no
 longer registered for production tasks.
@@ -41,7 +42,7 @@ The package requires Python `>=3.11,<3.13` (the local deployment uses Python
 3.12). In the local ExApp virtual environment:
 
 ```bash
-pip install "smart-face-recognition[service]>=1.6.0,<2" \
+pip install "smart-face-recognition[service]>=1.7.0,<2" \
   "opencv-python-headless>=4.11,<5" \
   "opencv-contrib-python-headless>=4.11,<5" \
   PyMySQL
@@ -53,10 +54,12 @@ Pins matter:
   startup. Both OpenCV distributions are pinned on the verified 4.x series;
   DeepFace also installs `opencv-contrib-python-headless`, so both are pinned
   below 5.
-* `smart-face-recognition` 1.6.0 fixes SCRFD decoding/preprocessing and static
-  input handling, adds adaptive 320 px input for small views, replaces
-  single-linkage chaining with two-tier mutual-kNN grouping and bridge removal,
-  and adds `assign_new_faces_incremental` for the Nextcloud bridge.
+* `smart-face-recognition` 1.7.0 adds the Immich-inspired `minFaces` /
+  `core_min_size` core-point rule, a weak-edge floor below the core threshold
+  (0.36 vs 0.45), and attach-only `assign_new_faces_incremental(create_groups=False)`
+  for periodic ungrouped re-matching. 1.6.0 added corrected SCRFD
+  decoding/preprocessing, adaptive 320 px input for small views, two-tier
+  mutual-kNN grouping with bridge removal and the incremental API.
 * `PyMySQL` is used only by the local grouping bridge to read and write the
   Nextcloud MariaDB tables.
 
@@ -87,8 +90,10 @@ Static ONNX input sizes are respected.
 The service is configured in code (not only via `settings.json`):
 
 * package model: `Buffalo_L`, 512-dim L2-normalised embeddings
-* recognition profile: `maximum_accuracy` (grouping threshold 0.45 after the
-  +0.02 profile offset on the 0.43 Buffalo_L registry threshold, margin 0.05)
+* recognition profile: `maximum_accuracy` (core threshold 0.45 after the
+  +0.02 profile offset on the 0.43 Buffalo_L registry threshold, weak edge
+  threshold 0.36 via the default 0.09 weak margin, ambiguity margin 0.05,
+  `core_min_size=3`)
 * detector backend: `scrfd` primary, `retinaface` fallback when SCRFD is
   unavailable; `secondary_mode="off"` and `min_confidence=0.6` via
   `FaceService.configure_detection(...)`
@@ -167,8 +172,11 @@ of thousands of detections:
      be at least threshold-similar; the centroid match must beat the next
      cluster by the margin
    * remaining new faces are grouped with candidate existing ungrouped faces
-     using the two-tier mutual-kNN graph (strong cores, unambiguous weak
-     attachments, articulation bridge removal)
+     using the Immich-inspired two-tier mutual-kNN graph: strong cores at
+     0.45, weak edges down to 0.36 (`SMARTFACE_GROUPING_WEAK_THRESHOLD` or
+     `SMARTFACE_GROUPING_WEAK_MARGIN`, default 0.09 below the core threshold),
+     core-point gate `core_min_size=3` for weak singleton attachments (exclusive
+     2-photo pairs stay valid) and articulation bridge removal
 4. **Preserves user work.** Existing cluster IDs are never deleted or
    recreated during normal polling. New groups insert new cluster rows;
    changed detections are updated; groups of size `< 2`
@@ -177,8 +185,14 @@ of thousands of detections:
    Named clusters (non-empty title) and contact-linked clusters (when the
    Recognize schema has `contact_uid`) are never modified by the automatic
    full reconcile.
-5. **Full title-preserving reconcile.** On the first start of algorithm
-   version 2, users with at most `SMARTFACE_GROUPING_FULL_REGROUP_LIMIT`
+5. **Periodic ungrouped re-matching.** Like Immich's periodic unassigned-face
+   job, eligible ungrouped faces are re-matched against existing clusters every
+   `SMARTFACE_GROUPING_REMATCH_INTERVAL` seconds (default 86400) or on demand:
+   `python lib/smart_face_grouping.py --rematch --user admin`. Re-matching is
+   attach-only (multi-vote + margin, `create_groups=False`), never creates new
+   clusters or renames anything, and preserves cluster IDs.
+6. **Full title-preserving reconcile.** On the first start of algorithm
+   version 3, users with at most `SMARTFACE_GROUPING_FULL_REGROUP_LIMIT`
    detections (default 50000) are regrouped once automatically. Larger
    libraries log a warning and can be reconciled explicitly:
 
@@ -187,6 +201,8 @@ of thousands of detections:
    python lib/smart_face_grouping.py --reconcile
    # one user only
    python lib/smart_face_grouping.py --reconcile --user admin
+   # re-match ungrouped faces against existing clusters and exit
+   python lib/smart_face_grouping.py --rematch --user admin
    # process one incremental poll and exit
    python lib/smart_face_grouping.py --once
    ```
@@ -214,6 +230,10 @@ SMARTFACE_GROUPING_SYNC_INTERVAL=300
 SMARTFACE_GROUPING_BATCH_SIZE=500
 SMARTFACE_GROUPING_MIN_VOTES=2
 SMARTFACE_GROUPING_K_NEIGHBORS=20
+SMARTFACE_GROUPING_CORE_MIN_SIZE=3
+SMARTFACE_GROUPING_WEAK_MARGIN=0.09
+# SMARTFACE_GROUPING_WEAK_THRESHOLD=0.36
+SMARTFACE_GROUPING_REMATCH_INTERVAL=86400
 SMARTFACE_GROUPING_MIN_CLUSTER_SIZE=2
 SMARTFACE_GROUPING_CACHE_SAVE_INTERVAL=60
 SMARTFACE_GROUPING_FULL_REGROUP_LIMIT=50000
@@ -296,9 +316,10 @@ once the Recognize integration with `clusterFaces.provider` is deployed.
    threshold settings. The bridge logs each processed batch and reconcile
    summary.
 
-Benchmark reference (local 3,145-face Nextcloud snapshot, package 1.6.0):
-Original set pairwise precision 1.000 / recall 0.9994 / F1 0.9997 with 474 of
-475 identities intact and 0 mixed clusters; Extension set precision 0.9924 /
-recall 0.8631 / F1 0.9232 with 633 of 708 identities intact. The five mixed
-Extension clusters were visually confirmed as the same public person in
-independently anonymised datasets. Grouping 3,145 faces takes about 0.2 s.
+Benchmark reference (local 3,109-image original+extension run, package 1.7.0):
+Original set pairwise precision/recall/F1 1.000 with 475 of 475 identities
+intact, 0 splits and 0 mixed clusters; Extension set precision 0.9948 / recall
+0.9671 / F1 0.9808 with 683 of 712 identities intact, 0 splits, 11 all-noise
+identities and 4 mixed clusters (22 faces, cross-dataset same-public-person
+overlaps). Grouping 3,101 eligible detections takes about 0.4 s on CPU. Full
+results are in the companion benchmark branch artifacts (`data/improvements/`).

@@ -1,0 +1,99 @@
+{
+ "benchmark": "nextcloud_face_benchmark_2026 improvements re-run",
+ "generated_utc": "2026-12-21T19:34:19+00:00",
+ "config": {
+  "model": "smart-face-recognition/Buffalo_L",
+  "profile": "maximum_accuracy",
+  "detector_backend": "scrfd",
+  "fallback_detector_backend": "retinaface",
+  "scrfd_status": {
+   "available": true,
+   "backend": "scrfd",
+   "input_size": 640,
+   "error": null
+  },
+  "min_confidence": 0.6,
+  "secondary_mode": "off",
+  "tiling": "off",
+  "package_version": "1.6.0",
+  "python": "3.12.14",
+  "platform": "Linux-7.3.0-15-generic-aarch64-with-glibc2.44",
+  "workers": 6,
+  "worker_threads": 2,
+  "match_iou": 0.5
+ },
+ "timing": {
+  "original": {
+   "wall_seconds": 355.777,
+   "images_per_second": 3.887,
+   "image_seconds_mean": 1.539,
+   "image_seconds_p50": 1.1273,
+   "image_seconds_p95": 3.5642,
+   "image_seconds_max": 15.9692,
+   "workers": 6,
+   "worker_threads": 2
+  },
+  "extension": {
+   "wall_seconds": 185.394,
+   "images_per_second": 9.31,
+   "image_seconds_mean": 0.6402,
+   "image_seconds_p50": 0.5509,
+   "image_seconds_p95": 1.0733,
+   "image_seconds_max": 3.4344,
+   "workers": 6,
+   "worker_threads": 2
+  },
+  "wider": {
+   "wall_seconds": 19.591,
+   "images_per_second": 4.084,
+   "image_seconds_mean": 1.3779,
+   "image_seconds_p50": 1.33,
+   "image_seconds_p95": 2.416,
+   "image_seconds_max": 2.8885,
+   "workers": 6,
+   "worker_threads": 2
+  }
+ },
+ "inputs": {
+  "original_images": 1383,
+  "extension_images": 1726,
+  "wider_images": 80
+ },
+ "detection": {
+  "original_main_faces_detected": 1382,
+  "original_accepted_detections": 1387,
+  "original_extra_detections": 5,
+  "extension_main_faces_detected": 1506,
+  "extension_accepted_detections": 1719,
+  "wider_precision": {
+   "precision": 0.991968,
+   "recall": 0.77673,
+   "f1": 0.871252
+  },
+  "wider_recall_eligible": 0.918803
+ },
+ "grouping": {
+  "combined_images": 3109,
+  "combined_detections_total": 3106,
+  "eligible_detections": 3101,
+  "grouping_seconds": 0.4026,
+  "original_pairwise_f1": 1.0,
+  "original_precision": 1.0,
+  "original_recall": 1.0,
+  "original_mixed_clusters": 0,
+  "extension_pairwise_f1": 0.955,
+  "extension_precision": 0.994792,
+  "extension_recall": 0.918269,
+  "extension_mixed_clusters": 4,
+  "combined_mixed_clusters": 6
+ },
+ "incremental_holdout": {
+  "held_out_faces": 664,
+  "attached_to_existing": 652,
+  "attached_correct": 650,
+  "attached_wrong": 2,
+  "assignment_precision": 0.996933,
+  "assignment_coverage": 0.981928,
+  "seconds": 0.1261
+ }
+}

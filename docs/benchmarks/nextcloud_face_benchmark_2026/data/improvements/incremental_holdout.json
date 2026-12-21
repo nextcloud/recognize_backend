@@ -1,0 +1,59 @@
+{
+ "benchmark": "incremental holdout simulation (15% held out from clusters with >=3 labelled faces)",
+ "config": {
+  "threshold": 0.45,
+  "margin": 0.05,
+  "min_votes": 2,
+  "k_neighbors": 20,
+  "seed": 42,
+  "holdout_fraction": 0.15
+ },
+ "existing_clusters": 772,
+ "existing_ungrouped_labelled_candidates": 89,
+ "held_out_faces": 664,
+ "attached_to_existing": 652,
+ "attached_correct": 650,
+ "attached_to_existing_mixed_cluster": 7,
+ "attached_wrong": 2,
+ "new_group_faces": 0,
+ "new_group_correct": 0,
+ "new_group_wrong": 0,
+ "unmatched_new": 12,
+ "assigned_held_out": 652,
+ "correct_assignments": 650,
+ "wrong_assignments": 2,
+ "assignment_precision": 0.996933,
+ "assignment_coverage": 0.981928,
+ "new_groups_created": 0,
+ "ungrouped_candidates_used_in_new_groups": 0,
+ "seconds": 0.1261,
+ "note": "Existing mixed clusters are preserved (never split or renamed); attached_to_existing_mixed_cluster counts correct-subject attachments into such pre-existing clusters.",
+ "diagnostics": {
+  "new_faces": 664,
+  "existing_clusters": 772,
+  "attached_existing": 652,
+  "ungrouped_candidates": 0,
+  "new_groups": 0,
+  "unmatched_new": 12,
+  "threshold": 0.45,
+  "margin": 0.05,
+  "min_votes": 2,
+  "seconds": 0.12532
+ },
+ "attached_wrong_details": [
+  {
+   "file": "casia_0069.png",
+   "true_subject": "casia_subject_046",
+   "cluster_id": 39,
+   "cluster_subject": "subject_100",
+   "cluster_pure": false
+  },
+  {
+   "file": "casia_0278.png",
+   "true_subject": "casia_subject_092",
+   "cluster_id": 34,
+   "cluster_subject": "subject_376",
+   "cluster_pure": false
+  }
+ ]
+}

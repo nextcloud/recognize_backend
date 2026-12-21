@@ -55,7 +55,7 @@ DATA_DIR = BENCH_DIR / "data"
 DEFAULT_IMAGES = BENCH_DIR / "images"
 MATCH_IOU = 0.5
 GROUPING_DEFAULTS = {
-    "threshold": 0.37,
+    "threshold": 0.45,
     "margin": 0.05,
     "core_min_size": 3,
     "min_cluster_size": 2,

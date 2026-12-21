@@ -982,6 +982,255 @@ def build_extension_detection() -> None:
     plt.close(fig)
 
 
+def _load_improvement(name: str) -> dict:
+    with (DATA / "improvements" / name).open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def build_improvements_grouping() -> None:
+    old_orig = load("baseline_smartface_package.json")
+    old_ext = _load_extension("ext_grouping.json")
+    old_wider = _load_extension("wider.json")
+    new_orig = _load_improvement("original_grouping.json")
+    new_ext = _load_improvement("extension_grouping.json")
+    new_combined = _load_improvement("combined_grouping.json")
+    new_wider = _load_improvement("wider.json")
+    run = _load_improvement("run_summary.json")
+    grouping = _load_improvement("grouping_summary.json")
+
+    fig = plt.figure(figsize=(15, 9.4), facecolor=BG)
+    header(
+        fig,
+        "After improvements: package 1.6.0 · SCRFD · two-tier mutual kNN",
+        "Offline re-run of the production filter · 1,383 original + 1,726 extension grouping images + 80 WIDER images · 2026-12-21",
+    )
+    cards = [
+        (
+            "Original pairwise F1",
+            f"{old_orig['pairwise_f1']:.3f}",
+            f"{new_orig['pairwise_f1']:.3f}",
+            f"recall {old_orig['pairwise_recall']:.3f} → {new_orig['pairwise_recall']:.3f} · precision {new_orig['pairwise_precision']:.3f}",
+        ),
+        (
+            "Original intact identities",
+            f"{pct(old_orig['identities_fully_intact_rate']):.1f}%",
+            f"{pct(new_orig['identities_fully_intact_rate']):.1f}%",
+            f"{new_orig['identities_fully_intact']} / {new_orig['source_identities']} · splits {old_orig['identities_split']} → {new_orig['identities_split']}",
+        ),
+        (
+            "Extension pairwise F1",
+            f"{old_ext['pairwise_f1']:.3f}",
+            f"{new_ext['pairwise_f1']:.3f}",
+            f"recall {old_ext['pairwise_recall']:.3f} → {new_ext['pairwise_recall']:.3f} · precision {new_ext['pairwise_precision']:.3f}",
+        ),
+        (
+            "WIDER detection precision",
+            f"{old_wider['precision_all_gt']['precision']:.3f}",
+            f"{new_wider['precision_all_gt']['precision']:.3f}",
+            f"FP {old_wider['unmatched_detections_fp']} → {new_wider['unmatched_detections_fp']} · eligible recall {old_wider['recall_eligible_gt']:.3f} → {new_wider['recall_eligible_gt']:.3f}",
+        ),
+    ]
+    gap = 0.018
+    width = (0.91 - 3 * gap) / 4
+    for idx, card in enumerate(cards):
+        kpi_card(fig, 0.045 + idx * (width + gap), width, *card)
+
+    fig.text(0.045, 0.695, "1) Original benchmark: old 1.5.1 vs new 1.6.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.57, 0.695, "2) Pairwise F1 per dataset: old 1.5.1 vs new 1.6.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
+
+    ax = fig.add_axes([0.17, 0.15, 0.36, 0.43])
+    style_axis(ax)
+    metrics = [
+        ("Main faces assigned ↑", old_orig["assigned_detections"] / old_orig["source_images"], new_orig["assigned_detections"] / new_orig["source_images"]),
+        ("Identities fully intact ↑", old_orig["identities_fully_intact_rate"], new_orig["identities_fully_intact_rate"]),
+        ("Pairwise recall ↑", old_orig["pairwise_recall"], new_orig["pairwise_recall"]),
+        ("Pairwise F1 ↑", old_orig["pairwise_f1"], new_orig["pairwise_f1"]),
+    ]
+    bar_h = 0.31
+    for idx, (label, old_value, new_value) in enumerate(metrics):
+        ypos = len(metrics) - 1 - idx
+        ax.barh(ypos + 0.18, pct(old_value), height=bar_h, color=OLD, label="Package 1.5.1 / RetinaFace" if idx == 0 else None)
+        ax.barh(ypos - 0.18, pct(new_value), height=bar_h, color=NEW, label="Package 1.6.0 / SCRFD + mutual kNN" if idx == 0 else None)
+        ax.text(pct(old_value) + 1.3, ypos + 0.18, f"{pct(old_value):.1f}%", va="center", fontsize=8.0, color=INK)
+        ax.text(pct(new_value) + 1.3, ypos - 0.18, f"{pct(new_value):.1f}%", va="center", fontsize=8.0, color=INK, fontweight="bold")
+    ax.set_yticks(range(len(metrics))[::-1])
+    ax.set_yticklabels([m[0] for m in metrics], fontsize=9.4, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, 116)
+    ax.set_xticks([0, 20, 40, 60, 80, 100])
+    ax.set_xlabel("Percent", fontsize=9.2, color=MUTED)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False, fontsize=7.8)
+
+    datasets = [
+        ("Original 1,383", old_orig, new_orig),
+        ("CelebA remaining", _load_extension("celeb.json"), _load_improvement("celeb.json")),
+        ("LFW subset", _load_extension("lfw.json"), _load_improvement("lfw.json")),
+        ("CASIA aligned", _load_extension("casia.json"), _load_improvement("casia.json")),
+        ("CFP pose stress", _load_extension("cfp.json"), _load_improvement("cfp.json")),
+        ("Combined extension", old_ext, new_ext),
+    ]
+    ax2 = fig.add_axes([0.66, 0.15, 0.31, 0.43])
+    style_axis(ax2)
+    labels = [d[0] for d in datasets]
+    ypositions = np.arange(len(datasets))[::-1]
+    old_f1 = [pct(d[1]["pairwise_f1"]) for d in datasets]
+    new_f1 = [pct(d[2]["pairwise_f1"]) for d in datasets]
+    h = 0.33
+    ax2.barh(ypositions + h / 2, old_f1, height=h, color=OLD, label="Old 1.5.1")
+    ax2.barh(ypositions - h / 2, new_f1, height=h, color=NEW, label="New 1.6.0")
+    for y, o, n in zip(ypositions, old_f1, new_f1):
+        ax2.text(o + 1.2, y + h / 2, f"{o:.1f}%", va="center", fontsize=7.8, color=INK)
+        ax2.text(n + 1.2, y - h / 2, f"{n:.1f}%", va="center", fontsize=7.8, color=INK, fontweight="bold")
+    ax2.set_yticks(ypositions)
+    ax2.set_yticklabels(labels, fontsize=9.2, color=INK)
+    ax2.tick_params(axis="y", length=0)
+    ax2.set_xlim(0, 118)
+    ax2.set_xticks([0, 20, 40, 60, 80, 100])
+    ax2.set_xlabel("Pairwise F1 (%)", fontsize=9.2, color=MUTED)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False, fontsize=8.2)
+
+    detection = run["detection"]
+    diag = grouping.get("diagnostics", {})
+    fig.text(
+        0.045,
+        0.095,
+        f"Detection: original {detection['original_main_faces_detected']} / 1,383 main faces detected, {detection['original_extra_detections']} extras (old 1,381 main, 23 extras); "
+        f"extension {run['inputs']['extension_images'] - 11:,} / {run['inputs']['extension_images']:,} images detected (old 1,448).\n"
+        f"Grouping: {diag.get('faces_valid', 0):,} eligible detections in {grouping['grouping_seconds']:.3f}s single CPU process, {diag.get('clusters', 0)} clusters, {diag.get('mutual_edges', 0):,} mutual edges; "
+        f"combined mixed clusters: {new_combined['mixed_clusters']} ({new_combined['mixed_cluster_faces']} faces), all cross-dataset links (no within-dataset mixed clusters).\n"
+        "Original artifacts of the 1.5.1 baseline remain unchanged; new artifacts are in data/improvements/.",
+        fontsize=8.4,
+        color=MUTED,
+        va="top",
+        linespacing=1.4,
+    )
+    footer(fig, "Source: data/baseline_smartface_package.json, data/extension/*.json and data/improvements/*.json")
+    fig.savefig(OUT / "10_improvements_1_6.png", dpi=160, facecolor=BG)
+    plt.close(fig)
+
+
+def build_improvements_efficiency() -> None:
+    inc = _load_improvement("incremental_holdout.json")
+    grouping = _load_improvement("grouping_summary.json")
+    run = _load_improvement("run_summary.json")
+    ext_det = _load_improvement("extension_detection.json")
+    old_det = _load_extension("detection_analysis.json")
+    old_wider = _load_extension("wider.json")
+    new_wider = _load_improvement("wider.json")
+
+    fig = plt.figure(figsize=(15, 8.8), facecolor=BG)
+    header(
+        fig,
+        "Efficiency and incremental assignment (package 1.6.0)",
+        "Batch grouping, multi-vote incremental holdout simulation and detection coverage · smart-face-recognition 1.6.0 / SCRFD",
+    )
+    cards = [
+        (
+            "Batch grouping (3,101 faces)",
+            "1 pass",
+            f"{grouping['grouping_seconds']:.2f}s",
+            f"{grouping['diagnostics'].get('clusters', 0)} clusters · {grouping['diagnostics'].get('mutual_edges', 0):,} mutual edges",
+        ),
+        (
+            "Incremental precision (664 held out)",
+            "multi-vote",
+            f"{pct(inc['assignment_precision']):.1f}%",
+            f"{inc['attached_correct']} correct · {inc['attached_wrong']} wrong subject · {inc['unmatched_new']} unmatched",
+        ),
+        (
+            "Incremental coverage",
+            "ID-safe",
+            f"{pct(inc['assignment_coverage']):.1f}%",
+            f"652 / 664 attached in {inc['seconds']:.3f}s · 772 existing clusters",
+        ),
+        (
+            "Extension image coverage",
+            "83.9%",
+            "99.4%",
+            "1.5.1 → 1.6.0 · 1,715 / 1,726 images (old 1,448)",
+        ),
+    ]
+    gap = 0.018
+    width = (0.91 - 3 * gap) / 4
+    for idx, card in enumerate(cards):
+        kpi_card(fig, 0.045 + idx * (width + gap), width, *card)
+
+    fig.text(0.045, 0.69, "1) Incremental holdout simulation (15% held out, multi-vote)", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.57, 0.69, "2) Images with any main-face detection: old vs new", fontsize=13.5, fontweight="bold", color=INK, va="top")
+
+    ax = fig.add_axes([0.21, 0.16, 0.32, 0.42])
+    style_axis(ax)
+    items = [
+        ("Correct subject attached", inc["attached_correct"], NEW),
+        ("Wrong subject attached", inc["attached_wrong"], OLD),
+        ("Unmatched (ungrouped)", inc["unmatched_new"], LOST),
+    ]
+    y_positions = list(range(len(items)))[::-1]
+    for ypos, (label, value, color) in zip(y_positions, items):
+        ax.barh(ypos, value, height=0.5, color=color, edgecolor="white", linewidth=0.8)
+        ax.text(value + max(inc["held_out_faces"] * 0.012, 3), ypos, f"{value} ({pct(value / inc['held_out_faces']):.1f}%)", va="center", fontsize=8.8, color=INK)
+    ax.set_yticks(y_positions)
+    ax.set_yticklabels([item[0] for item in items], fontsize=9.3, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, max(inc["held_out_faces"] * 1.16, 10))
+    ax.set_xlabel("Held-out faces", fontsize=9.2, color=MUTED)
+
+    names = [
+        ("CelebA remaining", "celeb_remaining", "celeb"),
+        ("LFW subset", "lfw", "lfw"),
+        ("CASIA aligned", "casia", "casia"),
+        ("CFP pose stress", "cfp", "cfp"),
+    ]
+    labels, old_rates, new_rates = [], [], []
+    for label, new_key, old_key in names:
+        new = ext_det["by_dataset"][new_key]
+        old = old_det[old_key]
+        new_images = new["images_total"]
+        new_any = new_images - new["images_without_detection"]
+        old_images = (old.get("images_total") or new_images)
+        old_any = old_images - old.get("images_without_detection", 0)
+        labels.append(label)
+        old_rates.append(pct(old_any / old_images))
+        new_rates.append(pct(new_any / new_images))
+    ax2 = fig.add_axes([0.66, 0.16, 0.31, 0.42])
+    style_axis(ax2, grid_axis="y")
+    x = np.arange(len(labels))
+    width_bar = 0.34
+    ax2.bar(x - width_bar / 2, old_rates, width=width_bar, color=OLD, label="Old 1.5.1 / RetinaFace")
+    ax2.bar(x + width_bar / 2, new_rates, width=width_bar, color=NEW, label="New 1.6.0 / SCRFD")
+    def _fmt_rate(value):
+        return f"{value:.0f}%" if abs(value - round(value)) < 0.05 else f"{value:.1f}%"
+
+    for pos, o, n in zip(x, old_rates, new_rates):
+        ax2.text(pos - width_bar / 2, o + 1.5, _fmt_rate(o), ha="center", va="bottom", fontsize=7.6, color=INK)
+        ax2.text(pos + width_bar / 2, n + 1.5, _fmt_rate(n), ha="center", va="bottom", fontsize=7.6, color=INK, fontweight="bold")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(["CelebA\nremaining", "LFW", "CASIA", "CFP"], fontsize=9.1, color=INK)
+    ax2.tick_params(axis="x", length=0)
+    ax2.set_ylim(0, 116)
+    ax2.set_yticks([0, 20, 40, 60, 80, 100])
+    ax2.set_ylabel("Images with detection (%)", fontsize=9.2, color=MUTED)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False, fontsize=8.2)
+
+    fig.text(
+        0.045,
+        0.095,
+        f"Incremental: {inc['attached_to_existing_mixed_cluster']} correct-subject + {inc['attached_wrong']} wrong-subject attachments targeted pre-existing mixed clusters "
+        f"(bridge preserves existing IDs/titles and never splits/renames clusters); 0 new groups created, {inc['unmatched_new']} held-out faces stayed ungrouped.\n"
+        f"WIDER trade-off: precision {old_wider['precision_all_gt']['precision']:.3f} → {new_wider['precision_all_gt']['precision']:.3f}, "
+        f"false positives {old_wider['unmatched_detections_fp']} → {new_wider['unmatched_detections_fp']}, eligible recall {old_wider['recall_eligible_gt']:.3f} → {new_wider['recall_eligible_gt']:.3f}.\n"
+        f"Detection wall time: original {run['timing']['original']['wall_seconds']:.1f}s (6 workers × 2 threads, SCRFD) vs old {1062.962:.1f}s (4 workers × 2 threads, RetinaFace); "
+        "different worker counts, so not a normalized speedup.",
+        fontsize=8.4,
+        color=MUTED,
+        va="top",
+        linespacing=1.4,
+    )
+    footer(fig, "Source: data/improvements/incremental_holdout.json, grouping_summary.json, run_summary.json, extension_detection.json, wider.json")
+    fig.savefig(OUT / "11_improvements_incremental.png", dpi=160, facecolor=BG)
+    plt.close(fig)
+
+
 def main() -> int:
     old = load("baseline_old_hdbscan.json")
     old_auto = load("baseline_old_hdbscan_incremental.json")
@@ -998,6 +1247,10 @@ def main() -> int:
         build_extension_grouping()
     if (DATA / "extension" / "detection_analysis.json").exists():
         build_extension_detection()
+    if (DATA / "improvements" / "original_grouping.json").exists():
+        build_improvements_grouping()
+    if (DATA / "improvements" / "incremental_holdout.json").exists():
+        build_improvements_efficiency()
     print("Wrote charts to", OUT)
     return 0
 

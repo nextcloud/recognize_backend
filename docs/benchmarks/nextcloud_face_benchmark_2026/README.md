@@ -5,6 +5,224 @@
 
 # Nextcloud face-grouping benchmark 2026
 
+## Improved pipeline (package 1.6.0, SCRFD, two-tier mutual kNN) — 2026-12-21
+
+Offline re-run of the complete production detection/filter/grouping path with
+`smart-face-recognition` **1.6.0** and the **PR #24** integration:
+
+- **Detection:** SCRFD `det_10g.onnx` primary detector (RetinaFace fallback),
+  `Buffalo_L`, `maximum_accuracy` profile, `min_confidence=0.60`, tiling and
+  secondary detectors disabled, production backend/landmark filter in
+  `lib/classifiers/smart_face.py`.
+- **Grouping:** two-tier mutual-kNN graph (`group_embeddings_staged`),
+  threshold **0.45**, margin **0.05** (strong cores ≥ 0.50), `k_neighbors=20`,
+  minimum cluster size 2, minimum box size 0.03. Weak edges only attach an
+  unambiguous singleton or pair two exclusive singletons; bridges between
+  multi-face cores are rejected.
+- **Data:** all 1,383 original benchmark images, 1,726 extension grouping
+  images and 80 WIDER multi-face images (3,189 images total) processed on CPU
+  with 6 workers × 2 threads; no images or embeddings are committed, no
+  Nextcloud database or live ExApp state was modified by this offline run.
+- **Reproduce:** `scripts/improvements_benchmark.py` (artifacts in
+  [`data/improvements/`](data/improvements/)).
+
+![After improvements: package 1.6.0, SCRFD and two-tier mutual kNN](charts/10_improvements_1_6.png)
+
+### Original benchmark: 1.5.1 → 1.6.0
+
+| Metric | Package 1.5.1 (RetinaFace, old grouping) | Package 1.6.0 (SCRFD, mutual kNN) |
+|---|---:|---:|
+| Accepted / stored detections | 1,404 offline (1,406 live) | **1,387** (1,382 main matches + 5 extra on 3 images) |
+| Main faces detected (IoU ≥ 0.5) | 1,381 / 1,383 (99.8 %) | **1,382 / 1,383 (99.9 %)** |
+| Main face not detected | 2 extreme close-ups | **1** (`face_0806`; score 0.5967 at min 0.50) |
+| Main faces assigned | 1,380 (99.8 %) | **1,382 (99.9 % of all images; 100 % of detected)** |
+| Ungrouped main faces | 1 | **0** |
+| Groups with main faces | 483 (+ 1 extra-only cluster) | **475** |
+| Identities fully intact | 465 / 475 (97.9 %) | **475 / 475 (100.0 %)** |
+| Identities split into 2+ groups | 9 | **0** |
+| Identities all noise | 1 | **0** |
+| Pairwise precision (noise as singletons) | 1.000 | **1.000** |
+| Pairwise recall (noise as singletons) | 0.967 | **1.000** |
+| Pairwise F1 | 0.983 | **1.000** |
+| Mixed clusters (faces) | 0 (0) | **0 (0)** |
+
+Key points:
+
+- The SCRFD detector finds 1,382 of 1,383 main faces (old RetinaFace: 1,381)
+  and returns only 5 extra detections on 3 images instead of 23 offline / 25
+  live extra detections on 19 images. The remaining miss `face_0806` belongs to
+  an identity whose other faces still cluster; it is recovered at
+  `min_confidence=0.50` (score 0.5967) along with 3 extra boxes (`face_0115`
+  0.5322, `face_1030` 0.5864, plus another hard-case extra), so the production
+  floor stays 0.60 (see [`data/improvements/threshold_check.json`](data/improvements/threshold_check.json)).
+- The new two-tier mutual-kNN grouper assigns all 1,382 detected main faces
+  correctly across all 475 identities: 0 splits, 0 ungrouped faces, 0 mixed
+  clusters, pairwise precision/recall/F1 1.000.
+- Detection wall time on the original 1,383 images was 355.8 s with 6 workers ×
+  2 threads (3.89 img/s; per-image mean 1.54 s, p50 1.13 s, p95 3.56 s) versus
+  1,063.0 s with 4 workers × 2 threads for RetinaFace in the 1.5.1 run. Worker
+  counts differ, so this is not a normalized speedup; it documents the run.
+
+### Extension benchmark (1,726 grouping + 80 WIDER images)
+
+![Efficiency, incremental assignment and extension detection coverage](charts/11_improvements_incremental.png)
+
+| Benchmark | Images / identities | Accepted detections (labelled + extra) | Assigned main faces | Identities fully intact | One group + noise | Split | All noise | No detection | Pairwise P / R / F1 | Mixed clusters (faces) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| CelebA-ITW remaining | 502 / 407 | 502 (502 + 0) | 502 (100.0 %) | 407 / 407 (100.0 %) | 0 | 0 | 0 | 0 | **1.000 / 1.000 / 1.000** (old 1.000 / 0.908 / 0.952) | 0 (0) |
+| LFW subset | 544 / 185 | 546 (544 + 2) | 534 (98.2 %) | 180 / 185 (97.3 %) | 0 | 0 | 5 | 0 | **1.000 / 0.994 / 0.997** (old 1.000 / 0.958 / 0.979) | 0 (0) |
+| CASIA aligned | 400 / 100 | 401 (400 + 1) | 329 (82.3 %) | 60 / 100 (60.0 %) | 23 | 0 | 17 | 0 | **1.000 / 0.790 / 0.882** (old 1.000 / 0.743 / 0.852) | 0 (0) |
+| CFP pose stress | 280 / 20 | 270 (269 + 1) | 261 (93.2 %) | 15 / 20 (75.0 %) | 4 | 1 | 0 | 0 | **1.000 / 0.930 / 0.964** (old 0.912 / 0.650 / 0.759) | 0 (0) |
+| **Combined extension** | **1,726 / 712** | **1,719 (1,715 + 4)** | **1,626 (94.2 %)** | **662 / 712 (93.0 %)** | **27** | **1** | **22** | **0** | **0.995 / 0.918 / 0.955** (old 0.985 / 0.856 / 0.916) | **4 (21)** |
+| Extended CelebA (original + remaining) | 1,885 / 494 | 1,889 (1,884 + 5) | 1,884 (99.9 %) | 494 / 494 (100.0 %) | 0 | 0 | 0 | 0 | **1.000 / 1.000 / 1.000** (old 1.000 / 0.936 / 0.967) | 0 (0) |
+
+Extension notes:
+
+- SCRFD detects a face in **1,715 of 1,726 extension images (99.4 %)** versus
+  1,448 (83.9 %) with the 1.5.1 live run: CelebA-remaining 502/502 and LFW
+  544/544 (100 %), CASIA **400/400 (100 %, old 339 = 84.8 %)**, CFP **269/280
+  (96.1 %, old 63 = 22.5 %)**. All 712 extension identities are detected
+  (old 708).
+- Grouping labels one detection per image with any detection (1,715 labelled
+  detections; 4 extra detections beyond that), following the existing
+  evaluator convention. CASIA nominal aligned boxes and CFP fiducial boxes are
+  tighter than SCRFD crop boxes: only 377/400 CASIA and 83/280 CFP detections
+  meet IoU ≥ 0.5 against those expected boxes (old 326 and 27), even though
+  nearly all CFP images now contain a detected face. Extra detections in the
+  detection evaluation (213: LFW 2, CASIA 24, CFP 187) are mostly this expected-
+  box mismatch, not additional people, except the 4 extra detections beyond
+  one face per image.
+- The largest gains are in the hard datasets: CFP pairwise F1 rises from
+  0.759 to **0.964** (precision 0.912 → **1.000**, splits 2 → 1, all-noise 6 →
+  0), CASIA F1 from 0.852 to **0.882** (splits 6 → 0), LFW F1 from 0.979 to
+  **0.997** (splits 7 → 0), CelebA-remaining from 0.952 to **1.000** (splits 4 →
+  0), and the combined extension from 0.916 to **0.955** (splits 19 → 1).
+- LFW has 5 all-noise identities (old 1) because some 2-photo pairs now stay
+  ungrouped rather than split or falsely merged; pairwise recall still rises
+  from 0.958 to 0.994 and precision stays 1.000.
+
+**Mixed clusters (extension and combined):** Strict identity evaluation counts
+4 mixed clusters / 21 labelled faces in the extension (same count as 1.5.1,
+but now all are cross-dataset links between CASIA and CelebA-remaining/LFW, no
+within-dataset mixed cluster remains in CASIA, CFP, LFW or CelebA-remaining).
+The combined original+extension evaluation counts 6 mixed clusters / 53 faces:
+all six are cross-dataset links (CASIA/CFP ↔ CelebA original/remaining or LFW):
+
+| Cluster | Faces | Composition |
+|---|---:|---|
+| 502 | 18 | CFP `cfp_subject_005` (14) + original `subject_162` (4) |
+| 41 | 13 | CASIA `casia_subject_006` (9) + `subject_403` (3 original + 1 remaining) |
+| 34 | 6 | CASIA `casia_subject_092` (3) + `subject_376` (2 original + 1 remaining) |
+| 39 | 6 | CASIA `casia_subject_046` (2) + `subject_100` (3 original + 1 remaining) |
+| 62 | 6 | CASIA `casia_subject_063` (4) + original `subject_318` (2) |
+| 60 | 4 | CASIA `casia_subject_016` (2) + LFW `lfw_subject_018` (2) |
+
+An earlier visual audit of the 1.5.1 mixed clusters found the same pattern:
+public figures that appear independently in CASIA/CFP and CelebA/LFW under
+different anonymized subject IDs (for example Beyoncé). Without cross-dataset
+identity ground truth the evaluator must count them as mixed; no within-dataset
+false merge was found. Strict pairwise precision is 0.9948 (extension) and
+0.9806 (combined with original); clustered precision is the same (0.9948 /
+0.9806), while clustered recall reaches 0.9942 / 0.9967.
+
+### Detection coverage and WIDER trade-off
+
+| Dataset | Images | Images with ≥1 detection | Main matched expected box (IoU ≥ 0.5) | Accepted detections |
+|---|---:|---:|---:|---:|
+| CelebA-ITW remaining | 502 | 502 (100.0 %; old 502) | 502 (old 502) | 502 (old 509) |
+| LFW subset | 544 | 544 (100.0 %; old 544) | 544 (old 544) | 546 (old 578) |
+| CASIA aligned | 400 | 400 (100.0 %; old 339 = 84.8 %) | 377 (old 326) | 401 (old 364) |
+| CFP pose stress | 280 | 269 (96.1 %; old 63 = 22.5 %) | 83 (old 27) | 270 (old 66) |
+| Combined extension | 1,726 | 1,715 (99.4 %; old 1,448 = 83.9 %) | 1,506 (old 1,399) | 1,719 (old 1,517) |
+
+**WIDER FACE validation subset (80 images, 318 annotated faces, detection only):**
+SCRFD at `min_confidence=0.60` returns 249 detections (old RetinaFace: 287):
+247 true positives, **2 unmatched detections** (old 8), 71 missed annotated
+faces (old 39); precision **0.992** (old 0.972), all-face recall 0.777 (old
+0.877), F1 0.871 (old 0.922), eligible ≥3 % face recall 0.919 (old 0.957),
+74/80 images with at least one detection (old 79/80). The higher precision /
+fewer false positives come with a recall cost on tiny WIDER faces; the 3 %
+box filter also excludes 84 of the 318 annotated faces. WIDER has no identity
+labels and is excluded from grouping metrics. The snapshot has no live
+grouping assignments (`cluster_id=-1`), so `detections_assigned_to_clusters`
+is 0 in [`data/improvements/wider.json`](data/improvements/wider.json).
+
+### Grouping speed and incremental holdout simulation
+
+The offline grouping run combines original + extension detections (3,109 images,
+3,106 accepted detections, 3,101 eligible after the 3 % box filter):
+
+- **Batch grouping:** 0.403 s single-process CPU for 3,101 unit 512-d vectors
+  (0.10 s validation/neighbor prep + 0.30 s kNN/MST graph); 865 clusters
+  including 93 singletons; 5,839 mutual edges (5,530 strong ≥ 0.50, 309 weak),
+  31 weak singleton attachments, 0 articulation bridges removed.
+- **Incremental holdout simulation:** 772 existing clusters, 15 % of faces
+  (664) held out from clusters with ≥ 3 labelled faces (seed 42), existing
+  ungrouped labelled faces (89) offered as candidates, multi-vote `min_votes=2`,
+  threshold 0.45, margin 0.05. Result: **652 / 664 attached to an existing
+  cluster (98.2 % coverage) in 0.126 s**, 650 with the correct majority subject
+  (**99.69 % assignment precision**), 2 attached to a different majority subject
+  (both target pre-existing mixed clusters), 7 more correct-subject attachments
+  extended pre-existing mixed clusters (existing clusters are preserved, never
+  split or renamed), 12 stayed ungrouped, 0 new groups created. This matches
+  the bridge design in PR #24: existing cluster IDs/titles stay untouched,
+  new/ungrouped faces are only added by multi-vote + margin shortlist, and
+  ungrouped faces are stored as ungrouped (`NULL`).
+
+### Improved artifacts and reproduction
+
+New committed artifacts (old 1.5.1 files above stay unchanged):
+
+- [`data/improvements/run_summary.json`](data/improvements/run_summary.json) —
+  config, timings, headline metrics.
+- [`data/improvements/original_grouping.json`](data/improvements/original_grouping.json),
+  [`extension_grouping.json`](data/improvements/extension_grouping.json),
+  [`combined_grouping.json`](data/improvements/combined_grouping.json) and
+  per-dataset `casia.json`, `lfw.json`, `cfp.json`, `celeb.json`,
+  `celeb_extended.json` — evaluator reports, with outcome CSVs.
+- [`data/improvements/snapshot_original.csv`](data/improvements/snapshot_original.csv),
+  `snapshot_extension.csv`, `snapshot_combined.csv`, `wider_snapshot.csv` —
+  anonymized per-detection snapshots (no vectors).
+- [`data/improvements/detection_filter_benchmark.json`](data/improvements/detection_filter_benchmark.json),
+  [`extension_detection.json`](data/improvements/extension_detection.json),
+  [`wider.json`](data/improvements/wider.json),
+  [`threshold_check.json`](data/improvements/threshold_check.json) — detection
+  and filter results.
+- [`data/improvements/grouping_summary.json`](data/improvements/grouping_summary.json),
+  [`incremental_holdout.json`](data/improvements/incremental_holdout.json) —
+  grouping diagnostics and incremental simulation.
+- `charts/10_improvements_1_6.png` and `charts/11_improvements_incremental.png` —
+  new charts, regenerated by `charts/build_charts.py`.
+
+```bash
+# full run (run inside the backend virtual environment with smart-face-recognition 1.6.0;
+# raw vectors go only to /tmp cache, never to git)
+python3 docs/benchmarks/nextcloud_face_benchmark_2026/scripts/improvements_benchmark.py \
+  --images-original /path/to/original/images \
+  --images-extension /path/to/extension/images \
+  --workers 6 --worker-threads 2
+
+# regenerate charts
+python3 docs/benchmarks/nextcloud_face_benchmark_2026/charts/build_charts.py
+```
+
+Limitations of this re-run: it is an offline CPU-only reproduction of the
+production filter with package 1.6.0 (no live database, Docker or GPU test);
+worker counts differ from the old detection timing; CASIA/CFP expected boxes are
+conservative against detector crop boxes; and no cross-dataset identity labels
+exist for CASIA/CFP/LFW/CelebA overlaps. The previous 1.5.1 production run and
+its original artifacts remain the reference for the pre-improvement baseline.
+
+---
+
+## Baseline benchmark (package 1.5.1, RetinaFace) — archived
+
+> The sections below document the 2026-12-20/21 baseline run with package
+> 1.5.1 (RetinaFace only, threshold 0.37, old grouping) and the live extension
+> run. Their committed artifacts (`data/baseline_*.json`, old snapshots,
+> `data/extension/*`, `data/detection_filter_benchmark.json`) are unchanged and
+> remain reproducible as the historical baseline; new 1.6.0 results are above.
+
 Local Nextcloud benchmark comparing the old Recognize PHP HDBSCAN grouping with
 the `smart-face-recognition` production integration (package 1.5.1, model
 `Buffalo_L`, RetinaFace only with minimum score 0.60, active
@@ -21,10 +239,11 @@ validation set, false boxes dropped from 9 to 0.
 
 ![Headline improvement: old PHP HDBSCAN vs smart-face-recognition](charts/01_headline_improvement.png)
 
-**Extension (2026-12-21):** the local library was expanded by 1,806 images
-(1,726 grouping images in four new datasets plus 80 WIDER multi-face images).
-The original 1,383-image artifacts in this directory are unchanged; results
-are in [Extension benchmark](#extension-benchmark-1806-additional-images-and-four-new-datasets).
+**Extension (2026-12-21, baseline 1.5.1):** the local library was expanded by
+1,806 images (1,726 grouping images in four new datasets plus 80 WIDER
+multi-face images). The original 1,383-image artifacts in this directory are
+unchanged; baseline results are in
+[Extension benchmark](#extension-benchmark-1806-additional-images-and-four-new-datasets).
 
 ## Benchmark design
 

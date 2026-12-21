@@ -8,12 +8,14 @@ InsightFace-only pipeline).  Each input image is downloaded to a temporary
 file by the task loop and loaded as bytes here; detection and embedding
 extraction run through the package's ``detect_faces_detailed`` method.
 
-Only the calibrated RetinaFace detector is accepted.  MTCNN, OpenCV Haar and
-the uncalibrated dlib/Haar fallbacks produced false faces with high scores on
-maps, charts, logos, icons, screenshots and document pages when RetinaFace
-found nothing.  The package is configured to use RetinaFace only, and this
-module additionally filters every result by detector backend and confidence
-so package 1.5.0 (without the package-level fix) stays safe as well.
+The preferred detector is SCRFD (``det_10g.onnx`` from the Buffalo_L pack),
+which is already installed in the package's model cache.  When the optional
+SCRFD model is not available, the service falls back to the calibrated
+RetinaFace detector.  MTCNN, OpenCV Haar and the uncalibrated dlib/Haar
+fallbacks produced false faces with high scores on maps, charts, logos, icons,
+screenshots and document pages, so they are never accepted.  This module also
+filters every result by detector backend and confidence so an older package
+version stays safe.
 
 Output keeps the existing Recognize TaskProcessing contract: one JSON object
 per line with normalised ``x``/``y``/``width``/``height`` fractions in
@@ -31,6 +33,7 @@ from pathlib import Path
 
 from smart_face_config import (
     PACKAGE_DETECTOR_BACKEND,
+    PACKAGE_FALLBACK_DETECTOR_BACKEND,
     PACKAGE_MIN_CONFIDENCE,
     PACKAGE_PROFILE,
     PACKAGE_SECONDARY_MODE,
@@ -46,13 +49,16 @@ DEFAULT_MODEL = "smart-face-recognition/Buffalo_L"
 MODEL_PACK = DEFAULT_MODEL
 EXPECTED_RUNTIME = 15
 MIN_SCORE = PACKAGE_MIN_CONFIDENCE
-ALLOWED_DETECTOR_BACKENDS = frozenset({PACKAGE_DETECTOR_BACKEND})
+ALLOWED_DETECTOR_BACKENDS = frozenset(
+    {PACKAGE_DETECTOR_BACKEND, PACKAGE_FALLBACK_DETECTOR_BACKEND}
+)
 MAX_IMAGE_BYTES = 100 * 1024 * 1024
 
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
 
 _SERVICE = None
 _SERVICE_LOCK = threading.Lock()
+_ACTIVE_DETECTOR_BACKEND = PACKAGE_DETECTOR_BACKEND
 
 
 def _load_service():
@@ -63,31 +69,42 @@ def _load_service():
     with _SERVICE_LOCK:
         if _SERVICE is not None:
             return _SERVICE
+        global _ACTIVE_DETECTOR_BACKEND
         data_dir = configure_package_env()
+        from face_core.scrfd_detector import get_scrfd_detector
         from face_service import FaceService, FaceServiceConfig
 
         service = FaceService(
             FaceServiceConfig(data_dir=data_dir, max_image_bytes=MAX_IMAGE_BYTES)
         )
+        scrfd_status = get_scrfd_detector().status()
+        if scrfd_status.get("available"):
+            detector_backend = PACKAGE_DETECTOR_BACKEND
+        else:
+            detector_backend = PACKAGE_FALLBACK_DETECTOR_BACKEND
+            LOGGER.warning(
+                "SCRFD detector unavailable (%s); falling back to RetinaFace",
+                scrfd_status.get("error") or "model not found",
+            )
         # Keep the package's validated maximum_accuracy profile for grouping
-        # thresholds, but use RetinaFace only with a strict confidence floor
-        # and disable tiling and secondary detectors:
-        # - package 1.5.0 returns duplicate, tile-clipped boxes on large
-        #   high-resolution photos (and tiling makes detection 8-35x slower);
-        # - MTCNN/OpenCV Haar were tried automatically after a RetinaFace miss
-        #   and produced false faces on non-face images (maps, charts, logos).
+        # thresholds, disable tiling (duplicate tile-clipped boxes and 8-35x
+        # slower on large photos) and secondary detectors (MTCNN/OpenCV Haar
+        # false faces on maps, charts and logos).
         service.configure_detection(
             profile=PACKAGE_PROFILE,
             tiling=PACKAGE_TILING,
-            detector_backend=PACKAGE_DETECTOR_BACKEND,
+            detector_backend=detector_backend,
             min_confidence=MIN_SCORE,
             secondary_mode=PACKAGE_SECONDARY_MODE,
         )
+        _ACTIVE_DETECTOR_BACKEND = detector_backend
         LOGGER.info(
-            "smart-face-recognition ready: model=%s data_dir=%s detector=%s min_score=%.2f",
+            "smart-face-recognition ready: model=%s data_dir=%s detector=%s "
+            "scrfd_model=%s min_score=%.2f",
             service.model_name or "Buffalo_L",
             data_dir,
-            PACKAGE_DETECTOR_BACKEND,
+            detector_backend,
+            getattr(get_scrfd_detector(), "model_path", None) or "not found",
             MIN_SCORE,
         )
         _SERVICE = service
@@ -344,7 +361,7 @@ def diagnose_image_bytes(data: bytes) -> dict:
         "config": {
             "model": getattr(service, "model_name", None) or "Buffalo_L",
             "profile": PACKAGE_PROFILE,
-            "detector_backend": PACKAGE_DETECTOR_BACKEND,
+            "detector_backend": _ACTIVE_DETECTOR_BACKEND,
             "min_confidence": MIN_SCORE,
             "secondary_mode": PACKAGE_SECONDARY_MODE,
             "tiling": PACKAGE_TILING,

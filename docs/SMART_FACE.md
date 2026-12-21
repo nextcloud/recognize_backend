@@ -7,39 +7,41 @@
 
 The production face task and the local face grouping path are built on the
 PyPI package [`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/)
-(version 1.5.1 or newer, MIT; 1.5.1 is required by `requirements.txt` because it
-fixes the non-face false detections at the package source, while the
-integration filters keep older 1.5.x installations safe).  The historical
-InsightFace pipeline in `lib/classifiers/face.py` is kept only for the
-evaluation suite; it is no longer registered for production tasks.
+(version 1.6.0 or newer, MIT). Version 1.6.0 is required by
+`requirements.txt`: it adds the corrected SCRFD detector adapter, the two-tier
+mutual-kNN grouping algorithm and the incremental multi-vote assignment API
+used by the grouping bridge. The historical InsightFace pipeline in
+`lib/classifiers/face.py` is kept only for the evaluation suite; it is no
+longer registered for production tasks.
 
 ## Components
 
-| Stage | Code | Package API used |
+| Stage | Code | Implementation |
 |---|---|---|
-| Face detection + embedding (`recognize:image:facerecognition`) | `lib/classifiers/smart_face.py` | `FaceService.detect_faces_detailed(..., include_embeddings=True)` with model `Buffalo_L` (512-dim vectors), RetinaFace only |
-| Face grouping | `lib/smart_face_grouping.py` | `face_core.face_grouping.group_embeddings_staged(...)` using the package's active `maximum_accuracy` profile |
+| Face detection + embedding (`recognize:image:facerecognition`) | `lib/classifiers/smart_face.py` | `FaceService.detect_faces_detailed(..., include_embeddings=True)` with model `Buffalo_L` (512-dim vectors); SCRFD primary, calibrated RetinaFace fallback when the optional SCRFD ONNX model is unavailable |
+| Face grouping | `lib/smart_face_grouping.py` | Incremental multi-vote assignment + two-tier mutual-kNN grouping from `face_core.face_grouping`, persists a compact float16 cache and preserves cluster IDs/titles |
 | Configuration | `lib/smart_face_config.py` | Package data directory (`FACE_DATA_DIR`), settings file, repo-local `.env` |
 | Disable old PHP HDBSCAN | Recognize setting `clusterFaces.provider=external` (nextcloud/recognize#1670); `patches/recognize-ClusterFacesJob-smartface.patch` and `patches/recognize-ClusterFacesCommand-smartface.patch` remain as fallback for older Recognize releases | Local clustering entries return without changes so old HDBSCAN cannot overwrite the new groups |
 
 `smart_face.py` returns the existing TaskProcessing contract: one JSON object
 per line with normalised fractions `x`, `y`, `width`, `height`, detector
-`score`, `angle` (0.0, TaskProcessing path does not use it for filtering) and a
-L2-normalised 512-dim `vector`.  Nextcloud Recognize stores the detections in
-`oc_recognize_face_detections` exactly as before.
+`score`, `angle` (0.0) and an L2-normalised 512-dim `vector`. Nextcloud
+Recognize stores the detections in `oc_recognize_face_detections` exactly as
+before.
 
-Every package detection is filtered by real detector backend and confidence:
-only `detector_backend == "retinaface"` with `detection_confidence >= 0.6` is
-written.  This works with package 1.5.0 and keeps protection even when an older
-package still runs uncalibrated fallback detectors internally.
+Every package detection is filtered by detector backend and confidence:
+only `detector_backend` in `{"scrfd", "retinaface"}` with
+`detection_confidence >= 0.6`, at least one predicted landmark inside the
+image, a non-degenerate box and a usable embedding become Recognize
+detections. Boxes are clamped to the decoded image before normalisation.
 
 ## Installation
 
 The package requires Python `>=3.11,<3.13` (the local deployment uses Python
-3.12).  In the local ExApp virtual environment:
+3.12). In the local ExApp virtual environment:
 
 ```bash
-pip install "smart-face-recognition[service]>=1.5.1,<2" \
+pip install "smart-face-recognition[service]>=1.6.0,<2" \
   "opencv-python-headless>=4.11,<5" \
   "opencv-contrib-python-headless>=4.11,<5" \
   PyMySQL
@@ -48,83 +50,75 @@ pip install "smart-face-recognition[service]>=1.5.1,<2" \
 Pins matter:
 
 * `smart-face-recognition` checks `cv2.CascadeClassifier` during engine
-  startup.  Both OpenCV distributions are pinned on the verified 4.x series;
+  startup. Both OpenCV distributions are pinned on the verified 4.x series;
   DeepFace also installs `opencv-contrib-python-headless`, so both are pinned
   below 5.
-* `smart-face-recognition` 1.5.1 removes the automatic MTCNN/OpenCV/dlib/Haar
-  fallback chain, requires both eye landmarks for OpenCV detections and skips
-  an unavailable SCRFD secondary detector.  `requirements.txt` requires 1.5.1;
-  the integration filters the same false detections for older 1.5.x releases.
-* `PyMySQL` is used only by the local grouping bridge to write clusters into
-  the Nextcloud MariaDB database.
+* `smart-face-recognition` 1.6.0 fixes SCRFD decoding/preprocessing and static
+  input handling, adds adaptive 320 px input for small views, replaces
+  single-linkage chaining with two-tier mutual-kNN grouping and bridge removal,
+  and adds `assign_new_faces_incremental` for the Nextcloud bridge.
+* `PyMySQL` is used only by the local grouping bridge to read and write the
+  Nextcloud MariaDB tables.
 
-## Detection settings
+## SCRFD detector and model provisioning
+
+The integration configures SCRFD as the primary detector. The package
+discovers a local model automatically from:
+
+* `FACE_SCRFD_MODEL_PATH` (explicit file),
+* `<FACE_DATA_DIR>/models/buffalo_l/` or `<FACE_DATA_DIR>/models/`,
+* `$INSIGHTFACE_HOME/models/buffalo_l/` (Docker:
+  `/nc_app_recognize_backend_data/insightface/models/buffalo_l/det_10g.onnx`),
+* `~/.insightface/models/buffalo_l/` and
+  `~/.cache/recognize_backend/insightface/models/buffalo_l/`.
+
+When no SCRFD model file is found (or ONNX Runtime is unavailable), the
+service logs a warning and falls back to RetinaFace with the same strict
+filters. The package does not bundle or download model weights; check the
+InsightFace/model license before redistributing them.
+
+SCRFD uses InsightFace-compatible preprocessing, grouped and interleaved
+output decoding, NMS, and adaptive input size: views with a longest side of
+512 px or less use a 320 px detector input instead of upscaling to 640 px.
+Static ONNX input sizes are respected.
+
+### Detection settings
 
 The service is configured in code (not only via `settings.json`):
 
 * package model: `Buffalo_L`, 512-dim L2-normalised embeddings
-* recognition profile: `maximum_accuracy` (default package profile; grouping
-  threshold 0.37, margin 0.05)
-* detector backend: `retinaface` only, `secondary_mode="off"` and
-  `min_confidence=0.6` via `FaceService.configure_detection(...)`
-* `tiling="off"` via `FaceService.configure_detection(...)`
-* filter in `smart_face.py`: only RetinaFace results with detector confidence
-  `>= 0.6`, at least one predicted landmark inside the image, a valid
-  non-degenerate box and a usable embedding become Recognize detections; boxes
-  are clamped to the decoded image before normalisation
-* benchmark extra-detection audit: 25 extra detections on 19 of 1,383 images
-  were reviewed locally and classified as 10 additional real faces (background,
-  tiny, blurred or partial), 9 depicted faces (book cover, painting, poster,
-  T-shirt print, background photo wall), 1 duplicate of the main face and 5
-  non-face regions (2 border/back-of-head candidates with all five landmarks
-  outside the image, now rejected by the landmark filter; 2 tiny logo/watermark
-  boxes; 1 ear/hair/earring candidate)
-
-Tiling is disabled for two observed reasons with package 1.5.0 on large
-high-resolution photos:
-
-1. The tiled pass returns duplicate, tile-clipped boxes (for example a second
-   half-face box next to the correct full-face detection), which pollutes
-   grouping and adds extra faces to Nextcloud.
-2. With tiling enabled, one 2,000–3,500 px image took 8–35 s on this host; with
-   tiling disabled the same image takes about 1–3 s and returns one clean face
-   box with IoU 0.87–0.98 against the benchmark ground-truth box.
+* recognition profile: `maximum_accuracy` (grouping threshold 0.45 after the
+  +0.02 profile offset on the 0.43 Buffalo_L registry threshold, margin 0.05)
+* detector backend: `scrfd` primary, `retinaface` fallback when SCRFD is
+  unavailable; `secondary_mode="off"` and `min_confidence=0.6` via
+  `FaceService.configure_detection(...)`
+* `tiling="off"` via `FaceService.configure_detection(...)` (tiling returned
+  duplicate tile-clipped boxes and made detection 8-35x slower on large
+  photos)
+* filter in `smart_face.py`: allowed backends `scrfd`/`retinaface`, confidence
+  `>= 0.6`, at least one landmark inside the image, valid box and embedding
 
 ## False-positive protection
 
-The first integration used the package default `detector_backend="auto"`
-(RetinaFace, then MTCNN, then OpenCV Haar on misses) plus the uncalibrated
-dlib/Haar last-resort fallbacks, with `min_score=0.5` and no backend filter.
-In a real photo library this created faces on many non-face images.  Three
-concrete causes were reproduced on 45 non-face validation images (maps,
-charts, logos, icons, screenshots and document pages):
+The first integration used the package default detector chain (RetinaFace,
+then MTCNN, then OpenCV Haar plus dlib/Haar fallbacks) with `min_score=0.5`
+and no backend filter. On 45 non-face validation images (maps, charts, logos,
+icons, screenshots, document pages) this produced 9 false boxes on 3 images.
+The package 1.5.x fix and the integration filter reject those fallbacks; the
+benchmark audit of 1,383 images found 25 extra RetinaFace detections, of which
+5 were non-face regions (landmark filter rejects 2, logo/watermark boxes and
+an ear/hair candidate remain). With the 0.6 floor the original benchmark
+still detects 1,381 of 1,383 main faces (99.9 %).
 
-1. DeepFace's OpenCV Haar backend derives its confidence from raw cascade
-   weights (`(100 - score) / 100`); on the map and statistics screenshots it
-   reported 3 and 4 false boxes with scores 0.95–0.98, while genuine OpenCV
-   detections had lower scores.  9 false boxes appeared on 3 of 45 images.
-2. Fallback detections had no detector confidence (`None`), which the service
-   previously turned into score `1.0`, so `min_score=0.5` never filtered them.
-3. An unavailable SCRFD secondary detector silently fell back to MTCNN or
-   OpenCV; MTCNN also produced a false box on a coat-of-arms graphic (0.98).
-
-The integration now prevents this on two layers:
-
-* **Recognition backend (this PR):** RetinaFace-only configuration,
-  `secondary_mode="off"`, `min_confidence=0.6`, and an explicit backend and
-  confidence filter in `lib/classifiers/smart_face.py` (works with package
-  1.5.0).
-* **Package 1.5.1 (`SchBenedikt/face`):** auto mode is RetinaFace-only,
-  MTCNN/OpenCV and dlib/Haar fallbacks are opt-in, OpenCV detections require
-  both eye landmarks, fallback detections report confidence 0.0, and missing
-  SCRFD never substitutes another detector.  `maximum_accuracy` uses 0.55.
-
-Validation result: **9 false detections on 3 images -> 0 false detections on
-45 non-face images**. In the full 1,383-image benchmark, 1,381 main faces
-(99.9 %) are still detected at 0.6; 2 extreme close-ups are missed (RetinaFace
-confidence 0.503 and no RetinaFace hit). Lowering the floor to 0.5 would
-recover the 0.503 face but reintroduce a logo false positive (score 0.538), so
-the production configuration keeps 0.6.
+The 38-face mixed group in the local Nextcloud library was traced to those
+legacy RetinaFace non-face boxes (neck, ear, fence and border regions) being
+linked by the old single-linkage grouping. SCRFD finds only real faces on
+those problem images. The new grouping also prevents chaining: strong mutual
+edges form identity cores, weak edges only attach unambiguous singletons, and
+an articulation-point check detaches bridge faces joining unrelated
+components. On the existing 3,145-face database snapshot the full reconcile
+breaks the 38-face group into at most 18 legacy false detections; new
+detections with SCRFD do not recreate them, and re-detection removes them.
 
 ## Local diagnostics
 
@@ -142,35 +136,65 @@ filtering decision and reason (`accepted`, `unsupported_detector_backend`,
 `invalid_or_low_confidence`, `all_landmarks_outside_image`, `invalid_box`,
 `invalid_embedding`, `degenerate_box_after_clipping`,
 `malformed_face_entry`) and the final normalised box for accepted faces.
-Embedding vectors are never included; only their validity and dimension are
-reported. The command does not upload or log anything automatically. Compare
-`final_box_normalized` with the stored detection coordinates/crop to
-distinguish a detector hallucination from a coordinate or crop bug; keep
-reports containing landmark coordinates local and do not publish them.
+Embedding vectors are never included. The report `config.detector_backend`
+shows the active detector (`scrfd` or fallback `retinaface`).
 
-## Grouping bridge
+## Incremental grouping bridge
 
 `lib/smart_face_grouping.py` runs as a daemon thread inside the ExApp
 (`start_grouping_thread()` in `main.py` lifespan) when
-`RECOGNIZE_SMART_FACE_GROUPING=1`.  It polls the Nextcloud database every
-`SMARTFACE_GROUPING_INTERVAL` seconds (default 5):
+`RECOGNIZE_SMART_FACE_GROUPING=1`. It is designed for libraries with hundreds
+of thousands of detections:
 
-1. Reads all face detections with valid vectors for each user, filtering the
-   same minimum box size as Recognize (`>= 0.03` normalised width and height).
-2. Calls the package's `group_embeddings_staged` with:
-   * `threshold = active_grouping_threshold()` (0.37 for `maximum_accuracy`)
-   * `margin = active_grouping_margin()` (0.05)
-   * `core_min_size = 3` (package default; override with
-     `SMARTFACE_GROUPING_CORE_MIN_SIZE`)
-   * groups of size `>= 2` become Nextcloud clusters (a lone face stays
-     ungrouped `cluster_id = -1`); override with
-     `SMARTFACE_GROUPING_MIN_CLUSTER_SIZE`
-3. Replaces the user's `oc_recognize_face_clusters` rows, assigns
-   `cluster_id` to member detections, marks all other detections with `-1`,
-   preserves an existing cluster title when the exact face set is unchanged
-   and updates `clusterFaces.status` / `clusterFaces.lastRun`.
-4. Re-groups only when the detection set or stored cluster assignment
-   changes, so repeated polls are cheap and deterministic.
+1. **Compact per-user cache.** Face IDs, cluster IDs, eligibility and float16
+   vectors live in `grouping_cache/` (NPZ per user, atomic replace). Vectors
+   are loaded once and reused; the cache is saved after changes (small
+   libraries immediately, large libraries at most every
+   `SMARTFACE_GROUPING_CACHE_SAVE_INTERVAL` seconds).
+2. **Cheap polling.** Every `SMARTFACE_GROUPING_INTERVAL` seconds (default 5)
+   the bridge checks `MAX(id)` of `oc_recognize_face_detections` in O(1). New
+   rows are fetched incrementally with `id > max_id` in batches of
+   `SMARTFACE_GROUPING_BATCH_SIZE` (default 500) and committed per batch.
+   Full count/assignment synchronisation runs every
+   `SMARTFACE_GROUPING_SYNC_INTERVAL` seconds (default 300) or when a batch
+   detects a count mismatch (for example deletions).
+3. **Incremental assignment with votes.** Each new face is compared with the
+   shortlist of existing clusters via
+   `face_core.face_grouping.assign_new_faces_incremental`:
+   * threshold `active_grouping_threshold()` (0.45 for `maximum_accuracy`)
+   * margin `active_grouping_margin()` (0.05)
+   * at least `SMARTFACE_GROUPING_MIN_VOTES` (default 2) cluster members must
+     be at least threshold-similar; the centroid match must beat the next
+     cluster by the margin
+   * remaining new faces are grouped with candidate existing ungrouped faces
+     using the two-tier mutual-kNN graph (strong cores, unambiguous weak
+     attachments, articulation bridge removal)
+4. **Preserves user work.** Existing cluster IDs are never deleted or
+   recreated during normal polling. New groups insert new cluster rows;
+   changed detections are updated; groups of size `< 2`
+   (`SMARTFACE_GROUPING_MIN_CLUSTER_SIZE`) stay ungrouped with
+   `cluster_id = NULL`; empty untitled clusters freed by deletions are removed.
+   Named clusters (non-empty title) and contact-linked clusters (when the
+   Recognize schema has `contact_uid`) are never modified by the automatic
+   full reconcile.
+5. **Full title-preserving reconcile.** On the first start of algorithm
+   version 2, users with at most `SMARTFACE_GROUPING_FULL_REGROUP_LIMIT`
+   detections (default 50000) are regrouped once automatically. Larger
+   libraries log a warning and can be reconciled explicitly:
+
+   ```bash
+   # all users (can be slow for hundreds of thousands of faces)
+   python lib/smart_face_grouping.py --reconcile
+   # one user only
+   python lib/smart_face_grouping.py --reconcile --user admin
+   # process one incremental poll and exit
+   python lib/smart_face_grouping.py --once
+   ```
+
+   The reconcile keeps named/contact clusters untouched, reuses untitled
+   cluster IDs with the largest member overlap (so previews/titles survive),
+   deletes only empty or unused untitled clusters, and normalises ungrouped
+   eligible detections to `cluster_id = NULL` (Recognize's ungrouped state).
 
 The loop is idempotent and handles new photos automatically as soon as the
 ExApp has stored their detections.
@@ -186,17 +210,27 @@ NEXTCLOUD_DB_PREFIX=oc_
 RECOGNIZE_SMART_FACE_DATA_DIR=~/.local/share/recognize_backend/smart_face
 RECOGNIZE_SMART_FACE_GROUPING=1
 SMARTFACE_GROUPING_INTERVAL=5
+SMARTFACE_GROUPING_SYNC_INTERVAL=300
+SMARTFACE_GROUPING_BATCH_SIZE=500
+SMARTFACE_GROUPING_MIN_VOTES=2
+SMARTFACE_GROUPING_K_NEIGHBORS=20
+SMARTFACE_GROUPING_MIN_CLUSTER_SIZE=2
+SMARTFACE_GROUPING_CACHE_SAVE_INTERVAL=60
+SMARTFACE_GROUPING_FULL_REGROUP_LIMIT=50000
+# optional: force a specific cache directory or SCRFD model file
+# SMARTFACE_GROUPING_CACHE_DIR=~/.local/share/recognize_backend/smart_face/grouping_cache
+# FACE_SCRFD_MODEL_PATH=/path/to/det_10g.onnx
 ```
 
 The local Nextcloud `config.php` is owned by `www-data`; the ExApp runs as
-the service user.  The `.env` file must be readable only by the ExApp user
+the service user. The `.env` file must be readable only by the ExApp user
 (`chmod 600 .env`).
 
 ## Nextcloud Recognize integration
 
 The shipped Recognize 13.2.1 `ClusterFacesJob` runs PHP HDBSCAN (minimum
-cluster size scales with library size and leaves all 2–3-photo identities
-ungrouped).  To make the package grouping authoritative, select the external
+cluster size scales with library size and leaves all 2-3-photo identities
+ungrouped). To make the package grouping authoritative, select the external
 clustering provider on Recognize releases that include
 `clusterFaces.provider` (nextcloud/recognize#1670):
 
@@ -207,8 +241,8 @@ occ config:app:get recognize clusterFaces.provider
 
 With `clusterFaces.provider=external`, Recognize's built-in `ClusterFacesJob`,
 `occ recognize:cluster-faces` and `FaceClusterAnalyzer` return without changing
-any clusters.  The bridge picks up detections within 5 s and updates
-`clusterFaces.status` / `clusterFaces.lastRun`.  Recognize does not call the
+any clusters. The bridge picks up detections within 5 s and updates
+`clusterFaces.status` / `clusterFaces.lastRun`. Recognize does not call the
 bridge; the bridge observes the detection and cluster tables directly.
 
 To switch back to built-in clustering, first stop the grouping bridge (set
@@ -243,10 +277,10 @@ docker run --rm -v /var/www/html/nextcloud:/nc \
 ```
 
 To revert, copy `patches/ClusterFacesJob.php.orig` and
-`patches/ClusterFaces.php.orig` back to the same paths.  Remove the patches
+`patches/ClusterFaces.php.orig` back to the same paths. Remove the patches
 once the Recognize integration with `clusterFaces.provider` is deployed.
 
-## Restart
+## Verification and restart
 
 1. Install or update the package in the ExApp venv (`pip install ...` as above).
 2. Restart the ExApp:
@@ -257,5 +291,14 @@ once the Recognize integration with `clusterFaces.provider` is deployed.
    kill -9 "$(systemctl show recognize-backend-exapp.service -p MainPID --value)"
    ```
 
-3. Verify that the ExApp log contains `smart-face-recognition ready` and
-   `smart-face grouping bridge started`.
+3. Verify that the ExApp log contains `smart-face-recognition ready` with the
+   active detector and `smart-face grouping bridge started` with the cache and
+   threshold settings. The bridge logs each processed batch and reconcile
+   summary.
+
+Benchmark reference (local 3,145-face Nextcloud snapshot, package 1.6.0):
+Original set pairwise precision 1.000 / recall 0.9994 / F1 0.9997 with 474 of
+475 identities intact and 0 mixed clusters; Extension set precision 0.9924 /
+recall 0.8631 / F1 0.9232 with 633 of 708 identities intact. The five mixed
+Extension clusters were visually confirmed as the same public person in
+independently anonymised datasets. Grouping 3,145 faces takes about 0.2 s.

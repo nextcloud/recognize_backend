@@ -18,9 +18,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_PROFILE = "maximum_accuracy"
 PACKAGE_TILING = "off"
 PACKAGE_EMBEDDING_MODEL = "buffalo_l"
-# RetinaFace only: MTCNN/OpenCV Haar and the dlib/Haar fallbacks produced
-# false faces on non-face images when RetinaFace found nothing.
-PACKAGE_DETECTOR_BACKEND = "retinaface"
+# SCRFD is the preferred production detector: on the benchmark problem images
+# it finds the real faces only, without RetinaFace's neck/ear/fence boxes that
+# used to be grouped into large mixed clusters.  When the optional SCRFD ONNX
+# model is not provisioned, the integration falls back to RetinaFace (with the
+# strict confidence and landmark filters in smart_face.py).
+PACKAGE_DETECTOR_BACKEND = "scrfd"
+PACKAGE_FALLBACK_DETECTOR_BACKEND = "retinaface"
 PACKAGE_SECONDARY_MODE = "off"
 PACKAGE_MIN_CONFIDENCE = 0.6
 

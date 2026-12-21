@@ -65,8 +65,8 @@ def style_axis(ax, grid_axis: str = "x") -> None:
     ax.set_axisbelow(True)
 
 
-def header(fig, title: str, subtitle: str) -> None:
-    fig.text(0.045, 0.965, title, fontsize=23, fontweight="bold", color=INK, va="top")
+def header(fig, title: str, subtitle: str, *, title_size: float = 23) -> None:
+    fig.text(0.045, 0.965, title, fontsize=title_size, fontweight="bold", color=INK, va="top")
     fig.text(0.045, 0.922, subtitle, fontsize=10.5, color=MUTED, va="top")
 
 
@@ -1003,6 +1003,7 @@ def build_improvements_grouping() -> None:
         fig,
         "After improvements: package 1.7.0 · SCRFD · Immich-inspired core/minFaces kNN",
         "Offline re-run of the production filter · 1,383 original + 1,726 extension grouping images + 80 WIDER images · 2026-12-21",
+        title_size=21,
     )
     cards = [
         (

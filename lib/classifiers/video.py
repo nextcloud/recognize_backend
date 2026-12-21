@@ -42,6 +42,13 @@ def _sample_indices(total_frames: int, num_samples: int) -> list[int]:
 def _read_frames(path: str, num_samples: int) -> np.ndarray:
     import av
 
+    # Importing torchvision.io (pulled in when the model loads) enables PyAV's
+    # Python log callback. With threaded decoding, a decoder thread logging an
+    # error then waits for the GIL while we hold it waiting for that thread to
+    # exit (e.g. when the decoder is freed), deadlocking the whole process.
+    # Reset to PyAV's default, which drops FFmpeg logs without touching the GIL.
+    av.logging.set_level(None)
+
     container = av.open(path)
     try:
         stream = container.streams.video[0]

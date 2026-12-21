@@ -343,3 +343,63 @@ def test_offline_snapshot_reproduces_committed_grouping_metrics():
         "mixed_clusters",
     ):
         assert recomputed[key] == committed[key], key
+
+
+def _load_grouping_evaluator():
+    evaluator_path = (
+        ROOT
+        / "docs"
+        / "benchmarks"
+        / "nextcloud_face_benchmark_2026"
+        / "scripts"
+        / "evaluate_grouping.py"
+    )
+    spec = importlib.util.spec_from_file_location("evaluate_grouping_extension", evaluator_path)
+    evaluator = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(evaluator)
+    return evaluator
+
+
+def test_grouping_evaluator_identity_bucket_boundaries():
+    evaluator = _load_grouping_evaluator()
+    assert [evaluator.identity_bucket(n) for n in (1, 2, 3, 4, 8, 9, 15, 16, 20)] == [
+        "1", "2", "3", "4-8", "4-8", "9-15", "9-15", "16+", "16+",
+    ]
+
+
+def test_grouping_evaluator_accepts_manifest_override_and_large_bucket(tmp_path):
+    evaluator = _load_grouping_evaluator()
+    files = [
+        {
+            "file": f"ext_{i:04d}.jpg",
+            "subject": "lfw_subject_001",
+            "expected_face_x": 0.1,
+            "expected_face_y": 0.1,
+            "expected_face_width": 0.2,
+            "expected_face_height": 0.2,
+        }
+        for i in range(9)
+    ]
+    manifest = {
+        "benchmark": "extension-test",
+        "selection": {"identity_count": 1},
+        "files": files,
+    }
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    loaded, gt = evaluator.load_ground_truth(manifest_path)
+    assert loaded["benchmark"] == "extension-test"
+    rows = [
+        {
+            "file": item["file"],
+            "cluster_id": 1,
+            "detection_id": f"det-{i}",
+            "bbox": (0.1, 0.1, 0.2, 0.2),
+        }
+        for i, item in enumerate(files)
+    ]
+    report, _outcomes = evaluator.evaluate(rows, loaded, gt)
+    assert list(report["by_identity_size"]) == ["9-15"]
+    assert report["by_identity_size"]["9-15"]["identities"] == 1
+    assert report["identities_fully_intact"] == 1

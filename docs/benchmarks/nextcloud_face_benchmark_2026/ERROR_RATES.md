@@ -121,6 +121,49 @@ New smart-face-recognition:
 | 4–8 | 85 | 413 | 413 (100.0 %) | 0 (0.0 %) | 76 (89.4 %) | 9 (10.6 %) | 0 (0.0 %) |
 | **Total** | **475** | **1,383** | **1,380 (99.8 %)** | **3 (0.2 %)** | **465 (97.9 %)** | **9 (1.9 %)** | **1 (0.2 %)** |
 
+## Extension benchmark error rates (2026-12-21)
+
+The original 1,383-image rows above are unchanged. A larger live-library
+extension added 1,726 grouping images in four anonymized datasets (712
+identities) plus 80 WIDER multi-face images for detection only. The same
+production ExApp and grouping bridge processed the extension; the original
+files were not re-detected. Full composition, detection analysis, mixed-cluster
+details and reproduction commands: [`README.md`](README.md#extension-benchmark-1806-additional-images-and-four-new-datasets).
+
+| Benchmark | Images / identities | Main faces without group | Identities fully intact | One group + noise | Split | All noise | No detection | Wrongly merged pairs (1 − precision) | Mixed clusters (faces) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| CelebA-ITW remaining | 502 / 407 | 0 (0.0 %) | 403 (99.0 %) | 0 | 4 | 0 | 0 | 0.0 % | 0 (0) |
+| LFW subset | 544 / 185 | 2 (0.4 %) | 177 (95.7 %) | 0 | 7 | 1 | 0 | 0.0 % | 0 (0) |
+| CASIA aligned | 400 / 100 | 121 (30.3 %) | 57 (57.0 %) | 13 | 6 | 22 | 2 | 0.0 % | 0 (0) |
+| CFP pose stress | 280 / 20 | 237 (84.6 %) | 3 (15.0 %) | 7 | 2 | 6 | 2 | 8.8 % | 1 (5) |
+| **Combined extension** | **1,726 / 712** | **360 (20.9 %)** | **640 (89.9 %)** | **20** | **19** | **29** | **4** | **1.5 %** | **4 (21)** |
+| Extended CelebA | 1,885 / 494 | 2 (0.1 %) | 459 (92.9 %) | 0 | 35 | 0 | 0 | 0.0 % | 0 (0) |
+| Original benchmark, post-extension | 1,383 / 475 | 2 (0.1 %) | 444 (93.5 %) | 0 | 31 | 0 | 0 | 0.0 % | 0 (0) |
+
+Notes:
+
+- Main faces without group includes ungrouped detections and images without
+  detection: CASIA 60 + 61, CFP 20 + 217, combined extension 82 + 278,
+  extended CelebA 2 + 0 and original post-extension 2 + 0. Fully-intact rates
+  in this table use all identities; detected-only rates are in `README.md`
+  (CASIA 57/98 = 58.2 %, CFP 3/18 = 16.7 %, combined 640/708 = 90.4 %).
+- CFP's 8.8 % wrongly merged pair rate comes from one mixed cluster (9485)
+  containing 5 of 43 assigned CFP main faces from 4 identities. In the combined
+  extension, 4 mixed clusters contain 21 of 1,366 assigned main faces (1.5 %);
+  three of them pair a CASIA identity with one CelebA-remaining face and may be
+  genuine cross-dataset public-figure overlaps or false merges (no cross-dataset
+  ground truth). CASIA, LFW and CelebA-remaining alone have zero mixed clusters.
+- Low-quality/extreme detections can cluster together: cluster 9485 has 38
+  detections in the live database (6 labelled main faces + 32 extra detections
+  across CASIA, LFW, CFP, CelebA, original extras and WIDER), showing the
+  grouping bridge's box-size filter does not filter low-quality detections.
+- The original benchmark post-extension snapshot shows grouping drift when the
+  library grows: 444/475 original identities fully intact vs 465/475 in the
+  saved baseline, 31 splits vs 9; 24 previously intact identities split, 2
+  resolved, `subject_119` went from all-noise to intact and `subject_250` went
+  from 2 to 3 clusters. Precision stayed 1.000. The archived original baseline
+  and its artifacts are unchanged.
+
 ## Where the numbers come from
 
 - `scripts/evaluate_grouping.py`, `data/ground_truth.csv`, `data/manifest.json`
@@ -148,6 +191,11 @@ New smart-face-recognition:
   logo false positive (score 0.538) would pass the floor; the production
   floor stays 0.60. See
   [`README.md`](README.md#post-filter-detection-and-grouping-benchmark).
+- `data/extension/` — extension manifests, ground truth, result JSONs,
+  snapshots, outcomes, `detection_analysis.json`, `findings.json`,
+  `run_summary.json` and `original_post_changes.csv` for the 1,806-image
+  extension (1,726 grouping images + 80 WIDER detection-only images). See
+  [`README.md`](README.md#extension-benchmark-1806-additional-images-and-four-new-datasets).
 - Faces without a group: `cluster_id` is -1 or NULL; wrongly merged: precision
   below 1; lost pairs: 1 − recall (project convention: ungrouped faces count
   as singletons).

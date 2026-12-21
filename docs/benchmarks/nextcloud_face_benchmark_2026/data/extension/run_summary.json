@@ -1,0 +1,59 @@
+{
+  "elapsed_seconds": 2203.3,
+  "baseline_task_id": 77,
+  "expected_files": 1806,
+  "queue": 0,
+  "tasks": [
+    {
+      "id": 78,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    },
+    {
+      "id": 79,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    },
+    {
+      "id": 82,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    },
+    {
+      "id": 83,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    },
+    {
+      "id": 84,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    },
+    {
+      "id": 85,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    },
+    {
+      "id": 86,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    },
+    {
+      "id": 87,
+      "status": 3,
+      "progress": 1.0,
+      "error_message": null
+    }
+  ],
+  "detections_total": 3210,
+  "ext_detections": 1804,
+  "clusters": 813
+}

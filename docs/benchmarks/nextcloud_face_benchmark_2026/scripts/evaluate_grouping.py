@@ -4,7 +4,8 @@
 """Evaluate Nextcloud Recognize face grouping against this benchmark's ground truth.
 
 Usage:
-  python3 evaluate_grouping.py snapshot.csv [--json-out result.json] [--outcomes-csv outcomes.csv]
+  python3 evaluate_grouping.py snapshot.csv [--manifest manifest.json]
+      [--json-out result.json] [--outcomes-csv outcomes.csv]
 
 snapshot.csv has one row per stored face detection:
   file,cluster_id,detection_id,x,y,width,height
@@ -28,6 +29,7 @@ import json
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parents[1] / "data"
+DEFAULT_MANIFEST = BENCH / "manifest.json"
 
 
 def comb2(n: int) -> int:
@@ -47,8 +49,20 @@ def bbox_iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
-def load_ground_truth():
-    manifest = json.loads((BENCH / "manifest.json").read_text())
+def identity_bucket(n_images: int) -> str:
+    """Map identity size to the report buckets (1, 2, 3, 4-8, 9-15, 16+)."""
+    if n_images <= 3:
+        return str(n_images)
+    if n_images <= 8:
+        return "4-8"
+    if n_images <= 15:
+        return "9-15"
+    return "16+"
+
+
+def load_ground_truth(manifest_path=None):
+    path = Path(manifest_path) if manifest_path else DEFAULT_MANIFEST
+    manifest = json.loads(path.read_text())
     gt = {f["file"]: f for f in manifest["files"]}
     return manifest, gt
 
@@ -169,7 +183,7 @@ def evaluate(snapshot_rows, manifest, gt):
         else:
             outcome = "split"
         counts[outcome] += 1
-        bucket = "2" if n_images == 2 else "3" if n_images == 3 else "4-8"
+        bucket = identity_bucket(n_images)
         bucket_stats[bucket][outcome] += 1
         bucket_stats[bucket]["identities"] += 1
         bucket_faces[bucket] += n_images
@@ -208,7 +222,9 @@ def evaluate(snapshot_rows, manifest, gt):
         return round(value / base, 6) if base else None
 
     by_bucket = {}
-    for bucket in ("2", "3", "4-8"):
+    for bucket in ("1", "2", "3", "4-8", "9-15", "16+"):
+        if bucket not in bucket_stats or not bucket_stats[bucket]["identities"]:
+            continue
         bs = bucket_stats[bucket]
         ident = bs["identities"]
         intact = bs["fully_intact"]
@@ -269,10 +285,11 @@ def evaluate(snapshot_rows, manifest, gt):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("snapshot_csv", type=Path)
+    ap.add_argument("--manifest", type=Path, help="alternative manifest.json (default: benchmark data/manifest.json)")
     ap.add_argument("--json-out", type=Path)
     ap.add_argument("--outcomes-csv", type=Path)
     args = ap.parse_args()
-    manifest, gt = load_ground_truth()
+    manifest, gt = load_ground_truth(args.manifest)
     rows = load_snapshot(args.snapshot_csv)
     report, outcomes = evaluate(rows, manifest, gt)
     text = json.dumps(report, indent=1)

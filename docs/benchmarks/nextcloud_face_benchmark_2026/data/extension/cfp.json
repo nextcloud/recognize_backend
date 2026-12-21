@@ -1,0 +1,91 @@
+{
+ "benchmark": "nextcloud-local-face-grouping-2026-ext-cfp",
+ "source_images": 280,
+ "source_identities": 20,
+ "detections_total": 66,
+ "labelled_detections": 63,
+ "extra_unlabelled_detections": 3,
+ "images_with_detections": 63,
+ "images_without_detection": 217,
+ "unexpected_files": [],
+ "files_with_multiple_detections": 3,
+ "assigned_detections": 43,
+ "ungrouped_detections": 20,
+ "ungrouped_rate": 0.31746,
+ "clusters_created": 11,
+ "identities_detected": 18,
+ "identities_fully_intact": 3,
+ "identities_fully_intact_rate": 0.166667,
+ "identities_one_assigned_group_noise_allowed": 10,
+ "identities_one_assigned_group_rate": 0.555556,
+ "identities_one_group_with_noise": 7,
+ "identities_split": 2,
+ "identities_split_rate": 0.111111,
+ "identities_all_noise": 6,
+ "identities_all_noise_rate": 0.333333,
+ "identities_no_detection": 2,
+ "pairwise_noise_as_singletons": {
+  "tp_pairs": 93,
+  "fp_pairs": 9,
+  "fn_pairs": 50,
+  "true_same_identity_pairs": 143,
+  "predicted_same_identity_pairs": 102,
+  "pairwise_precision": 0.911765,
+  "pairwise_recall": 0.65035,
+  "pairwise_f1": 0.759184
+ },
+ "pairwise_assigned_only": {
+  "tp_pairs": 93,
+  "fp_pairs": 9,
+  "fn_pairs": 10,
+  "true_same_identity_pairs": 103,
+  "predicted_same_identity_pairs": 102,
+  "pairwise_precision": 0.911765,
+  "pairwise_recall": 0.902913,
+  "pairwise_f1": 0.907317
+ },
+ "pairwise_precision": 0.911765,
+ "pairwise_recall": 0.65035,
+ "pairwise_f1": 0.759184,
+ "clustered_pairwise_precision": 0.911765,
+ "clustered_pairwise_recall": 0.902913,
+ "clustered_pairwise_f1": 0.907317,
+ "by_identity_size": {
+  "9-15": {
+   "identities": 20,
+   "faces": 280,
+   "fully_intact": 3,
+   "fully_intact_rate": 0.15,
+   "one_assigned_group_noise_allowed": 10,
+   "one_assigned_group_rate": 0.5,
+   "split": 2,
+   "all_noise": 6,
+   "no_detection": 2,
+   "detections": 63,
+   "assigned": 43,
+   "ungrouped": 20,
+   "ungrouped_rate": 0.31746
+  }
+ },
+ "mixed_clusters": 1,
+ "mixed_cluster_faces": 5,
+ "mixed_cluster_fraction_of_assigned_faces": 0.116279,
+ "mixed_clusters_detail": [
+  {
+   "cluster_id": 9485,
+   "faces": 5,
+   "identities": 4,
+   "majority_subject": "cfp_subject_019",
+   "majority_count": 2,
+   "majority_share": 0.4
+  }
+ ],
+ "cluster_size_distribution": {
+  "1": 2,
+  "2": 2,
+  "3": 1,
+  "4": 2,
+  "5": 3,
+  "11": 1
+ }
+}

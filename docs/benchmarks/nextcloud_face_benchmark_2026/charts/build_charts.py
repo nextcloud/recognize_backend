@@ -792,6 +792,196 @@ def build_post_filter() -> None:
     plt.close(fig)
 
 
+def _load_extension(name: str) -> dict:
+    return load(f"extension/{name}")
+
+
+def build_extension_grouping() -> None:
+    datasets = [
+        ("CelebA remaining", "celeb", "502 images · 407 identities"),
+        ("LFW subset", "lfw", "544 images · 185 identities"),
+        ("CASIA aligned", "casia", "400 images · 100 identities"),
+        ("CFP pose stress", "cfp", "280 images · 20 identities"),
+        ("Combined extension", "ext_grouping", "1,726 images · 712 identities"),
+        ("Extended CelebA", "celeb_extended", "1,885 images · 494 identities"),
+    ]
+    results = {}
+    for _label, key, _sub in datasets:
+        path = DATA / "extension" / f"{key}.json"
+        if not path.exists():
+            return
+        results[key] = _load_extension(f"{key}.json")
+
+    fig = plt.figure(figsize=(15, 9.0), facecolor=BG)
+    header(
+        fig,
+        "Extension benchmark: more images and four new test datasets",
+        "Live Nextcloud Recognize library after adding 1,726 grouping images (plus 80 WIDER multi-face images) · 2026-12-21",
+    )
+
+    combined = results["ext_grouping"]
+    cards = [
+        ("Grouping images added", "0", "1,726", "+80 WIDER detection-only images"),
+        ("Anonymized identities added", "0", str(combined["source_identities"]), "four datasets, no identity hints"),
+        (
+            "Main faces assigned",
+            "-",
+            f"{pct(combined['assigned_detections'] / combined['source_images']):.1f}%",
+            f"{combined['assigned_detections']:,} / {combined['source_images']:,}",
+        ),
+        (
+            "Pairwise F1",
+            "-",
+            f"{combined['pairwise_f1']:.3f}",
+            f"precision {combined['pairwise_precision']:.3f} · mixed clusters {combined['mixed_clusters']}",
+        ),
+    ]
+    gap = 0.018
+    width = (0.91 - 3 * gap) / 4
+    for idx, card in enumerate(cards):
+        kpi_card(fig, 0.045 + idx * (width + gap), width, *card)
+
+    fig.text(0.045, 0.675, "1) Grouping quality per dataset", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    ax = fig.add_axes([0.205, 0.16, 0.43, 0.48])
+    style_axis(ax)
+    labels = [d[0] for d in datasets]
+    ypositions = np.arange(len(datasets))[::-1]
+    assigned = [pct(results[k]["assigned_detections"] / results[k]["source_images"]) for _, k, _ in datasets]
+    intact = [pct(results[k]["identities_fully_intact_rate"]) for _, k, _ in datasets]
+    h = 0.34
+    ax.barh(ypositions + h / 2, assigned, height=h, color=NEW, label="Main faces assigned")
+    ax.barh(ypositions - h / 2, intact, height=h, color="#6FAE9E", label="Identities fully intact")
+    for y, a, i in zip(ypositions, assigned, intact):
+        ax.text(a + 1.3, y + h / 2, f"{a:.1f}%", va="center", fontsize=7.8, color=INK)
+        ax.text(i + 1.3, y - h / 2, f"{i:.1f}%", va="center", fontsize=7.8, color=INK)
+    ax.set_yticks(ypositions)
+    ax.set_yticklabels(labels, fontsize=9.4, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, 114)
+    ax.set_xticks([0, 20, 40, 60, 80, 100])
+    ax.set_xlabel("Percent", fontsize=9.2, color=MUTED)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.12), ncol=2, frameon=False, fontsize=8.4)
+
+    fig.text(0.64, 0.675, "2) Identity outcomes", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    ax2 = fig.add_axes([0.72, 0.30, 0.25, 0.34])
+    style_axis(ax2, grid_axis="y")
+    full = [results[k]["identities_fully_intact"] for _, k, _ in datasets]
+    split = [results[k]["identities_split"] for _, k, _ in datasets]
+    noise = [results[k]["identities_all_noise"] for _, k, _ in datasets]
+    nodet = [results[k]["identities_no_detection"] for _, k, _ in datasets]
+    x = np.arange(len(datasets))
+    ax2.bar(x, full, color=NEW, label="Fully intact")
+    bottom = np.array(full, dtype=float)
+    ax2.bar(x, split, bottom=bottom, color=SPLIT, label="Split")
+    bottom += np.array(split, dtype=float)
+    ax2.bar(x, noise, bottom=bottom, color=OLD, label="All noise")
+    bottom += np.array(noise, dtype=float)
+    ax2.bar(x, nodet, bottom=bottom, color=LOST, label="No detection")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([d[0].split()[0] for d in datasets], rotation=35, ha="right", fontsize=8.4, color=INK)
+    ax2.tick_params(axis="x", length=0)
+    ax2.set_ylabel("Identities", fontsize=9.2, color=MUTED)
+    ax2.set_ylim(0, max(np.array(full) + np.array(split) + np.array(noise) + np.array(nodet)) * 1.20)
+    ax2.legend(loc="upper right", frameon=False, fontsize=7.6)
+
+    fig.text(
+        0.045,
+        0.10,
+        f"Combined extension: {combined['identities_fully_intact']} / {combined['identities_detected']} detected identities fully intact, "
+        f"{combined['identities_split']} split, {combined['identities_all_noise']} all noise, {combined['identities_no_detection']} no detection; "
+        f"{combined['extra_unlabelled_detections']} extra detections, {combined['mixed_clusters']} mixed clusters ({combined['mixed_cluster_faces']} faces).\n"
+        f"Extended CelebA: original 1,383 images + 502 remaining CelebA images (494 identities). LFW/CASIA/CFP are new datasets; "
+        f"CFP has no detector pre-screening and reflects pose-hard misses.\n"
+        f"All images live in Photos/FaceBenchmark-2026-Ext/ and were processed by the same production ExApp and grouping bridge.",
+        fontsize=8.1,
+        color=MUTED,
+        va="top",
+        linespacing=1.35,
+    )
+    footer(fig, "Source: data/extension/*.json · live Nextcloud run 2026-12-21 · no images or embeddings committed")
+    fig.savefig(OUT / "08_extension_grouping.png", dpi=160, facecolor=BG)
+    plt.close(fig)
+
+
+def build_extension_detection() -> None:
+    data_path = DATA / "extension" / "detection_analysis.json"
+    wider_path = DATA / "extension" / "wider.json"
+    if not data_path.exists() or not wider_path.exists():
+        return
+    analysis = json.loads(data_path.read_text(encoding="utf-8"))
+    wider = json.loads(wider_path.read_text(encoding="utf-8"))
+
+    fig = plt.figure(figsize=(15, 7.6), facecolor=BG)
+    header(
+        fig,
+        "Extension detection and WIDER multi-face stress test",
+        "Main-face recall against expected/fiducial boxes (IoU ≥ 0.5) and WIDER annotated face matching",
+    )
+    names = ["celeb", "lfw", "casia", "cfp"]
+    labels = ["CelebA remaining", "LFW subset", "CASIA aligned", "CFP pose stress"]
+    recalls = [pct(analysis[n]["main_face_detection_recall"]) for n in names]
+    no_det = [pct(analysis[n]["images_without_detection"] / analysis[n]["images"]) for n in names]
+
+    fig.text(0.045, 0.83, "1) Main-face detection recall per dataset", fontsize=13, fontweight="bold", color=INK, va="top")
+    ax = fig.add_axes([0.20, 0.22, 0.40, 0.54])
+    style_axis(ax)
+    y = np.arange(len(names))[::-1]
+    ax.barh(y + 0.18, recalls, height=0.33, color=NEW, label="Main face matched (IoU ≥ 0.5)")
+    ax.barh(y - 0.18, no_det, height=0.33, color=OLD, label="Images without detection")
+    for yy, r, n in zip(y, recalls, no_det):
+        ax.text(r + 1.2, yy + 0.18, f"{r:.1f}%", va="center", fontsize=8.3, color=INK)
+        ax.text(n + 1.2, yy - 0.18, f"{n:.1f}%", va="center", fontsize=8.3, color=INK)
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=9.4, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, 113)
+    ax.set_xticks([0, 20, 40, 60, 80, 100])
+    ax.set_xlabel("Percent of images", fontsize=9.2, color=MUTED)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.14), ncol=1, frameon=False, fontsize=8.2)
+
+    fig.text(0.63, 0.83, "2) WIDER multi-face detection (80 images, 318 faces)", fontsize=13, fontweight="bold", color=INK, va="top")
+    ax2 = fig.add_axes([0.70, 0.22, 0.26, 0.54])
+    style_axis(ax2, grid_axis="y")
+    vals = [
+        ("GT faces", wider["gt_faces"], LOST),
+        ("Detections", wider["detections"], MUTED),
+        ("Matched TP", wider["matched_tp_all_gt"], NEW),
+        ("False pos.", wider["unmatched_detections_fp"], OLD),
+        ("Missed FN", wider["unmatched_gt_fn_all_gt"], SPLIT),
+    ]
+    x = np.arange(len(vals))
+    ax2.bar(x, [v[1] for v in vals], color=[v[2] for v in vals], width=0.62)
+    for pos, (_label, value, _color) in enumerate(vals):
+        ax2.text(pos, value + max(v[1] for v in vals) * 0.015, str(value), ha="center", va="bottom", fontsize=9.0, color=INK, fontweight="bold")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([v[0] for v in vals], fontsize=8.4, color=INK)
+    ax2.tick_params(axis="x", length=0)
+    ax2.set_ylabel("Boxes", fontsize=9.2, color=MUTED)
+    ax2.set_ylim(0, max(v[1] for v in vals) * 1.18)
+
+    cfp_pose = analysis["cfp"].get("by_cfp_pose", {})
+    pose_text = ""
+    if cfp_pose:
+        parts = [f"{pose}: {pct(v['main_detection_recall']):.1f}% ({v['main_matched']}/{v['images']})" for pose, v in cfp_pose.items()]
+        pose_text = "CFP pose recall: " + " · ".join(parts) + ". "
+    fig.text(
+        0.045,
+        0.095,
+        f"{pose_text}WIDER: {wider['images']} images, {wider['gt_faces']} annotated faces, {wider['detections']} stored detections; "
+        f"precision {wider['precision_all_gt']['precision'] if wider['precision_all_gt']['precision'] is not None else 'n/a'}, "
+        f"recall (eligible ≥3% faces) {wider['recall_eligible_gt'] if wider['recall_eligible_gt'] is not None else 'n/a'}.\n"
+        f"Extra detections: " + ", ".join(f"{n} {analysis[n]['extra_detections']}" for n in names) +
+        f"; boxes outside [0,1]: " + ", ".join(f"{n} {analysis[n]['boxes_out_of_bounds']}" for n in names) + ".",
+        fontsize=8.4,
+        color=MUTED,
+        va="top",
+        linespacing=1.4,
+    )
+    footer(fig, "Source: data/extension/detection_analysis.json and wider.json")
+    fig.savefig(OUT / "09_extension_detection.png", dpi=160, facecolor=BG)
+    plt.close(fig)
+
+
 def main() -> int:
     old = load("baseline_old_hdbscan.json")
     old_auto = load("baseline_old_hdbscan_incremental.json")
@@ -804,6 +994,10 @@ def main() -> int:
     build_false_positives()
     if (DATA / "detection_filter_benchmark.json").exists():
         build_post_filter()
+    if (DATA / "extension" / "ext_grouping.json").exists():
+        build_extension_grouping()
+    if (DATA / "extension" / "detection_analysis.json").exists():
+        build_extension_detection()
     print("Wrote charts to", OUT)
     return 0
 

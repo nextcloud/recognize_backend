@@ -1,0 +1,104 @@
+{
+  "timestamp_utc": "2026-12-19T19:07:31.334379+00:00",
+  "suite_version": "1.0.0",
+  "git": {
+    "repository_root": "/home/schaechner/work/recognize_backend",
+    "commit": "d3f1f87e49d8c1ac5ef8705e6fd29479d0de140a",
+    "dirty": true,
+    "modified_files": [
+      "scripts/compare_face_systems.py",
+      "scripts/extract_schbenedikt_embeddings.py",
+      "evaluation/results/lfw_10_per_identity_redo2026/",
+      "evaluation/results/lfw_full_frame_clustering_redo2026/",
+      "evaluation/results/lfw_people_crop_pad64_redo2026/",
+      "evaluation/results/lfw_people_crop_redo2026/",
+      "evaluation/results/lfw_people_redo2026/"
+    ],
+    "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3"
+  },
+  "python": {
+    "version": "3.12.14 (main, Sep  1 2026, 14:15:30) [Clang 22.1.3 ]",
+    "executable": "/home/schaechner/work/recognize_backend/.venv/bin/python",
+    "platform": "Linux-7.3.0-15-generic-aarch64-with-glibc2.44",
+    "machine": "aarch64",
+    "processor": ""
+  },
+  "hardware": {
+    "cpu_count": 8,
+    "memory_total_bytes": 32496496640,
+    "gpu": {
+      "nvidia_smi": false,
+      "torch_cuda_available": null,
+      "onnxruntime_providers": [
+        "AzureExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "gpu_inference_active": false
+    }
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "opencv-python-headless": "5.1.0.95",
+    "onnxruntime": "1.32.0",
+    "insightface": "0.7.3",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "psutil": "7.2.2",
+    "nc-py-api": "0.22.0",
+    "pytest": "9.2.0"
+  },
+  "environment": {
+    "APP_ID": "recognize_backend",
+    "APP_PERSISTENT_STORAGE": "/home/schaechner/datasets/models",
+    "COMPUTE_DEVICE": "cpu"
+  },
+  "pipeline": {},
+  "source_embedding_pipeline": {
+    "adapter": "classifiers.face.FacePipeline",
+    "decode_size": 1600,
+    "det_size": 640,
+    "evaluation_image_padding_pixels": 0,
+    "evaluation_preprocessing": "production_exact",
+    "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3",
+    "model_files": [
+      {
+        "name": "1k3d68.onnx",
+        "sha256": "df5c06b8a0c12e422b2ed8947b8869faa4105387f199c477af038aa01f9a45cc",
+        "size": 143607619
+      },
+      {
+        "name": "2d106det.onnx",
+        "sha256": "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf",
+        "size": 5030888
+      },
+      {
+        "name": "det_10g.onnx",
+        "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+        "size": 16923827
+      },
+      {
+        "name": "genderage.onnx",
+        "sha256": "4fde69b1c810857b88c64a335084f1c3fe8f01246c9a191b48c7bb756d6652fb",
+        "size": 1322532
+      },
+      {
+        "name": "w600k_r50.onnx",
+        "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+        "size": 174383860
+      }
+    ],
+    "model_pack": "buffalo_l",
+    "providers": {
+      "detection": [
+        "CPUExecutionProvider"
+      ],
+      "recognition": [
+        "CPUExecutionProvider"
+      ]
+    },
+    "recognition_size": 112,
+    "storage_root": "/home/schaechner/datasets/models/insightface"
+  }
+}

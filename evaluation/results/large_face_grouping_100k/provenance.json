@@ -1,0 +1,98 @@
+{
+  "generated_at_utc": "2026-12-19T21:44:14.510980+00:00",
+  "run_name": "large_face_grouping_100k",
+  "embeddings_npz": "/home/schaechner/datasets/cache/large_scale_100k/casia_100k.npz",
+  "manifest": "/home/schaechner/datasets/cache/large_scale_100k/casia_100k_manifest.json",
+  "input_metadata": {
+    "dataset": "CASIA-WebFace parquet shards",
+    "detection_skipped_reason": "All CASIA-WebFace images are already 112x112 aligned face crops; this benchmark isolates embedding quality and grouping behaviour.",
+    "elapsed_seconds": 4637.699,
+    "embedding_protocol": "aligned_112x112_crop_skip_detector",
+    "generated_at_utc": "2026-12-19T21:30:44.266893+00:00",
+    "identities": 1650,
+    "identity_labels": "anonymized subject_XXXX (names/numbers removed)",
+    "max_images_per_identity": 638,
+    "min_images_per_identity": 4,
+    "model_metadata": {
+      "adapter": "classifiers.face.FacePipeline",
+      "decode_size": 1600,
+      "det_size": 640,
+      "evaluation_image_padding_pixels": 0,
+      "evaluation_preprocessing": "production_exact",
+      "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3",
+      "model_files": [
+        {
+          "name": "1k3d68.onnx",
+          "sha256": "df5c06b8a0c12e422b2ed8947b8869faa4105387f199c477af038aa01f9a45cc",
+          "size": 143607619
+        },
+        {
+          "name": "2d106det.onnx",
+          "sha256": "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf",
+          "size": 5030888
+        },
+        {
+          "name": "det_10g.onnx",
+          "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91",
+          "size": 16923827
+        },
+        {
+          "name": "genderage.onnx",
+          "sha256": "4fde69b1c810857b88c64a335084f1c3fe8f01246c9a191b48c7bb756d6652fb",
+          "size": 1322532
+        },
+        {
+          "name": "w600k_r50.onnx",
+          "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43",
+          "size": 174383860
+        }
+      ],
+      "model_pack": "buffalo_l",
+      "providers": {
+        "detection": [
+          "CPUExecutionProvider"
+        ],
+        "recognition": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "recognition_size": 112,
+      "storage_root": "/home/schaechner/datasets/models/insightface"
+    },
+    "pipeline": "production InsightFace buffalo_l ArcFace recognition model on aligned 112x112 face crops",
+    "seed": 2026,
+    "selected_images": 100000,
+    "selection": "deterministic uniform random sample without replacement, seed=2026",
+    "source_dir": "/home/schaechner/datasets/casia",
+    "source_shards": [
+      {
+        "name": "train-00000-of-00020.parquet",
+        "rows": 24530,
+        "sha256": "581ddbb5a1e3b455abfea673d36318306f47f2aaf026d25964b489349e2c5fe7"
+      },
+      {
+        "name": "train-00001-of-00020.parquet",
+        "rows": 24530,
+        "sha256": "60f51f700c940d57a1daa980b02104495210dada065a854ea1964847f81e679c"
+      },
+      {
+        "name": "train-00002-of-00020.parquet",
+        "rows": 24530,
+        "sha256": "53dcf8464c4e6f16f2d22504fa794bc2c948eaf098705cd0fa7738bcade8a2ee"
+      },
+      {
+        "name": "train-00003-of-00020.parquet",
+        "rows": 24530,
+        "sha256": "53ddc593a73da30e80d2eb168055e669590b01d32b7de0722061043c2404cc6f"
+      },
+      {
+        "name": "train-00004-of-00020.parquet",
+        "rows": 24530,
+        "sha256": "f6e7fc4b627137e3473f5c369aedbd6c0b35dec021922b88f111a1ef29ed4600"
+      }
+    ],
+    "source_total_rows": 122650
+  },
+  "recognize_root": "/home/schaechner/work/recognize",
+  "identity_anonymization": "subject_XXXX only; no person names in outputs"
+}

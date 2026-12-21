@@ -1,0 +1,4 @@
+kind,algorithm,n,dimensions,min_cluster_size,min_sample_size,wall_seconds,php_seconds,peak_memory_mb,predicted_clusters,noise_rate,pairwise_precision,pairwise_recall,pairwise_f1
+recognize_php_hdbscan_scaling,recognize_php_hdbscan,120,512,3,2,0.18705347506329417,0.06742691993713379,8.0,12,0.0,1.0,1.0,1.0
+recognize_php_hdbscan_scaling,recognize_php_hdbscan,240,512,3,3,0.3458047939930111,0.2510530948638916,12.46484375,24,0.0,1.0,1.0,1.0
+recognize_php_hdbscan_scaling,recognize_php_hdbscan,480,512,4,3,1.0767553250771016,0.9275381565093994,24.9296875,48,0.0,1.0,1.0,1.0

@@ -1,6 +1,6 @@
 {
- "benchmark": "nextcloud-face-grouping-2026 improvements (smart-face-recognition 1.6.0)",
- "generated_utc": "2026-12-21T19:34:16+00:00",
+ "benchmark": "nextcloud-face-grouping-2026 improvements (smart-face-recognition 1.7.0, Immich-inspired core/minFaces kNN)",
+ "generated_utc": "2026-12-21T20:30:29+00:00",
  "config": {
   "model": "smart-face-recognition/Buffalo_L",
   "profile": "maximum_accuracy",
@@ -15,7 +15,7 @@
   "min_confidence": 0.6,
   "secondary_mode": "off",
   "tiling": "off",
-  "package_version": "1.6.0",
+  "package_version": "1.7.0",
   "python": "3.12.14",
   "platform": "Linux-7.3.0-15-generic-aarch64-with-glibc2.44",
   "workers": 6,
@@ -83,25 +83,25 @@
   "boxes_out_of_normalized_bounds": 0
  },
  "timing": {
-  "wall_seconds": 355.777,
-  "images_per_second": 3.887,
-  "image_seconds_mean": 1.539,
-  "image_seconds_p50": 1.1273,
-  "image_seconds_p95": 3.5642,
-  "image_seconds_max": 15.9692,
-  "workers": 6,
-  "worker_threads": 2
+  "wall_seconds": 262.555,
+  "images_per_second": 5.267,
+  "image_seconds_mean": 1.135,
+  "image_seconds_p50": 1.0828,
+  "image_seconds_p95": 1.608,
+  "image_seconds_max": 10.6042,
+  "workers": 6
  },
  "grouping": {
   "config": {
    "threshold": 0.45,
+   "weak_threshold": 0.36,
    "margin": 0.05,
    "core_min_size": 3,
    "min_cluster_size": 2,
    "min_detection_size": 0.03
   },
   "eligible_detections": 3101,
-  "grouping_seconds": 0.4026,
+  "grouping_seconds": 0.3969,
   "result": {
    "benchmark": "nextcloud-local-face-grouping-2026",
    "source_images": 1383,
@@ -242,7 +242,7 @@
    "extra_detections": 7,
    "rejection_reasons": {}
   },
-  "at_050_wall_seconds": 1.864,
+  "at_050_wall_seconds": 1.603,
   "changes": [
    {
     "file": "face_0115.jpg",

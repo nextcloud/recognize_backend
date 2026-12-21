@@ -5,50 +5,58 @@
 
 # Error rates: old PHP HDBSCAN vs smart-face-recognition
 
-## Package 1.6.0 re-run (SCRFD + two-tier mutual kNN) — 2026-12-21
+## Package 1.7.0 re-run (SCRFD + Immich-inspired core/minFaces kNN) — 2026-12-21
 
-Offline re-run of the production filter with `smart-face-recognition` 1.6.0
-(SCRFD primary, `min_confidence=0.60`, tiling/secondary off; grouping threshold
-0.45, margin 0.05, two-tier mutual kNN) on the 1,383-image original benchmark
+Offline re-run of the production filter with `smart-face-recognition` 1.7.0
+(SCRFD primary, `min_confidence=0.60`, tiling/secondary off; grouping core
+threshold 0.45, weak-edge threshold 0.36, `core_min_size=3`, margin 0.05,
+Immich-inspired core/minFaces mutual kNN) on the 1,383-image original benchmark
 and the 1,726-image extension grouping benchmark. Artifacts:
-`data/improvements/`; full detail: [`README.md`](README.md#improved-pipeline-package-160-scrfd-two-tier-mutual-knn--2026-12-21).
+`data/improvements/`; full detail: [`README.md`](README.md#improved-pipeline-package-170-scrfd-immich-inspired-coreminfaces-mutual-knn--2026-12-21).
 
-| Error question | Original 1.5.1 | Original 1.6.0 | Extension 1.5.1 | Extension 1.6.0 |
+| Error question | Original 1.5.1 | Original 1.7.0 | Extension 1.5.1 | Extension 1.7.0 |
 |---|---:|---:|---:|---:|
 | Wrongly merged pairs (1 − pairwise precision) | 0.000 % | **0.000 %** | 1.512 % | **0.521 %** |
-| Mixed clusters (faces) | 0 (0) | **0 (0)** | 4 (21) | **4 (21)** |
-| Faces without a group (ungrouped or undetected) | 3 / 1,383 (0.22 %) | **1 / 1,383 (0.07 %)** (0 ungrouped, 1 undetected) | 278 undetected + 82 ungrouped of 1,726 images | **11 undetected + 89 ungrouped of 1,719 labelled detections** |
-| Faces correctly assigned | 1,380 / 1,383 (99.78 %) | **1,382 / 1,383 (99.93 %)** | 1,366 / 1,448 detected (94.3 %) | **1,626 / 1,715 detected (94.8 %)** |
-| Identities fully correctly grouped | 465 / 475 (97.9 %) | **475 / 475 (100.0 %)** | 640 / 708 detected (90.4 %) | **662 / 712 detected (93.0 %)** |
-| Identities all noise | 1 / 475 (0.2 %) | **0 / 475 (0.0 %)** | 29 / 708 detected (4.1 %) | **22 / 712 detected (3.1 %)** |
-| Identities split over more than one group | 9 / 475 (1.9 %) | **0 / 475 (0.0 %)** | 19 / 708 detected (2.7 %) | **1 / 712 detected (0.1 %)** |
-| Same-identity pairs lost (1 − recall) | 3.28 % | **0.00 %** | 14.40 % | **8.17 %** |
-| Pairwise F1 | 98.33 % | **100.00 %** | 91.59 % | **95.50 %** |
+| Mixed clusters (faces) | 0 (0) | **0 (0)** | 4 (21) | **4 (22)** |
+| Faces without a group (ungrouped or undetected) | 3 / 1,383 (0.22 %) | **1 / 1,383 (0.07 %)** (0 ungrouped, 1 undetected) | 278 undetected + 82 ungrouped of 1,726 images | **11 undetected + 44 ungrouped of 1,715 detected main faces** |
+| Faces correctly assigned | 1,380 / 1,383 (99.78 %) | **1,382 / 1,383 (99.93 %)** | 1,366 / 1,448 detected (94.3 %) | **1,671 / 1,715 detected (97.4 %)** |
+| Identities fully correctly grouped | 465 / 475 (97.9 %) | **475 / 475 (100.0 %)** | 640 / 708 detected (90.4 %) | **683 / 712 detected (95.9 %)** |
+| Identities all noise | 1 / 475 (0.2 %) | **0 / 475 (0.0 %)** | 29 / 708 detected (4.1 %) | **11 / 712 detected (1.5 %)** |
+| Identities split over more than one group | 9 / 475 (1.9 %) | **0 / 475 (0.0 %)** | 19 / 708 detected (2.7 %) | **0 / 712 detected (0.0 %)** |
+| Same-identity pairs lost (1 − recall) | 3.28 % | **0.00 %** | 14.40 % | **3.29 %** |
+| Pairwise F1 | 98.33 % | **100.00 %** | 91.59 % | **98.08 %** |
 | Extra unlabelled detections | 23 offline / 25 live | **5** | 69 | **4** |
 | Images with any detection | 1,381 / 1,383 | **1,382 / 1,383** | 1,448 / 1,726 (83.9 %) | **1,715 / 1,726 (99.4 %)** |
 
 Important:
 
-- Original benchmark: SCRFD + two-tier mutual kNN assigns all 1,382 detected
-  main faces correctly across all 475 identities (0 splits, 0 ungrouped, 0 mixed
-  clusters, pairwise F1 1.000). One face (`face_0806`, score 0.5967 at min 0.50)
-  remains undetected at the production floor 0.60; it belongs to an identity
-  with other detected images, so every identity is still fully intact. At 0.50
-  the face is recovered but 3 extra boxes appear, so the floor stays 0.60.
-- Extension: the remaining 1% strict precision loss comes from 4 cross-dataset
-  mixed clusters (21 faces) between CASIA and CelebA-remaining/LFW; all 6
-  combined original+extension mixed clusters (53 faces) are cross-dataset links
-  of the same pattern previously visually identified as public figures under
-  different anonymized subject IDs. No within-dataset mixed cluster remains in
-  CASIA, CFP, LFW or CelebA-remaining; the strict evaluator must count cross-
-  dataset links as mixed because no cross-dataset identity labels exist.
+- Original benchmark: SCRFD + Immich-inspired core/minFaces kNN assigns all
+  1,382 detected main faces correctly across all 475 identities (0 splits, 0
+  ungrouped, 0 mixed clusters, pairwise F1 1.000). One face (`face_0806`, score
+  0.5967 at min 0.50) remains undetected at the production floor 0.60; it
+  belongs to an identity with other detected images, so every identity is still
+  fully intact. At 0.50 the face is recovered but 3 extra boxes appear, so the
+  floor stays 0.60.
+- Extension: the remaining 0.5% strict precision loss comes from 4
+  cross-dataset mixed clusters (22 faces) between CASIA and
+  CelebA-remaining/LFW; all 6 combined original+extension mixed clusters (55
+  faces) are cross-dataset links of the same pattern previously visually
+  identified as public figures under different anonymized subject IDs. No
+  within-dataset mixed cluster remains in CASIA, CFP, LFW or CelebA-remaining;
+  the strict evaluator must count cross-dataset links as mixed because no
+  cross-dataset identity labels exist.
+- Grouping (package 1.7.0): the Immich-inspired weak-edge threshold (0.36) with
+  functional `core_min_size=3` cuts ungrouped main faces from 89 to 44,
+  all-noise identities from 22 to 11 and splits from 1 to 0 while extension
+  pairwise recall rises from 0.918 to 0.967 (F1 0.955 → 0.981). Per-dataset
+  F1: CASIA 0.882 → 0.949, CFP 0.964 → 0.989, LFW 0.997 → 0.999, CelebA 1.000.
 - Detection: expected-box IoU misses in CASIA/CFP are box-definition artefacts
   (nominal aligned/fiducial boxes are tighter than SCRFD crop boxes); images
   with any detection are the primary detection coverage metric and rise to
   400/400 (CASIA) and 269/280 (CFP, old 63/280). WIDER precision rises from
   0.972 to 0.992 with false positives 8 → 2, but eligible recall drops from
   0.957 to 0.919 (small-face recall trade-off).
-- The 45-image non-face validation set was not re-run in this offline 1.6.0
+- The 45-image non-face validation set was not re-run in this offline 1.7.0
   benchmark; it belongs to the archived 1.5.1 configuration. Extra detections
   on the original benchmark fell from 23 to 5 and WIDER false positives from 8
   to 2, but a fresh non-face validation run is still useful before a live

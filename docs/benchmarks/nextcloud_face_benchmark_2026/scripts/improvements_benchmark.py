@@ -4,7 +4,7 @@
 """Re-run the 2026 face benchmark with the improved package and integration.
 
 Runs the production detection/filter path
-(``lib/classifiers/smart_face.py``) with smart-face-recognition 1.6.0 (SCRFD
+(``lib/classifiers/smart_face.py``) with smart-face-recognition 1.7.0 (SCRFD
 primary detector, ``maximum_accuracy`` profile, ``min_confidence=0.60``,
 tiling/secondary detectors disabled) over:
 
@@ -13,8 +13,9 @@ tiling/secondary detectors disabled) over:
   CASIA-WebFace, CFP),
 * the 80-image WIDER multi-face detection subset.
 
-Then groups all 3,109 grouping images together with the package's two-tier
-mutual-kNN grouper (threshold 0.45, margin 0.05, k=20) and evaluates the
+Then groups all 3,109 grouping images together with the package's
+Immich-inspired core/minFaces mutual-kNN grouper (core threshold 0.45, weak-edge
+threshold 0.36, core_min_size 3, margin 0.05, k=20) and evaluates the
 original benchmark, the extension benchmark, each extension dataset and the
 combined library. It also runs an incremental holdout simulation with
 ``assign_new_faces_incremental`` (multi-vote, title/id-preserving bridge
@@ -67,6 +68,7 @@ DEFAULT_EXTENSION_IMAGES = Path(
 DEFAULT_CACHE = Path("/tmp/improvements_detections_cache.pkl")
 GROUPING_CONFIG = {
     "threshold": 0.45,
+    "weak_threshold": 0.36,
     "margin": 0.05,
     "core_min_size": 3,
     "min_cluster_size": 2,
@@ -175,6 +177,7 @@ def _group_combined(records):
         core_min_size=GROUPING_CONFIG["core_min_size"],
         include_proposals=False,
         k_neighbors=GROUPING_CONFIG["k_neighbors"],
+        weak_threshold=GROUPING_CONFIG["weak_threshold"],
     )
     result["grouping_seconds_wall"] = round(time.perf_counter() - started, 4)
     return result, face_ids, embeddings
@@ -316,9 +319,11 @@ def _incremental_holdout(combined_records, combined_rows, original_files, extens
         ungrouped_face_ids=ungrouped_ids,
         ungrouped_embeddings=ungrouped_vectors,
         threshold=GROUPING_CONFIG["threshold"],
+        weak_threshold=GROUPING_CONFIG["weak_threshold"],
         margin=GROUPING_CONFIG["margin"],
         min_votes=2,
         k_neighbors=GROUPING_CONFIG["k_neighbors"],
+        core_min_size=GROUPING_CONFIG["core_min_size"],
     )
     seconds = time.perf_counter() - started
 
@@ -381,8 +386,10 @@ def _incremental_holdout(combined_records, combined_rows, original_files, extens
         "benchmark": "incremental holdout simulation (15% held out from clusters with >=3 labelled faces)",
         "config": {
             "threshold": GROUPING_CONFIG["threshold"],
+            "weak_threshold": GROUPING_CONFIG["weak_threshold"],
             "margin": GROUPING_CONFIG["margin"],
             "min_votes": 2,
+            "core_min_size": GROUPING_CONFIG["core_min_size"],
             "k_neighbors": GROUPING_CONFIG["k_neighbors"],
             "seed": 42,
             "holdout_fraction": 0.15,
@@ -573,7 +580,7 @@ def main(argv=None):
     _write_json(out_dir / "wider.json", wider_report)
 
     detection_filter_report = {
-        "benchmark": "nextcloud-face-grouping-2026 improvements (smart-face-recognition 1.6.0)",
+        "benchmark": "nextcloud-face-grouping-2026 improvements (smart-face-recognition 1.7.0, Immich-inspired core/minFaces kNN)",
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "config": config,
         "detection": original_detection,
@@ -686,7 +693,7 @@ def main(argv=None):
     diagnostics = grouping_result.get("diagnostics") or {}
     stages = grouping_result.get("stages") or {}
     grouping_report = {
-        "benchmark": "nextcloud-face-grouping-2026 improvements (SCRFD + two-tier mutual kNN)",
+        "benchmark": "nextcloud-face-grouping-2026 improvements (SCRFD + Immich-inspired mutual kNN)",
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "config": GROUPING_CONFIG,
         "combined_images": len(combined_records),
@@ -710,6 +717,7 @@ def main(argv=None):
     detection_filter_report["grouping"] = {
         "config": {
             "threshold": GROUPING_CONFIG["threshold"],
+            "weak_threshold": GROUPING_CONFIG["weak_threshold"],
             "margin": GROUPING_CONFIG["margin"],
             "core_min_size": GROUPING_CONFIG["core_min_size"],
             "min_cluster_size": GROUPING_CONFIG["min_cluster_size"],

@@ -1001,7 +1001,7 @@ def build_improvements_grouping() -> None:
     fig = plt.figure(figsize=(15, 9.4), facecolor=BG)
     header(
         fig,
-        "After improvements: package 1.6.0 · SCRFD · two-tier mutual kNN",
+        "After improvements: package 1.7.0 · SCRFD · Immich-inspired core/minFaces kNN",
         "Offline re-run of the production filter · 1,383 original + 1,726 extension grouping images + 80 WIDER images · 2026-12-21",
     )
     cards = [
@@ -1035,8 +1035,8 @@ def build_improvements_grouping() -> None:
     for idx, card in enumerate(cards):
         kpi_card(fig, 0.045 + idx * (width + gap), width, *card)
 
-    fig.text(0.045, 0.695, "1) Original benchmark: old 1.5.1 vs new 1.6.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
-    fig.text(0.57, 0.695, "2) Pairwise F1 per dataset: old 1.5.1 vs new 1.6.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.045, 0.695, "1) Original benchmark: old 1.5.1 vs new 1.7.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.57, 0.695, "2) Pairwise F1 per dataset: old 1.5.1 vs new 1.7.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
 
     ax = fig.add_axes([0.17, 0.15, 0.36, 0.43])
     style_axis(ax)
@@ -1050,7 +1050,7 @@ def build_improvements_grouping() -> None:
     for idx, (label, old_value, new_value) in enumerate(metrics):
         ypos = len(metrics) - 1 - idx
         ax.barh(ypos + 0.18, pct(old_value), height=bar_h, color=OLD, label="Package 1.5.1 / RetinaFace" if idx == 0 else None)
-        ax.barh(ypos - 0.18, pct(new_value), height=bar_h, color=NEW, label="Package 1.6.0 / SCRFD + mutual kNN" if idx == 0 else None)
+        ax.barh(ypos - 0.18, pct(new_value), height=bar_h, color=NEW, label="Package 1.7.0 / SCRFD + core/minFaces kNN" if idx == 0 else None)
         ax.text(pct(old_value) + 1.3, ypos + 0.18, f"{pct(old_value):.1f}%", va="center", fontsize=8.0, color=INK)
         ax.text(pct(new_value) + 1.3, ypos - 0.18, f"{pct(new_value):.1f}%", va="center", fontsize=8.0, color=INK, fontweight="bold")
     ax.set_yticks(range(len(metrics))[::-1])
@@ -1077,7 +1077,7 @@ def build_improvements_grouping() -> None:
     new_f1 = [pct(d[2]["pairwise_f1"]) for d in datasets]
     h = 0.33
     ax2.barh(ypositions + h / 2, old_f1, height=h, color=OLD, label="Old 1.5.1")
-    ax2.barh(ypositions - h / 2, new_f1, height=h, color=NEW, label="New 1.6.0")
+    ax2.barh(ypositions - h / 2, new_f1, height=h, color=NEW, label="New 1.7.0")
     for y, o, n in zip(ypositions, old_f1, new_f1):
         ax2.text(o + 1.2, y + h / 2, f"{o:.1f}%", va="center", fontsize=7.8, color=INK)
         ax2.text(n + 1.2, y - h / 2, f"{n:.1f}%", va="center", fontsize=7.8, color=INK, fontweight="bold")
@@ -1105,7 +1105,7 @@ def build_improvements_grouping() -> None:
         linespacing=1.4,
     )
     footer(fig, "Source: data/baseline_smartface_package.json, data/extension/*.json and data/improvements/*.json")
-    fig.savefig(OUT / "10_improvements_1_6.png", dpi=160, facecolor=BG)
+    fig.savefig(OUT / "10_improvements_1_7.png", dpi=160, facecolor=BG)
     plt.close(fig)
 
 
@@ -1121,18 +1121,18 @@ def build_improvements_efficiency() -> None:
     fig = plt.figure(figsize=(15, 8.8), facecolor=BG)
     header(
         fig,
-        "Efficiency and incremental assignment (package 1.6.0)",
-        "Batch grouping, multi-vote incremental holdout simulation and detection coverage · smart-face-recognition 1.6.0 / SCRFD",
+        "Efficiency and incremental assignment (package 1.7.0)",
+        "Batch grouping, multi-vote incremental holdout simulation and detection coverage · smart-face-recognition 1.7.0 / SCRFD",
     )
     cards = [
         (
-            "Batch grouping (3,101 faces)",
+            f"Batch grouping ({grouping['eligible_detections']:,} faces)",
             "1 pass",
             f"{grouping['grouping_seconds']:.2f}s",
             f"{grouping['diagnostics'].get('clusters', 0)} clusters · {grouping['diagnostics'].get('mutual_edges', 0):,} mutual edges",
         ),
         (
-            "Incremental precision (664 held out)",
+            f"Incremental precision ({inc['held_out_faces']} held out)",
             "multi-vote",
             f"{pct(inc['assignment_precision']):.1f}%",
             f"{inc['attached_correct']} correct · {inc['attached_wrong']} wrong subject · {inc['unmatched_new']} unmatched",
@@ -1141,13 +1141,13 @@ def build_improvements_efficiency() -> None:
             "Incremental coverage",
             "ID-safe",
             f"{pct(inc['assignment_coverage']):.1f}%",
-            f"652 / 664 attached in {inc['seconds']:.3f}s · 772 existing clusters",
+            f"{inc['attached_to_existing']} / {inc['held_out_faces']} attached in {inc['seconds']:.3f}s · {inc['existing_clusters']} existing clusters",
         ),
         (
             "Extension image coverage",
             "83.9%",
             "99.4%",
-            "1.5.1 → 1.6.0 · 1,715 / 1,726 images (old 1,448)",
+            "1.5.1 → 1.7.0 · 1,715 / 1,726 images (old 1,448)",
         ),
     ]
     gap = 0.018
@@ -1197,7 +1197,7 @@ def build_improvements_efficiency() -> None:
     x = np.arange(len(labels))
     width_bar = 0.34
     ax2.bar(x - width_bar / 2, old_rates, width=width_bar, color=OLD, label="Old 1.5.1 / RetinaFace")
-    ax2.bar(x + width_bar / 2, new_rates, width=width_bar, color=NEW, label="New 1.6.0 / SCRFD")
+    ax2.bar(x + width_bar / 2, new_rates, width=width_bar, color=NEW, label="New 1.7.0 / SCRFD")
     def _fmt_rate(value):
         return f"{value:.0f}%" if abs(value - round(value)) < 0.05 else f"{value:.1f}%"
 
@@ -1216,7 +1216,7 @@ def build_improvements_efficiency() -> None:
         0.045,
         0.095,
         f"Incremental: {inc['attached_to_existing_mixed_cluster']} correct-subject + {inc['attached_wrong']} wrong-subject attachments targeted pre-existing mixed clusters "
-        f"(bridge preserves existing IDs/titles and never splits/renames clusters); 0 new groups created, {inc['unmatched_new']} held-out faces stayed ungrouped.\n"
+        f"(bridge preserves existing IDs/titles and never splits/renames clusters); {inc['new_groups_created']} new groups created, {inc['unmatched_new']} held-out faces stayed ungrouped.\n"
         f"WIDER trade-off: precision {old_wider['precision_all_gt']['precision']:.3f} → {new_wider['precision_all_gt']['precision']:.3f}, "
         f"false positives {old_wider['unmatched_detections_fp']} → {new_wider['unmatched_detections_fp']}, eligible recall {old_wider['recall_eligible_gt']:.3f} → {new_wider['recall_eligible_gt']:.3f}.\n"
         f"Detection wall time: original {run['timing']['original']['wall_seconds']:.1f}s (6 workers × 2 threads, SCRFD) vs old {1062.962:.1f}s (4 workers × 2 threads, RetinaFace); "

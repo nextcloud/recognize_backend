@@ -9,10 +9,18 @@
 
 #### Changed
 - face: switch the production `recognize:image:facerecognition` task to the PyPI package `smart-face-recognition` (`FaceService` + `Buffalo_L` embeddings); the old InsightFace pipeline remains in `lib/classifiers/face.py` for the evaluation suite
-- fix(face): use RetinaFace only (`min_score=0.6`, secondary and tiling off) and filter every result by detector backend and confidence; this removes false face detections that OpenCV Haar, MTCNN and the dlib/Haar fallbacks produced on maps, charts, logos, icons and document pages (0 instead of 9 false boxes on a 45-image non-face validation set)
-- face: add a local grouping bridge that uses the package's hybrid grouper (`group_embeddings_staged`, profile `maximum_accuracy`: threshold 0.37, margin 0.05, `core_min_size=3`) and writes clusters into the Recognize tables; local Recognize PHP HDBSCAN is disabled with `clusterFaces.provider=external` on Recognize releases that include nextcloud/recognize#1670, with reference patches kept for older versions
-- face: clamp normalised face boxes to the decoded image and reject malformed package output; add contract and coordinate round-trip tests
-- build: require Python 3.12 (Ubuntu 24.04 base), require `smart-face-recognition>=1.5.1,<2`, pin OpenCV below 5, add `PyMySQL` for the local grouping bridge
+- fix(face): use SCRFD as primary detector with a calibrated RetinaFace fallback (`min_score=0.6`, secondary and tiling off) and filter every result by detector backend and confidence; this removes false face detections that OpenCV Haar, MTCNN and the dlib/Haar fallbacks produced on maps, charts, logos, icons and document pages (0 instead of 9 false boxes on a 45-image non-face validation set) and avoids legacy RetinaFace neck/ear/fence boxes that polluted groups
+- face: rewrite the local grouping bridge as a persistent float16 cache with incremental multi-vote assignment (`assign_new_faces_incremental`, threshold 0.45, margin 0.05, min votes 2), periodic assignment sync, preserved cluster IDs/titles and a title/contact-preserving full reconcile CLI (`--reconcile`); new/ungrouped faces use the package's two-tier mutual-kNN grouping with articulation bridge removal
+- face: clamp normalised face boxes to the decoded image and reject malformed package output; add contract, coordinate round-trip and incremental bridge tests
+- build: require Python 3.12 (Ubuntu 24.04 base), require `smart-face-recognition>=1.6.0,<2`, pin OpenCV below 5, add `PyMySQL` for the local grouping bridge
+
+## [1.1.1] - 2026-12-21
+
+### Fixed
+ - fix(video): Disable ffmpeg logging
+ - fix(ocs): Don't call niquests' codes LookupDict when raising HTTP errors
+ - docs: update GPU requirements
+ - fix: Declare all environment variables read by the classifiers
 
 ## [1.1.0] - 2026-10-28
 

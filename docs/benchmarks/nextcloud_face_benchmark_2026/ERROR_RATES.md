@@ -137,6 +137,17 @@ New smart-face-recognition:
 - `data/false_positive_validation.json` — 45-image non-face validation summary
 - `data/extra_detections_audit.json` — visual audit of the 25 extra detections
   (categories, scores, boxes, cluster IDs, landmark-filter status)
+- `data/detection_filter_benchmark.json` and
+  `data/offline_post_filter_snapshot.csv` — offline post-filter benchmark on
+  the same 1,383 images: 1,404 accepted detections (1,381 main + 23 extras),
+  2 rejected border candidates (`all_landmarks_outside_image`), unchanged
+  labelled metrics (465 intact identities, pairwise precision 1.000, F1
+  0.983, 0 mixed clusters). The 21 hard-case images were re-checked at min
+  0.50: `face_0660` is recovered (score 0.5031), but 1 extra detection appears
+  on `face_0925` (score 0.5989), `face_0806` is still missed and the small
+  logo false positive (score 0.538) would pass the floor; the production
+  floor stays 0.60. See
+  [`README.md`](README.md#post-filter-detection-and-grouping-benchmark).
 - Faces without a group: `cluster_id` is -1 or NULL; wrongly merged: precision
   below 1; lost pairs: 1 − recall (project convention: ungrouped faces count
   as singletons).

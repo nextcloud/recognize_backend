@@ -238,14 +238,22 @@ Committed artifacts in this directory:
   metadata (new task IDs 72–77, queue 0, detections/clusters as above).
 - `data/false_positive_validation.json` — summary of the 45-image non-face
   false-positive validation (old vs new detector configuration).
+- `data/detection_filter_benchmark.json` — offline post-filter detection,
+  rejection-reason, timing and offline grouping benchmark on all 1,383 images
+  (production integration filter, package 1.5.1).
+- `data/offline_post_filter_snapshot.csv` — offline post-filter snapshot with
+  1,404 accepted detections and local cluster IDs from the package grouper,
+  used to reproduce the post-filter grouping metrics.
 - `data/snapshot_old_hdbscan.csv`, `data/snapshot_old_hdbscan_incremental.csv`,
   `data/snapshot_smartface_package.csv` — per-detection snapshots used to
   compute the metrics.
-- `charts/*.png` — the six charts in this report; `charts/build_charts.py`
+- `charts/*.png` — the charts in this report; `charts/build_charts.py`
   regenerates them from the JSON summaries.
 - `scripts/evaluate_grouping.py` — metric computation for the snapshots
   (pairwise precision/recall/F1 with noise as singletons, identity outcomes,
   mixed clusters, extra detection handling).
+- `scripts/detection_filter_benchmark.py` — offline reproduction of the
+  production detection filter (model-free `--self-test`, `--limit` quick run).
 
 Verify the reported metrics from the included artifacts:
 
@@ -259,6 +267,19 @@ python3 docs/benchmarks/nextcloud_face_benchmark_2026/scripts/evaluate_grouping.
 The evaluator reads `data/manifest.json` and `data/ground_truth.csv` relative to
 its own directory. Compare `/tmp/smartface_result.json` with
 `data/baseline_smartface_package.json`.
+
+Run the offline post-filter detection benchmark (needs the local benchmark
+images and the package model weights, not the Nextcloud database):
+
+```bash
+RECOGNIZE_SMART_FACE_DATA_DIR=~/.local/share/recognize_backend/smart_face \
+python3 docs/benchmarks/nextcloud_face_benchmark_2026/scripts/detection_filter_benchmark.py \
+  --images /path/to/benchmark/images
+python3 docs/benchmarks/nextcloud_face_benchmark_2026/scripts/detection_filter_benchmark.py --self-test
+python3 docs/benchmarks/nextcloud_face_benchmark_2026/scripts/evaluate_grouping.py \
+  docs/benchmarks/nextcloud_face_benchmark_2026/data/offline_post_filter_snapshot.csv \
+  --json-out /tmp/post_filter_result.json
+```
 
 Regenerate the charts (requires `matplotlib`):
 
@@ -296,8 +317,10 @@ the current pipeline stores them.
 RetinaFace landmarks outside the decoded image and are rejected by the
 landmark-visibility filter added in PR #24. Re-checking all 102 benchmark
 border-face images plus the 19 multi-detection images rejected these 2 extra
-detections and 0 of the 102 main faces. The snapshot above predates the filter,
-so a future run would store about 1,404 detections (23 extras).
+detections and 0 of the 102 main faces. The snapshot above predates the filter;
+the [post-filter offline benchmark](#post-filter-detection-and-grouping-benchmark)
+stores 1,404 detections (23 extras) and reproduces the same labelled grouping
+metrics.
 - The duplicate lower-face box (`face_0438`, detection 3252) and the
 ear/hair/earring candidate (`face_0925`, detection 3741) have similar
 embeddings and formed extra-only cluster 4504. They did not join any labelled
@@ -309,6 +332,59 @@ ungrouped; of the 15 eligible extras, 13 stay ungrouped and 2 form cluster
 - The audit is a single-reviewer visual classification. The background
 photo-wall candidate (`face_0109`, score 0.618) is ambiguous between a blurry
 real face and a depicted face and is counted under depicted faces.
+
+## Post-filter detection and grouping benchmark
+
+![Post-filter detection and grouping benchmark](charts/07_post_filter_benchmark.png)
+
+An offline rerun of the production pipeline on the same 1,383 images
+reproduces the post-filter state without touching the Nextcloud database
+(`scripts/detection_filter_benchmark.py`, package 1.5.1, RetinaFace only,
+minimum score 0.60, backend/confidence filter, landmark-visibility filter and
+box clamping). It runs the images through `lib/classifiers/smart_face.py` and
+groups the accepted detections with the package grouper (threshold 0.37,
+margin 0.05, `core_min_size=3`, `min_cluster_size=2`, minimum 3 % box size):
+
+| Detection stage | Count |
+|---|---:|
+| Benchmark images | 1,383 |
+| Raw RetinaFace candidates at min 0.60 | 1,406 |
+| Rejected by integration filter | 2 (`all_landmarks_outside_image`: `face_0352`, `face_0508`) |
+| Accepted detections | 1,404 |
+| Main faces matched (IoU >= 0.5) | 1,381 / 1,383 (99.86 %) |
+| Missed main faces | 2 (`face_0660`, `face_0806`) |
+| Extra detections (unmatched accepted) | 23 on 17 images |
+| Images without detection | 2 |
+| Boxes clamped / outside `[0, 1]` | 0 / 0 |
+
+Grouping on the 1,404 accepted detections (1,394 eligible after the 3 % box
+filter) reproduces the live-snapshot grouping results with 2 fewer extra
+detections: 483 clusters with benchmark main faces, 1,380 assigned main
+detections, 1 ungrouped, 465 of 475 identities fully intact, 9 split, 1 all
+noise, pairwise precision 1.000, recall 0.967, F1 0.983 and 0 mixed clusters.
+Labelled identity metrics are identical to the pre-filter snapshot
+(`data/baseline_smartface_package.json`); the database total drops from 1,406
+to 1,404 detections (25 to 23 extras; the offline snapshot has 484 local
+clusters including the extra-only cluster). The offline snapshot
+(`data/offline_post_filter_snapshot.csv`) reproduces the same metrics with
+`evaluate_grouping.py`.
+
+Timing on this CPU-only host: 1,063 s wall for all 1,383 images with 4 workers
+x 2 ONNX Runtime/OpenCV threads (1.30 images/s, mean 3.07 s/image, p50 3.06 s,
+p95 3.75 s); grouping itself took 0.10 s. The production ExApp runs in one
+process with default thread pools, so this is a reproducible offline reference,
+not a latency promise for another machine.
+
+Threshold check on the 21 hard-case images (17 images with extra detections,
+2 landmark-rejected border images and the 2 missed main faces): at min 0.60
+the subset detects 19/21 main faces and 23 extra detections; at min 0.50 it
+detects 20/21 main faces (recovers `face_0660`, score 0.5031) and 24 extra
+detections (an additional background candidate on `face_0925`, score 0.5989).
+The landmark filter still rejects `face_0352` and `face_0508` at 0.50
+(`all_landmarks_outside_image` = 2 at both thresholds), and `face_0806` has no
+RetinaFace hit at either threshold. Together with the small-logo false positive
+at 0.538 on the non-face validation set, this keeps the production floor at
+0.60.
 
 ## Fair comparison notes and limitations
 

@@ -664,6 +664,134 @@ def build_false_positives() -> None:
     plt.close(fig)
 
 
+def build_post_filter() -> None:
+    data = load("detection_filter_benchmark.json")
+    detection = data["detection"]
+    grouping = data["grouping"]["result"]
+    timing = data["timing"]
+    config = data["config"]
+
+    fig = plt.figure(figsize=(15, 7.6), facecolor=BG)
+    header(
+        fig,
+        "Post-filter detection and grouping benchmark (offline)",
+        f"{detection['images_processed']:,} images · production integration filter with package {config['package_version']} · "
+        f"RetinaFace only, min {config['min_confidence']:.2f}, landmark visibility filter",
+    )
+
+    fig.text(
+        0.045,
+        0.80,
+        "1) Detection candidates and filter decisions",
+        fontsize=13,
+        fontweight="bold",
+        color=INK,
+        va="top",
+    )
+    ax = fig.add_axes([0.2, 0.2, 0.37, 0.52])
+    style_axis(ax)
+    raw = detection["raw_candidates"]
+    accepted = detection["accepted_detections"]
+    main = detection["main_faces_detected"]
+    extra = detection["extra_detections"]
+    missed = detection["main_faces_missed"]
+    rejected = detection["rejected_candidates"]
+    expected_main = main + missed
+    labels = [
+        "Rejected by filter",
+        "Expected main faces",
+        "Accepted detections",
+        "Raw candidates",
+    ]
+    y_positions = [0, 1, 2, 3]
+    # Raw candidates
+    ax.barh(3, raw, height=0.5, color="#5B6773", edgecolor="white", linewidth=0.8)
+    # Accepted: main + extra
+    ax.barh(2, main, height=0.5, color=NEW, edgecolor="white", linewidth=0.8)
+    ax.barh(2, extra, left=main, height=0.5, color="#D89B2E", edgecolor="white", linewidth=0.8)
+    # Expected main: detected + missed
+    ax.barh(1, main, height=0.5, color=NEW, edgecolor="white", linewidth=0.8)
+    ax.barh(1, missed, left=main, height=0.5, color=OLD, edgecolor="white", linewidth=0.8)
+    # Rejected: all_landmarks_outside_image
+    rejected_color = "#7c3aed"
+    ax.barh(0, rejected, height=0.5, color=rejected_color, edgecolor="white", linewidth=0.8)
+    totals = [rejected, expected_main, accepted, raw]
+    for ypos, total in zip(y_positions, totals):
+        ax.text(total + 18, ypos, f"{total:,}", va="center", fontsize=9.2, color=INK, fontweight="bold")
+    ax.set_yticks(y_positions)
+    ax.set_yticklabels(labels, fontsize=9.3, color=INK)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlim(0, max(raw, 1) * 1.14)
+    ax.set_xlabel("Face candidates", fontsize=9.5, color=MUTED)
+    fig.legend(
+        handles=[
+            Patch(facecolor=NEW, label=f"Main faces matched: {main:,} / {expected_main:,}"),
+            Patch(facecolor="#D89B2E", label=f"Extra detections: {extra}"),
+            Patch(facecolor=OLD, label=f"Missed main faces: {missed}"),
+            Patch(facecolor="#7c3aed", label=f"Rejected (all landmarks outside): {rejected}"),
+        ],
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.90),
+        ncol=4,
+        frameon=False,
+        fontsize=8.5,
+    )
+
+    fig.text(
+        0.61,
+        0.80,
+        "2) Offline grouping outcomes",
+        fontsize=13,
+        fontweight="bold",
+        color=INK,
+        va="top",
+    )
+    ax2 = fig.add_axes([0.69, 0.30, 0.27, 0.42])
+    style_axis(ax2, grid_axis="y")
+    outcome_labels = ["Fully intact", "Split", "All noise"]
+    outcome_values = [
+        grouping["identities_fully_intact"],
+        grouping["identities_split"],
+        grouping["identities_all_noise"],
+    ]
+    outcome_colors = [NEW, SPLIT, OLD]
+    x = np.arange(len(outcome_labels))
+    ax2.bar(x, outcome_values, width=0.55, color=outcome_colors)
+    for pos, value in zip(x, outcome_values):
+        ax2.text(pos, value + 10, str(value), ha="center", va="bottom", fontsize=9.2, color=INK, fontweight="bold")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(outcome_labels, fontsize=9.1, color=INK)
+    ax2.tick_params(axis="x", length=0)
+    ax2.set_ylabel("Identities", fontsize=9.5, color=MUTED)
+    ax2.set_ylim(0, max(outcome_values) * 1.18)
+    fig.text(
+        0.61,
+        0.20,
+        f"Pairwise precision {grouping['pairwise_precision']:.3f} · recall {grouping['pairwise_recall']:.3f} · F1 {grouping['pairwise_f1']:.3f}\n"
+        f"{grouping['clusters_created']} clusters · {grouping['assigned_detections']:,} assigned · {grouping['ungrouped_detections']} ungrouped · {grouping['mixed_clusters']} mixed clusters",
+        fontsize=8.8,
+        color=INK,
+        va="top",
+        linespacing=1.4,
+    )
+    fig.text(
+        0.045,
+        0.105,
+        f"Offline CPU run: {timing['wall_seconds']:.0f} s wall with {timing['workers']} workers x {config['worker_threads']} threads "
+        f"({timing['images_per_second']:.2f} images/s, p50 {timing['image_seconds_p50']:.2f} s/image); "
+        f"{detection['boxes_out_of_normalized_bounds']} boxes outside [0, 1], {detection['boxes_clamped']} clamped.\n"
+        f"Detection snapshot: {grouping['detections_total']:,} detections, {grouping['extra_unlabelled_detections']} extra detections; "
+        f"same grouping configuration as the live bridge (threshold {data['grouping']['config']['threshold']}, margin {data['grouping']['config']['margin']}, core_min_size {data['grouping']['config']['core_min_size']}).",
+        fontsize=8.6,
+        color=MUTED,
+        va="top",
+        linespacing=1.4,
+    )
+    footer(fig, "Source: data/detection_filter_benchmark.json · no images, embeddings or database rows changed")
+    fig.savefig(OUT / "07_post_filter_benchmark.png", dpi=160, facecolor=BG)
+    plt.close(fig)
+
+
 def main() -> int:
     old = load("baseline_old_hdbscan.json")
     old_auto = load("baseline_old_hdbscan_incremental.json")
@@ -674,6 +802,8 @@ def main() -> int:
     build_cluster_sizes(old, old_auto, new)
     build_detections(old, old_auto, new)
     build_false_positives()
+    if (DATA / "detection_filter_benchmark.json").exists():
+        build_post_filter()
     print("Wrote charts to", OUT)
     return 0
 

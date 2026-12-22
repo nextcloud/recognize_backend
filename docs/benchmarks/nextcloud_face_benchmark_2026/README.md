@@ -5,10 +5,12 @@
 
 # Nextcloud face-grouping benchmark 2026
 
-## Improved pipeline (package 1.7.0, SCRFD, Immich-inspired core/minFaces kNN) — 2026-12-21
+## Improved pipeline (package 1.8.0, SCRFD, Immich-inspired core/minFaces kNN + bounded refinement) — 2026-12-22
 
-Offline re-run of the complete production detection/filter/grouping path with
-`smart-face-recognition` **1.7.0** and the **PR #24** integration:
+Offline re-run of the production detection/filter/grouping path with
+`smart-face-recognition` **1.8.0** and the **PR #24** integration. The cached
+SCRFD detections from the 1.7.0 run are unchanged; grouping, evaluation and
+the incremental holdout simulation were re-run with package 1.8.0.
 
 - **Detection:** SCRFD `det_10g.onnx` primary detector (RetinaFace fallback),
   `Buffalo_L`, `maximum_accuracy` profile, `min_confidence=0.60`, tiling and
@@ -20,8 +22,11 @@ Offline re-run of the complete production detection/filter/grouping path with
   `core_min_size=3`, `k_neighbors=20`, minimum cluster size 2, minimum box
   size 0.03. Only strong cores of at least 3 faces absorb weak singleton
   attachments; exclusive 2-photo pairs stay valid when their strong edges are
-  mutual; bridges between cores are rejected. The bridge applies the same
-  semantics to new detections and the periodic attach-only ungrouped rematch.
+  mutual; bridges between cores are rejected. Package 1.8.0 adds bounded
+  singleton-to-core attachment refinement (default `attach_tolerance=0.015`
+  with a strongest-neighbour ambiguity guard, no splits of multi-face
+  clusters). The bridge applies the same semantics to new detections and the
+  periodic attach-only ungrouped rematch.
 - **Data:** all 1,383 original benchmark images, 1,726 extension grouping
   images and 80 WIDER multi-face images (3,189 images total) processed on CPU
   with 6 workers × 2 threads; no images or embeddings are committed, no
@@ -29,11 +34,11 @@ Offline re-run of the complete production detection/filter/grouping path with
 - **Reproduce:** `scripts/improvements_benchmark.py` (artifacts in
   [`data/improvements/`](data/improvements/)).
 
-![After improvements: package 1.7.0, SCRFD and Immich-inspired core/minFaces kNN](charts/10_improvements_1_7.png)
+![After improvements: package 1.8.0, SCRFD, Immich-inspired core/minFaces kNN and bounded refinement](charts/10_improvements_1_8.png)
 
-### Original benchmark: 1.5.1 → 1.7.0
+### Original benchmark: 1.5.1 → 1.8.0
 
-| Metric | Package 1.5.1 (RetinaFace, old grouping) | Package 1.7.0 (SCRFD, core/minFaces kNN) |
+| Metric | Package 1.5.1 (RetinaFace, old grouping) | Package 1.8.0 (SCRFD, core/minFaces kNN + bounded refinement) |
 |---|---:|---:|
 | Accepted / stored detections | 1,404 offline (1,406 live) | **1,387** (1,382 main matches + 5 extra on 3 images) |
 | Main faces detected (IoU ≥ 0.5) | 1,381 / 1,383 (99.8 %) | **1,382 / 1,383 (99.9 %)** |
@@ -58,9 +63,15 @@ Key points:
   `min_confidence=0.50` (score 0.5967) along with 3 extra boxes (`face_0115`
   0.5322, `face_1030` 0.5864, plus another hard-case extra), so the production
   floor stays 0.60 (see [`data/improvements/threshold_check.json`](data/improvements/threshold_check.json)).
-- The new Immich-inspired core/minFaces grouper assigns all 1,382 detected
+- The core/minFaces grouper with bounded refinement assigns all 1,382 detected
   main faces correctly across all 475 identities: 0 splits, 0 ungrouped faces,
-  0 mixed clusters, pairwise precision/recall/F1 1.000.
+  0 mixed clusters, pairwise precision/recall/F1 1.000 (unchanged from 1.7.0).
+- On the combined 3,109-image original+extension library, package 1.8.0 raises
+  intact identities from 770 to **771 of 799** (F1 0.980578 → **0.980895**; 43
+  ungrouped faces, 6 mixed clusters / 55 faces) and the extension from 683 to
+  **684 of 712** intact (F1 0.980769 → **0.981321**, 43 ungrouped faces, 0
+  splits, 4 mixed clusters / 22 faces). Original stays at 475/475 intact and
+  F1 1.000.
 - Detection wall time on the original 1,383 images was 262.6 s with 6 workers ×
   2 threads (5.27 img/s; per-image mean 1.14 s, p50 1.08 s, p95 1.61 s) versus
   1,063.0 s with 4 workers × 2 threads for RetinaFace in the 1.5.1 run. Worker
@@ -74,9 +85,9 @@ Key points:
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | CelebA-ITW remaining | 502 / 407 | 502 (502 + 0) | 502 (100.0 %) | 407 / 407 (100.0 %) | 0 | 0 | 0 | 0 | **1.000 / 1.000 / 1.000** (old 1.000 / 0.908 / 0.952) | 0 (0) |
 | LFW subset | 544 / 185 | 546 (544 + 2) | 542 (99.6 %) | 184 / 185 (99.5 %) | 0 | 0 | 1 | 0 | **1.000 / 0.999 / 0.999** (old 1.000 / 0.958 / 0.979) | 0 (0) |
-| CASIA aligned | 400 / 100 | 401 (400 + 1) | 361 (90.2 %) | 74 / 100 (74.0 %) | 16 | 0 | 10 | 0 | **1.000 / 0.903 / 0.949** (old 1.000 / 0.743 / 0.852) | 0 (0) |
+| CASIA aligned | 400 / 100 | 401 (400 + 1) | 362 (90.5 %) | 75 / 100 (75.0 %) | 15 | 0 | 10 | 0 | **1.000 / 0.908 / 0.952** (old 1.000 / 0.743 / 0.852) | 0 (0) |
 | CFP pose stress | 280 / 20 | 270 (269 + 1) | 266 (95.0 %) | 18 / 20 (90.0 %) | 2 | 0 | 0 | 0 | **1.000 / 0.977 / 0.989** (old 0.912 / 0.650 / 0.759) | 0 (0) |
-| **Combined extension** | **1,726 / 712** | **1,719 (1,715 + 4)** | **1,671 (96.8 %)** | **683 / 712 (95.9 %)** | **18** | **0** | **11** | **0** | **0.995 / 0.967 / 0.981** (old 0.985 / 0.856 / 0.916) | **4 (22)** |
+| **Combined extension** | **1,726 / 712** | **1,719 (1,715 + 4)** | **1,672 (97.5 %)** | **684 / 712 (96.1 %)** | **17** | **0** | **11** | **0** | **0.995 / 0.968 / 0.981** (old 0.985 / 0.856 / 0.916) | **4 (22)** |
 | Extended CelebA (original + remaining) | 1,885 / 494 | 1,889 (1,884 + 5) | 1,884 (99.9 %) | 494 / 494 (100.0 %) | 0 | 0 | 0 | 0 | **1.000 / 1.000 / 1.000** (old 1.000 / 0.936 / 0.967) | 0 (0) |
 
 Extension notes:
@@ -100,7 +111,12 @@ Extension notes:
   CASIA F1 from 0.852 to **0.949** (splits 6 → 0, all-noise 22 → 10), LFW F1
   from 0.979 to **0.999** (splits 7 → 0), CelebA-remaining from 0.952 to
   **1.000** (splits 4 → 0), and the combined extension from 0.916 to **0.981**
-  (splits 19 → 0, all-noise 29 → 11, ungrouped 89 → 44).
+  (splits 19 → 0, all-noise 29 → 11, ungrouped 89 → 43).
+- Compared with package 1.7.0, bounded core-attachment refinement leaves the
+  original benchmark unchanged and improves CASIA from 74 to **75 of 100**
+  intact identities (ungrouped 39 → 38, pairwise F1 0.949 → **0.952**),
+  extension F1 0.980769 → **0.981321** and combined F1 0.980578 → **0.980895**
+  (combined intact 770 → **771**, mixed clusters unchanged at 6 / 55 faces).
 - Compared with the earlier package 1.6.0 two-tier run, the Immich-inspired
   core/minFaces weak-edge semantics raise extension F1 from 0.955 to **0.981**,
   cut all-noise identities from 22 to 11 and splits from 1 to 0, and leave the
@@ -160,20 +176,23 @@ is 0 in [`data/improvements/wider.json`](data/improvements/wider.json).
 The offline grouping run combines original + extension detections (3,109 images,
 3,106 accepted detections, 3,101 eligible after the 3 % box filter):
 
-- **Batch grouping:** 0.397 s single-process CPU for 3,101 unit 512-d vectors
-  (0.056 s validation/neighbor prep + 0.316 s kNN/MST graph); 830 clusters
-  including 48 singletons; 6,278 mutual edges (5,839 strong ≥ 0.45, 439 weak
-  ≥ 0.36), 28 weak singleton attachments, 0 articulation bridges removed.
+- **Batch grouping:** 0.381 s wall (0.380 s package time) single-process CPU
+  for 3,101 unit 512-d vectors (0.044 s input/validation prep + 0.300 s
+  kNN/MST graph + 0.015 s bounded core-attachment refinement); final **829
+  clusters** (one singleton attached to a core, 0 splits), 6,278 mutual edges
+  (5,839 strong ≥ 0.45, 439 weak ≥ 0.36), 28 weak singleton attachments, 0
+  articulation bridges removed.
 - **Incremental holdout simulation:** 782 existing clusters, 15 % of faces
   (667) held out from clusters with ≥ 3 labelled faces (seed 42), existing
-  ungrouped labelled faces (44) offered as candidates, multi-vote `min_votes=2`,
-  threshold 0.45, weak threshold 0.36, `core_min_size=3`, margin 0.05. Result:
-  **652 / 667 attached to an existing cluster (97.8 % coverage) in 0.091 s**,
-  650 with the correct majority subject (**99.69 % assignment precision**), 2
-  attached to a different majority subject (both target pre-existing mixed
-  clusters), 7 more correct-subject attachments extended pre-existing mixed
-  clusters (existing clusters are preserved, never split or renamed), 15 stayed
-  ungrouped, 0 new groups created. This matches the bridge design in PR #24:
+  ungrouped labelled faces (43) offered as candidates, multi-vote `min_votes=2`,
+  threshold 0.45, weak threshold 0.36, `core_min_size=3`, margin 0.05. Result
+  with package 1.8.0 trust-aware prototypes: **651 / 667 attached to an
+  existing cluster (97.6 % coverage) in 0.094 s**, 649 with the correct
+  majority subject (**99.69 % assignment precision**), 2 attached to a
+  different majority subject (both target pre-existing mixed clusters), 7 more
+  correct-subject attachments extended pre-existing mixed clusters (existing
+  clusters are preserved, never split or renamed), 16 stayed ungrouped, 0 new
+  groups created. This matches the bridge design in PR #24:
   existing cluster IDs/titles stay untouched, new/ungrouped faces are only
   added by multi-vote + margin shortlist, and ungrouped faces are stored as
   ungrouped (`NULL`).
@@ -200,11 +219,11 @@ New committed artifacts (old 1.5.1 files above stay unchanged):
 - [`data/improvements/grouping_summary.json`](data/improvements/grouping_summary.json),
   [`incremental_holdout.json`](data/improvements/incremental_holdout.json) —
   grouping diagnostics and incremental simulation.
-- `charts/10_improvements_1_7.png` and `charts/11_improvements_incremental.png` —
+- `charts/10_improvements_1_8.png` and `charts/11_improvements_incremental.png` —
   new charts, regenerated by `charts/build_charts.py`.
 
 ```bash
-# full run (run inside the backend virtual environment with smart-face-recognition 1.7.0;
+# full run (run inside the backend virtual environment with smart-face-recognition 1.8.0;
 # raw vectors go only to /tmp cache, never to git)
 python3 docs/benchmarks/nextcloud_face_benchmark_2026/scripts/improvements_benchmark.py \
   --images-original /path/to/original/images \
@@ -216,7 +235,10 @@ python3 docs/benchmarks/nextcloud_face_benchmark_2026/charts/build_charts.py
 ```
 
 Limitations of this re-run: it is an offline CPU-only reproduction of the
-production filter with package 1.7.0 (no live database, Docker or GPU test);
+production filter with package 1.8.0; detection outputs and timings are reused
+from the cached 1.7.0 SCRFD run (detection and embedding code did not change),
+while grouping, evaluation and the incremental holdout were re-run with 1.8.0.
+No live database, Docker or GPU test was run;
 worker counts differ from the old detection timing; CASIA/CFP expected boxes are
 conservative against detector crop boxes; and no cross-dataset identity labels
 exist for CASIA/CFP/LFW/CelebA overlaps. The previous 1.5.1 production run and
@@ -230,7 +252,7 @@ its original artifacts remain the reference for the pre-improvement baseline.
 > 1.5.1 (RetinaFace only, threshold 0.37, old grouping) and the live extension
 > run. Their committed artifacts (`data/baseline_*.json`, old snapshots,
 > `data/extension/*`, `data/detection_filter_benchmark.json`) are unchanged and
-> remain reproducible as the historical baseline; new 1.7.0 results are above.
+> remain reproducible as the historical baseline; new 1.8.0 results are above.
 
 Local Nextcloud benchmark comparing the old Recognize PHP HDBSCAN grouping with
 the `smart-face-recognition` production integration (package 1.5.1, model

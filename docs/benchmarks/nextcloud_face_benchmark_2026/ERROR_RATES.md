@@ -5,26 +5,29 @@
 
 # Error rates: old PHP HDBSCAN vs smart-face-recognition
 
-## Package 1.7.0 re-run (SCRFD + Immich-inspired core/minFaces kNN) — 2026-12-21
+## Package 1.8.0 re-run (SCRFD + core/minFaces kNN + bounded refinement) — 2026-12-22
 
-Offline re-run of the production filter with `smart-face-recognition` 1.7.0
+Offline re-run of the production filter with `smart-face-recognition` 1.8.0
 (SCRFD primary, `min_confidence=0.60`, tiling/secondary off; grouping core
 threshold 0.45, weak-edge threshold 0.36, `core_min_size=3`, margin 0.05,
-Immich-inspired core/minFaces mutual kNN) on the 1,383-image original benchmark
-and the 1,726-image extension grouping benchmark. Artifacts:
-`data/improvements/`; full detail: [`README.md`](README.md#improved-pipeline-package-170-scrfd-immich-inspired-coreminfaces-mutual-knn--2026-12-21).
+bounded singleton-to-core attachment refinement `attach_tolerance=0.015` with
+an ambiguity guard) on the 1,383-image original benchmark and the 1,726-image
+extension grouping benchmark. Detection outputs and timings are the cached
+1.7.0 SCRFD results; grouping, evaluation and the incremental holdout were
+re-run with package 1.8.0. Artifacts: `data/improvements/`; full detail:
+[`README.md`](README.md).
 
-| Error question | Original 1.5.1 | Original 1.7.0 | Extension 1.5.1 | Extension 1.7.0 |
+| Error question | Original 1.5.1 | Original 1.8.0 | Extension 1.5.1 | Extension 1.8.0 |
 |---|---:|---:|---:|---:|
 | Wrongly merged pairs (1 − pairwise precision) | 0.000 % | **0.000 %** | 1.512 % | **0.521 %** |
 | Mixed clusters (faces) | 0 (0) | **0 (0)** | 4 (21) | **4 (22)** |
-| Faces without a group (ungrouped or undetected) | 3 / 1,383 (0.22 %) | **1 / 1,383 (0.07 %)** (0 ungrouped, 1 undetected) | 278 undetected + 82 ungrouped of 1,726 images | **11 undetected + 44 ungrouped of 1,715 detected main faces** |
-| Faces correctly assigned | 1,380 / 1,383 (99.78 %) | **1,382 / 1,383 (99.93 %)** | 1,366 / 1,448 detected (94.3 %) | **1,671 / 1,715 detected (97.4 %)** |
-| Identities fully correctly grouped | 465 / 475 (97.9 %) | **475 / 475 (100.0 %)** | 640 / 708 detected (90.4 %) | **683 / 712 detected (95.9 %)** |
+| Faces without a group (ungrouped or undetected) | 3 / 1,383 (0.22 %) | **1 / 1,383 (0.07 %)** (0 ungrouped, 1 undetected) | 278 undetected + 82 ungrouped of 1,726 images | **11 undetected + 43 ungrouped of 1,715 detected main faces** |
+| Faces correctly assigned | 1,380 / 1,383 (99.78 %) | **1,382 / 1,383 (99.93 %)** | 1,366 / 1,448 detected (94.3 %) | **1,672 / 1,715 detected (97.5 %)** |
+| Identities fully correctly grouped | 465 / 475 (97.9 %) | **475 / 475 (100.0 %)** | 640 / 708 detected (90.4 %) | **684 / 712 detected (96.1 %)** |
 | Identities all noise | 1 / 475 (0.2 %) | **0 / 475 (0.0 %)** | 29 / 708 detected (4.1 %) | **11 / 712 detected (1.5 %)** |
 | Identities split over more than one group | 9 / 475 (1.9 %) | **0 / 475 (0.0 %)** | 19 / 708 detected (2.7 %) | **0 / 712 detected (0.0 %)** |
-| Same-identity pairs lost (1 − recall) | 3.28 % | **0.00 %** | 14.40 % | **3.29 %** |
-| Pairwise F1 | 98.33 % | **100.00 %** | 91.59 % | **98.08 %** |
+| Same-identity pairs lost (1 − recall) | 3.28 % | **0.00 %** | 14.40 % | **3.18 %** |
+| Pairwise F1 | 98.33 % | **100.00 %** | 91.59 % | **98.13 %** |
 | Extra unlabelled detections | 23 offline / 25 live | **5** | 69 | **4** |
 | Images with any detection | 1,381 / 1,383 | **1,382 / 1,383** | 1,448 / 1,726 (83.9 %) | **1,715 / 1,726 (99.4 %)** |
 
@@ -45,18 +48,24 @@ Important:
   within-dataset mixed cluster remains in CASIA, CFP, LFW or CelebA-remaining;
   the strict evaluator must count cross-dataset links as mixed because no
   cross-dataset identity labels exist.
-- Grouping (package 1.7.0): the Immich-inspired weak-edge threshold (0.36) with
-  functional `core_min_size=3` cuts ungrouped main faces from 89 to 44,
-  all-noise identities from 22 to 11 and splits from 1 to 0 while extension
-  pairwise recall rises from 0.918 to 0.967 (F1 0.955 → 0.981). Per-dataset
-  F1: CASIA 0.882 → 0.949, CFP 0.964 → 0.989, LFW 0.997 → 0.999, CelebA 1.000.
+- Grouping (package 1.8.0): bounded singleton-to-core attachment refinement
+  (default attach tolerance 0.015, strongest-neighbour ambiguity guard)
+  improves CASIA from 74 to 75 of 100 intact identities (ungrouped 39 → 38,
+  pairwise F1 0.949 → 0.952) and the combined extension from 683 to 684 of 712
+  intact (ungrouped 44 → 43, pairwise F1 0.980769 → 0.981321, splits 0, all-noise
+  11, mixed clusters 4 / 22 faces unchanged). Combined original+extension rises
+  from 770 to 771 of 799 intact identities (F1 0.980578 → 0.980895, mixed
+  6 / 55 faces unchanged). Original stays 475/475 intact, F1 1.000. The 1.7.0
+  weak-edge core/minFaces semantics still account for most of the gain versus
+  1.5.1/1.6.0: ungrouped main faces fell from 89 to 44 (now 43), all-noise
+  identities from 22 to 11 and splits from 1 to 0.
 - Detection: expected-box IoU misses in CASIA/CFP are box-definition artefacts
   (nominal aligned/fiducial boxes are tighter than SCRFD crop boxes); images
   with any detection are the primary detection coverage metric and rise to
   400/400 (CASIA) and 269/280 (CFP, old 63/280). WIDER precision rises from
   0.972 to 0.992 with false positives 8 → 2, but eligible recall drops from
   0.957 to 0.919 (small-face recall trade-off).
-- The 45-image non-face validation set was not re-run in this offline 1.7.0
+- The 45-image non-face validation set was not re-run in this offline 1.8.0
   benchmark; it belongs to the archived 1.5.1 configuration. Extra detections
   on the original benchmark fell from 23 to 5 and WIDER false positives from 8
   to 2, but a fresh non-face validation run is still useful before a live

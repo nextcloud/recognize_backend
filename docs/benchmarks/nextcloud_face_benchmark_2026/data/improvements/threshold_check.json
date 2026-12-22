@@ -21,7 +21,7 @@
   "extra_detections": 7,
   "rejection_reasons": {}
  },
- "at_050_wall_seconds": 1.603,
+ "at_050_wall_seconds": 5.14,
  "changes": [
   {
    "file": "face_0115.jpg",

@@ -4,7 +4,7 @@
 """Re-run the 2026 face benchmark with the improved package and integration.
 
 Runs the production detection/filter path
-(``lib/classifiers/smart_face.py``) with smart-face-recognition 1.7.0 (SCRFD
+(``lib/classifiers/smart_face.py``) with smart-face-recognition 1.8.0 (SCRFD
 primary detector, ``maximum_accuracy`` profile, ``min_confidence=0.60``,
 tiling/secondary detectors disabled) over:
 
@@ -15,11 +15,12 @@ tiling/secondary detectors disabled) over:
 
 Then groups all 3,109 grouping images together with the package's
 Immich-inspired core/minFaces mutual-kNN grouper (core threshold 0.45, weak-edge
-threshold 0.36, core_min_size 3, margin 0.05, k=20) and evaluates the
+threshold 0.36, core_min_size 3, margin 0.05, k=20, bounded core-attachment
+refinement with attach_tolerance 0.015) and evaluates the
 original benchmark, the extension benchmark, each extension dataset and the
 combined library. It also runs an incremental holdout simulation with
 ``assign_new_faces_incremental`` (multi-vote, title/id-preserving bridge
-behaviour).
+behaviour, trust-aware prototypes).
 
 Only aggregate JSON/CSV artifacts (anonymized file names, boxes, scores and
 cluster IDs) are written. Vectors are kept in a local cache outside the
@@ -74,6 +75,7 @@ GROUPING_CONFIG = {
     "min_cluster_size": 2,
     "min_detection_size": 0.03,
     "k_neighbors": 20,
+    "attach_tolerance": 0.015,
 }
 
 
@@ -178,6 +180,7 @@ def _group_combined(records):
         include_proposals=False,
         k_neighbors=GROUPING_CONFIG["k_neighbors"],
         weak_threshold=GROUPING_CONFIG["weak_threshold"],
+        attach_tolerance=GROUPING_CONFIG["attach_tolerance"],
     )
     result["grouping_seconds_wall"] = round(time.perf_counter() - started, 4)
     return result, face_ids, embeddings
@@ -388,6 +391,7 @@ def _incremental_holdout(combined_records, combined_rows, original_files, extens
             "threshold": GROUPING_CONFIG["threshold"],
             "weak_threshold": GROUPING_CONFIG["weak_threshold"],
             "margin": GROUPING_CONFIG["margin"],
+            "attach_tolerance": GROUPING_CONFIG["attach_tolerance"],
             "min_votes": 2,
             "core_min_size": GROUPING_CONFIG["core_min_size"],
             "k_neighbors": GROUPING_CONFIG["k_neighbors"],
@@ -498,7 +502,8 @@ def main(argv=None):
     }
 
     cache_payload = None
-    if args.cache_in and args.cache_in.is_file():
+    used_detection_cache = bool(args.cache_in and args.cache_in.is_file())
+    if used_detection_cache:
         with args.cache_in.open("rb") as handle:
             cache_payload = pickle.load(handle)
         print(f"[cache] loaded {args.cache_in}", file=sys.stderr, flush=True)
@@ -580,7 +585,7 @@ def main(argv=None):
     _write_json(out_dir / "wider.json", wider_report)
 
     detection_filter_report = {
-        "benchmark": "nextcloud-face-grouping-2026 improvements (smart-face-recognition 1.7.0, Immich-inspired core/minFaces kNN)",
+        "benchmark": "nextcloud-face-grouping-2026 improvements (smart-face-recognition 1.8.0, core/minFaces kNN + bounded refinement)",
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "config": config,
         "detection": original_detection,
@@ -720,6 +725,7 @@ def main(argv=None):
             "weak_threshold": GROUPING_CONFIG["weak_threshold"],
             "margin": GROUPING_CONFIG["margin"],
             "core_min_size": GROUPING_CONFIG["core_min_size"],
+            "attach_tolerance": GROUPING_CONFIG["attach_tolerance"],
             "min_cluster_size": GROUPING_CONFIG["min_cluster_size"],
             "min_detection_size": GROUPING_CONFIG["min_detection_size"],
         },
@@ -794,6 +800,7 @@ def main(argv=None):
     run_summary = {
         "benchmark": "nextcloud_face_benchmark_2026 improvements re-run",
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "detection_cache_used": used_detection_cache,
         "config": config,
         "timing": timings,
         "inputs": {

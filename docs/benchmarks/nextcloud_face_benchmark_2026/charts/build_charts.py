@@ -1001,8 +1001,8 @@ def build_improvements_grouping() -> None:
     fig = plt.figure(figsize=(15, 9.4), facecolor=BG)
     header(
         fig,
-        "After improvements: package 1.7.0 · SCRFD · Immich-inspired core/minFaces kNN",
-        "Offline re-run of the production filter · 1,383 original + 1,726 extension grouping images + 80 WIDER images · 2026-12-21",
+        "After improvements: package 1.8.0 · SCRFD · core/minFaces kNN + bounded refinement",
+        "Offline re-run of the production filter · 1,383 original + 1,726 extension grouping images + 80 WIDER images · 2026-12-22",
         title_size=21,
     )
     cards = [
@@ -1036,8 +1036,8 @@ def build_improvements_grouping() -> None:
     for idx, card in enumerate(cards):
         kpi_card(fig, 0.045 + idx * (width + gap), width, *card)
 
-    fig.text(0.045, 0.695, "1) Original benchmark: old 1.5.1 vs new 1.7.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
-    fig.text(0.57, 0.695, "2) Pairwise F1 per dataset: old 1.5.1 vs new 1.7.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.045, 0.695, "1) Original benchmark: old 1.5.1 vs new 1.8.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
+    fig.text(0.57, 0.695, "2) Pairwise F1 per dataset: old 1.5.1 vs new 1.8.0", fontsize=13.5, fontweight="bold", color=INK, va="top")
 
     ax = fig.add_axes([0.17, 0.15, 0.36, 0.43])
     style_axis(ax)
@@ -1051,7 +1051,7 @@ def build_improvements_grouping() -> None:
     for idx, (label, old_value, new_value) in enumerate(metrics):
         ypos = len(metrics) - 1 - idx
         ax.barh(ypos + 0.18, pct(old_value), height=bar_h, color=OLD, label="Package 1.5.1 / RetinaFace" if idx == 0 else None)
-        ax.barh(ypos - 0.18, pct(new_value), height=bar_h, color=NEW, label="Package 1.7.0 / SCRFD + core/minFaces kNN" if idx == 0 else None)
+        ax.barh(ypos - 0.18, pct(new_value), height=bar_h, color=NEW, label="Package 1.8.0 / SCRFD + bounded refinement" if idx == 0 else None)
         ax.text(pct(old_value) + 1.3, ypos + 0.18, f"{pct(old_value):.1f}%", va="center", fontsize=8.0, color=INK)
         ax.text(pct(new_value) + 1.3, ypos - 0.18, f"{pct(new_value):.1f}%", va="center", fontsize=8.0, color=INK, fontweight="bold")
     ax.set_yticks(range(len(metrics))[::-1])
@@ -1078,7 +1078,7 @@ def build_improvements_grouping() -> None:
     new_f1 = [pct(d[2]["pairwise_f1"]) for d in datasets]
     h = 0.33
     ax2.barh(ypositions + h / 2, old_f1, height=h, color=OLD, label="Old 1.5.1")
-    ax2.barh(ypositions - h / 2, new_f1, height=h, color=NEW, label="New 1.7.0")
+    ax2.barh(ypositions - h / 2, new_f1, height=h, color=NEW, label="New 1.8.0")
     for y, o, n in zip(ypositions, old_f1, new_f1):
         ax2.text(o + 1.2, y + h / 2, f"{o:.1f}%", va="center", fontsize=7.8, color=INK)
         ax2.text(n + 1.2, y - h / 2, f"{n:.1f}%", va="center", fontsize=7.8, color=INK, fontweight="bold")
@@ -1106,7 +1106,7 @@ def build_improvements_grouping() -> None:
         linespacing=1.4,
     )
     footer(fig, "Source: data/baseline_smartface_package.json, data/extension/*.json and data/improvements/*.json")
-    fig.savefig(OUT / "10_improvements_1_7.png", dpi=160, facecolor=BG)
+    fig.savefig(OUT / "10_improvements_1_8.png", dpi=160, facecolor=BG)
     plt.close(fig)
 
 
@@ -1122,8 +1122,8 @@ def build_improvements_efficiency() -> None:
     fig = plt.figure(figsize=(15, 8.8), facecolor=BG)
     header(
         fig,
-        "Efficiency and incremental assignment (package 1.7.0)",
-        "Batch grouping, multi-vote incremental holdout simulation and detection coverage · smart-face-recognition 1.7.0 / SCRFD",
+        "Efficiency and incremental assignment (package 1.8.0)",
+        "Batch grouping, multi-vote incremental holdout simulation and detection coverage · smart-face-recognition 1.8.0 / SCRFD",
     )
     cards = [
         (
@@ -1148,7 +1148,7 @@ def build_improvements_efficiency() -> None:
             "Extension image coverage",
             "83.9%",
             "99.4%",
-            "1.5.1 → 1.7.0 · 1,715 / 1,726 images (old 1,448)",
+            "1.5.1 → 1.8.0 · 1,715 / 1,726 images (old 1,448)",
         ),
     ]
     gap = 0.018
@@ -1198,7 +1198,7 @@ def build_improvements_efficiency() -> None:
     x = np.arange(len(labels))
     width_bar = 0.34
     ax2.bar(x - width_bar / 2, old_rates, width=width_bar, color=OLD, label="Old 1.5.1 / RetinaFace")
-    ax2.bar(x + width_bar / 2, new_rates, width=width_bar, color=NEW, label="New 1.7.0 / SCRFD")
+    ax2.bar(x + width_bar / 2, new_rates, width=width_bar, color=NEW, label="New 1.8.0 / SCRFD")
     def _fmt_rate(value):
         return f"{value:.0f}%" if abs(value - round(value)) < 0.05 else f"{value:.1f}%"
 

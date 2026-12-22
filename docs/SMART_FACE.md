@@ -115,6 +115,20 @@ The service is configured in code (not only via `settings.json`):
 * filter in `smart_face.py`: allowed backends `scrfd`/`retinaface`, confidence
   `>= 0.6`, at least one landmark inside the image, valid box and embedding
 
+## Image decoding
+
+`smart_face.py` decodes each downloaded image in the loader thread before
+inference (`Processor.load`), so decoding overlaps with downloads and task
+inference. JPEG images use reduced DCT draft decoding, the EXIF orientation is
+applied, and the longest side is capped at `SMARTFACE_DECODE_SIZE` pixels
+(default 1600; `0` keeps the full resolution). Since the detector resizes its
+input to 640 px and the embedding crop is 112 px, TaskProcessing coordinates
+stay normalised fractions of the decoded image. On 12 local high-resolution
+benchmark photos (up to 3744 x 5616), the old full-resolution path took up to
+1.7 s per image (decode + detect + embed) versus 0.17-0.20 s with the 1600 px
+cap; the face count was identical and the largest offset of a normalised box
+was 0.0034.
+
 ## False-positive protection
 
 The first integration used the package default detector chain (RetinaFace,
@@ -256,6 +270,8 @@ SMARTFACE_GROUPING_REMATCH_INTERVAL=86400
 SMARTFACE_GROUPING_MIN_CLUSTER_SIZE=2
 SMARTFACE_GROUPING_CACHE_SAVE_INTERVAL=60
 SMARTFACE_GROUPING_FULL_REGROUP_LIMIT=50000
+# optional: cap the longest decoded image side for face detection (0 = full)
+# SMARTFACE_DECODE_SIZE=1600
 # optional: force a specific cache directory or SCRFD model file
 # SMARTFACE_GROUPING_CACHE_DIR=~/.local/share/recognize_backend/smart_face/grouping_cache
 # FACE_SCRFD_MODEL_PATH=/path/to/det_10g.onnx

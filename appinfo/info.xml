@@ -156,6 +156,11 @@ Learn more about the Nextcloud Ethical AI Rating [in our blog](https://nextcloud
 				<description>Number of downloaded images buffered for a smart-face-recognition face task. Default: 4</description>
 			</variable>
 			<variable>
+				<name>SMARTFACE_DECODE_SIZE</name>
+				<display-name>Face image decode size</display-name>
+				<description>Longest image side in pixels before face detection; larger photos are downscaled with JPEG draft decoding in the download thread. 0 keeps the full resolution. Default: 1600</description>
+			</variable>
+			<variable>
 				<name>RECOGNIZE_BATCH_SIZE</name>
 				<display-name>Inference batch size</display-name>
 				<description>Overrides the inference batch size of all classifiers. Default: derived from free VRAM on GPU, 1 on CPU</description>

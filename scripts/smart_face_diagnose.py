@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        data = args.image.read_bytes()
+        size = args.image.stat().st_size
     except OSError as exc:
         print(f"error: cannot read {args.image}: {exc}", file=sys.stderr)
         return 2
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: cannot load smart-face-recognition: {exc}", file=sys.stderr)
         return 2
 
-    if len(data) > smart_face.MAX_IMAGE_BYTES:
+    if size > smart_face.MAX_IMAGE_BYTES:
         print(
             f"error: image exceeds the {smart_face.MAX_IMAGE_BYTES} byte limit",
             file=sys.stderr,
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        report = smart_face.diagnose_image_bytes(data)
+        report = smart_face.diagnose_image_file(args.image)
     except Exception as exc:  # noqa: BLE001 - CLI should show the failure clearly
         print(f"error: diagnostics failed: {exc}", file=sys.stderr)
         return 1

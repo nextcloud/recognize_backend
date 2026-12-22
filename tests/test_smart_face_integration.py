@@ -257,6 +257,7 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
     assert report["accepted_count"] == 1
     assert report["config"]["min_confidence"] == smart_face.MIN_SCORE
     assert report["config"]["detector_backend"] == "scrfd"
+    assert report["config"]["decode_size"] == smart_face.DECODE_SIZE
     reasons = [face["reason"] for face in report["faces"]]
     assert reasons == [
         "accepted",
@@ -309,3 +310,85 @@ def test_infer_isolates_failures_and_keeps_order(monkeypatch):
 
 def test_load_missing_file_returns_none(tmp_path):
     assert smart_face._load(str(tmp_path / "missing.jpg")) is None
+
+
+def test_decode_image_bytes_downscales_to_limit():
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (200, 100), (255, 0, 0)).save(buffer, format="PNG")
+
+    decoded = smart_face._decode_image_bytes(buffer.getvalue(), max_side=64)
+
+    assert decoded is not None
+    assert max(decoded.shape[:2]) == 64
+    assert decoded.shape[2] == 3
+    assert decoded[..., 0].mean() > 200
+
+
+def test_decode_image_bytes_applies_exif_orientation():
+    import io
+
+    from PIL import Image
+
+    image = Image.new("RGB", (80, 40), "white")
+    exif = Image.Exif()
+    exif[274] = 6
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", exif=exif)
+
+    decoded = smart_face._decode_image_bytes(buffer.getvalue(), max_side=0)
+
+    assert decoded is not None
+    # Orientation 6 rotates the 80x40 stored image to 40x80.
+    assert decoded.shape == (80, 40, 3)
+
+
+def test_decode_image_bytes_rejects_oversized_and_invalid(monkeypatch):
+    monkeypatch.setattr(smart_face, "MAX_IMAGE_BYTES", 3)
+    assert smart_face._decode_image_bytes(b"1234") is None
+    monkeypatch.setattr(smart_face, "MAX_IMAGE_BYTES", 100 * 1024 * 1024)
+    assert smart_face._decode_image_bytes(b"not an image") is None
+
+
+def test_load_decodes_image_file_with_cap(tmp_path, monkeypatch):
+    import numpy as np
+    from PIL import Image
+
+    path = tmp_path / "photo.png"
+    Image.new("RGB", (120, 80), (0, 0, 255)).save(path)
+    monkeypatch.setattr(smart_face, "DECODE_SIZE", 60)
+
+    decoded = smart_face._load(str(path))
+
+    assert isinstance(decoded, np.ndarray)
+    assert decoded.shape == (40, 60, 3)
+
+
+def test_detect_image_array_uses_decoded_array(monkeypatch):
+    import numpy as np
+
+    service = _use_service(monkeypatch, {"width": 10, "height": 10, "faces": []})
+    image = np.zeros((10, 10, 3), dtype=np.uint8)
+
+    assert smart_face.detect_image_array(image) == ""
+    assert len(service.calls) == 1
+    assert service.calls[0][0] is image
+    assert service.calls[0][1] is True
+
+
+def test_infer_array_isolates_failures_and_keeps_order(monkeypatch):
+    import numpy as np
+
+    def fake_detect(image) -> str:
+        if isinstance(image, np.ndarray) and image.shape == (2, 2, 3):
+            return '{"x":0.2}'
+        raise RuntimeError("broken image")
+
+    monkeypatch.setattr(smart_face, "detect_image_array", fake_detect)
+
+    ok = np.zeros((2, 2, 3), dtype=np.uint8)
+    broken = np.zeros((3, 3, 3), dtype=np.uint8)
+    assert smart_face._infer([ok, broken, None]) == ['{"x":0.2}', "", ""]

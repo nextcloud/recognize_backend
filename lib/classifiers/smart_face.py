@@ -5,8 +5,10 @@
 The production face task uses the PyPI package ``smart-face-recognition``
 (``FaceService`` + ``Buffalo_L`` embeddings instead of the former
 InsightFace-only pipeline).  Each input image is downloaded to a temporary
-file by the task loop and loaded as bytes here; detection and embedding
-extraction run through the package's ``detect_faces_detailed`` method.
+file by the task loop, decoded in the loader thread (EXIF orientation, JPEG
+draft decoding, longest side capped by ``SMARTFACE_DECODE_SIZE``) and passed
+as an RGB array; detection and embedding extraction run through the package's
+``detect_faces_detailed`` method.
 
 The preferred detector is SCRFD (``det_10g.onnx`` from the Buffalo_L pack),
 which is already installed in the package's model cache.  When the optional
@@ -24,6 +26,7 @@ per line with normalised ``x``/``y``/``width``/``height`` fractions in
 """
 from __future__ import annotations
 
+import io
 import json
 import logging
 import math
@@ -53,8 +56,23 @@ ALLOWED_DETECTOR_BACKENDS = frozenset(
     {PACKAGE_DETECTOR_BACKEND, PACKAGE_FALLBACK_DETECTOR_BACKEND}
 )
 MAX_IMAGE_BYTES = 100 * 1024 * 1024
+DEFAULT_DECODE_SIZE = 1600
 
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
+
+
+def _decode_size_from_env() -> int:
+    raw = os.environ.get("SMARTFACE_DECODE_SIZE", "").strip()
+    if not raw:
+        return DEFAULT_DECODE_SIZE
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        LOGGER.warning("Ignoring invalid SMARTFACE_DECODE_SIZE=%r", raw)
+        return DEFAULT_DECODE_SIZE
+
+
+DECODE_SIZE = _decode_size_from_env()
 
 _SERVICE = None
 _SERVICE_LOCK = threading.Lock()
@@ -331,28 +349,85 @@ def _evaluate_result(result: object) -> dict | None:
     return {"width": width, "height": height, "accepted": accepted, "decisions": decisions}
 
 
-def detect_image_bytes(data: bytes) -> str:
-    """Run package detection + embeddings for one encoded image."""
-    service = _load_service()
-    result = service.detect_faces_detailed(data, include_embeddings=True)
+def _decode_image_bytes(data: bytes, max_side: int | None = None):
+    """Decode encoded image bytes to an RGB array, optionally downscaled.
+
+    Runs in the download/loader thread so decoding overlaps with downloads and
+    inference.  JPEG images use libjpeg draft decoding for large reductions,
+    EXIF orientation is applied and the longest side is capped at
+    ``max_side`` (default ``DECODE_SIZE``, ``0`` keeps full resolution).
+    """
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        return None
+    if len(data) > MAX_IMAGE_BYTES:
+        LOGGER.warning("Skipping face image larger than %d bytes", MAX_IMAGE_BYTES)
+        return None
+    limit = int(DECODE_SIZE if max_side is None else max_side)
+    try:
+        import numpy as np
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(bytes(data))) as pil:
+            width, height = pil.size
+            if limit > 0 and max(width, height) > limit:
+                scale = float(limit) / float(max(width, height))
+                if (pil.format or "") in ("JPEG", "MPO"):
+                    try:
+                        pil.draft(
+                            "RGB",
+                            (
+                                max(1, math.ceil(width * scale)),
+                                max(1, math.ceil(height * scale)),
+                            ),
+                        )
+                    except Exception:  # noqa: BLE001 - optional draft optimization
+                        pass
+            try:
+                orientation = pil.getexif().get(0x0112, 1)
+            except Exception:  # noqa: BLE001 - ignore malformed EXIF
+                orientation = 1
+            image = (
+                ImageOps.exif_transpose(pil)
+                if orientation not in (None, 1)
+                else pil
+            )
+            if image.mode != "RGB":
+                image = image.convert("RGB")
+            if limit > 0 and max(image.size) > limit:
+                image.thumbnail((limit, limit), Image.Resampling.LANCZOS)
+            return np.array(image, dtype=np.uint8)
+    except Exception as exc:  # noqa: BLE001 - one unreadable photo must not fail the task
+        LOGGER.warning("Could not decode downloaded face image: %s", exc)
+        return None
+
+
+def _format_detections(result: object) -> str:
     evaluation = _evaluate_result(result)
     if evaluation is None:
         return ""
-    lines = [
+    return "\n".join(
         json.dumps(item["output"], separators=(",", ":"))
         for item in evaluation["accepted"]
-    ]
-    return "\n".join(lines)
+    )
 
 
-def diagnose_image_bytes(data: bytes) -> dict:
-    """Return local, read-only detection diagnostics for one encoded image.
-
-    The report contains every raw candidate, its filtering reason and the
-    final normalised box.  Embedding vectors are never included.
-    """
+def detect_image_bytes(data: bytes) -> str:
+    """Run package detection + embeddings for one encoded image."""
     service = _load_service()
-    result = service.detect_faces_detailed(data, include_embeddings=True)
+    return _format_detections(
+        service.detect_faces_detailed(data, include_embeddings=True)
+    )
+
+
+def detect_image_array(image) -> str:
+    """Run package detection + embeddings for one decoded RGB array."""
+    service = _load_service()
+    return _format_detections(
+        service.detect_faces_detailed(image, include_embeddings=True)
+    )
+
+
+def _diagnostic_report(service, result: object) -> dict:
     evaluation = _evaluate_result(result)
     if evaluation is None:
         return {"error": "invalid_detection_result"}
@@ -365,30 +440,68 @@ def diagnose_image_bytes(data: bytes) -> dict:
             "min_confidence": MIN_SCORE,
             "secondary_mode": PACKAGE_SECONDARY_MODE,
             "tiling": PACKAGE_TILING,
+            "decode_size": DECODE_SIZE,
         },
         "accepted_count": len(evaluation["accepted"]),
         "faces": evaluation["decisions"],
     }
 
 
+def diagnose_image_bytes(data: bytes) -> dict:
+    """Return local, read-only detection diagnostics for one encoded image.
+
+    The report contains every raw candidate, its filtering reason and the
+    final normalised box.  Embedding vectors are never included.
+    """
+    service = _load_service()
+    result = service.detect_faces_detailed(data, include_embeddings=True)
+    return _diagnostic_report(service, result)
+
+
+def diagnose_image_array(image) -> dict:
+    """Return diagnostics for one decoded RGB array through the production path."""
+    service = _load_service()
+    result = service.detect_faces_detailed(image, include_embeddings=True)
+    return _diagnostic_report(service, result)
+
+
+def diagnose_image_file(path: str | Path) -> dict:
+    """Decode a local image with the production loader and return diagnostics."""
+    image = _load(str(path))
+    if image is None:
+        return {"error": "invalid_image"}
+    return diagnose_image_array(image)
+
+
 def _load(path: str):
-    """Read the downloaded image file into bytes (the file is removed afterwards)."""
+    """Read and decode a downloaded image in the loader thread."""
     try:
-        return Path(path).read_bytes()
+        if os.path.getsize(path) > MAX_IMAGE_BYTES:
+            LOGGER.warning(
+                "Skipping downloaded face image %s larger than %d bytes",
+                path,
+                MAX_IMAGE_BYTES,
+            )
+            return None
+        data = Path(path).read_bytes()
     except OSError as exc:
         LOGGER.warning("Could not read downloaded face image %s: %s", path, exc)
         return None
+    return _decode_image_bytes(data)
 
 
 def _infer(items: list) -> list[str]:
-    """Infer a batch of encoded images, isolating per-image failures."""
+    """Infer a batch of decoded images, isolating per-image failures."""
     results: list[str] = []
     for item in items:
         if item is None:
             results.append("")
             continue
         try:
-            results.append(detect_image_bytes(item))
+            if isinstance(item, (bytes, bytearray, memoryview)):
+                results.append(detect_image_bytes(bytes(item)))
+            else:
+                results.append(detect_image_array(item))
         except Exception as exc:  # noqa: BLE001 - one unreadable photo must not fail the task
             LOGGER.warning("smart-face-recognition failed on an image: %s", exc)
             results.append("")

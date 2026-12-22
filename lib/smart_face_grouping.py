@@ -59,7 +59,7 @@ from smart_face_config import configure_package_env, load_local_env, smart_face_
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
 _PREFIX_RE = re.compile(r"^[A-Za-z0-9_]+$")
 _MIN_DETECTION_SIZE_DEFAULT = 0.03
-_ALGORITHM_VERSION = "3"
+_ALGORITHM_VERSION = "4"
 _DEFAULT_DIMENSION = 512
 
 

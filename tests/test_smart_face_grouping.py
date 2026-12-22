@@ -202,6 +202,7 @@ def test_disabled_backend_filter_accepts_scrfd_and_retinaface(monkeypatch):
 
 def test_strategy_docs_threshold_consistency(grouper):
     # Guard against accidental regressions in the calibrated 1.6 defaults.
+    assert grouper.algorithm_version == "4"
     assert grouper.min_cluster_size == 2
     assert smart_face_config.PACKAGE_DETECTOR_BACKEND == "scrfd"
     assert smart_face_config.PACKAGE_FALLBACK_DETECTOR_BACKEND == "retinaface"

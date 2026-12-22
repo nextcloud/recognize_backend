@@ -7,11 +7,15 @@
 
 The production face task and the local face grouping path are built on the
 PyPI package [`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/)
-(version 1.7.0 or newer, MIT). Version 1.7.0 is required by
-`requirements.txt`: it adds the corrected SCRFD detector adapter, the
-Immich-inspired two-tier mutual-kNN grouping algorithm with core-point/minFaces
-gating, and the incremental multi-vote assignment / attach-only re-matching API
-used by the grouping bridge. The historical InsightFace pipeline in
+(version 1.8.0 or newer, MIT). Version 1.8.0 is required by
+`requirements.txt`: it adds bounded singleton-to-core attachment refinement
+(default `attach_tolerance=0.015` with an ambiguity guard), confidence tiers and
+uncertainty diagnostics for incremental assignment, and trust-aware prototype
+updates that bound unreviewed automatic assignments. It includes the 1.7.0
+corrected SCRFD detector adapter, the Immich-inspired two-tier mutual-kNN
+grouping algorithm with core-point/minFaces gating, and the incremental
+multi-vote assignment / attach-only re-matching API used by the grouping
+bridge. The historical InsightFace pipeline in
 `lib/classifiers/face.py` is kept only for the evaluation suite; it is no
 longer registered for production tasks.
 
@@ -42,7 +46,7 @@ The package requires Python `>=3.11,<3.13` (the local deployment uses Python
 3.12). In the local ExApp virtual environment:
 
 ```bash
-pip install "smart-face-recognition[service]>=1.7.0,<2" \
+pip install "smart-face-recognition[service]>=1.8.0,<2" \
   "opencv-python-headless>=4.11,<5" \
   "opencv-contrib-python-headless>=4.11,<5" \
   PyMySQL
@@ -54,12 +58,17 @@ Pins matter:
   startup. Both OpenCV distributions are pinned on the verified 4.x series;
   DeepFace also installs `opencv-contrib-python-headless`, so both are pinned
   below 5.
-* `smart-face-recognition` 1.7.0 adds the Immich-inspired `minFaces` /
-  `core_min_size` core-point rule, a weak-edge floor below the core threshold
-  (0.36 vs 0.45), and attach-only `assign_new_faces_incremental(create_groups=False)`
-  for periodic ungrouped re-matching. 1.6.0 added corrected SCRFD
-  decoding/preprocessing, adaptive 320 px input for small views, two-tier
-  mutual-kNN grouping with bridge removal and the incremental API.
+* `smart-face-recognition` 1.8.0 adds bounded singleton-to-core attachment
+  refinement (default attach tolerance 0.015 plus strongest-neighbour
+  ambiguity guard, no splits of multi-face clusters), confidence tiers and
+  uncertainty diagnostics, and trust-aware incremental prototypes
+  (manual/legacy weight 1.0, high auto 0.5, provisional 0.15). 1.7.0 added the
+  Immich-inspired `minFaces` / `core_min_size` core-point rule, a weak-edge
+  floor below the core threshold (0.36 vs 0.45), and attach-only
+  `assign_new_faces_incremental(create_groups=False)` for periodic ungrouped
+  re-matching. 1.6.0 added corrected SCRFD decoding/preprocessing, adaptive
+  320 px input for small views, two-tier mutual-kNN grouping with bridge
+  removal and the incremental API.
 * `PyMySQL` is used only by the local grouping bridge to read and write the
   Nextcloud MariaDB tables.
 
@@ -94,6 +103,9 @@ The service is configured in code (not only via `settings.json`):
   +0.02 profile offset on the 0.43 Buffalo_L registry threshold, weak edge
   threshold 0.36 via the default 0.09 weak margin, ambiguity margin 0.05,
   `core_min_size=3`)
+* grouping refinement: package 1.8.0 bounded core attachment (default
+  `attach_tolerance=0.015` with strongest-neighbour ambiguity guard; the bridge
+  uses the package defaults)
 * detector backend: `scrfd` primary, `retinaface` fallback when SCRFD is
   unavailable; `secondary_mode="off"` and `min_confidence=0.6` via
   `FaceService.configure_detection(...)`
@@ -177,6 +189,12 @@ of thousands of detections:
      `SMARTFACE_GROUPING_WEAK_MARGIN`, default 0.09 below the core threshold),
      core-point gate `core_min_size=3` for weak singleton attachments (exclusive
      2-photo pairs stay valid) and articulation bridge removal
+   * the package 1.8.0 bounded core-attachment refinement (`attach_tolerance`
+     0.015 with strongest-neighbour ambiguity guard) runs for the remaining
+     unmatched faces and full reconciles; multi-face clusters are never split
+   * unreviewed automatic assignments use lower prototype trust (high tier
+     0.5, provisional 0.15, manual/legacy 1.0) and decisions carry confidence
+     tiers/uncertainty diagnostics (ranking only, not calibrated probabilities)
 4. **Preserves user work.** Existing cluster IDs are never deleted or
    recreated during normal polling. New groups insert new cluster rows;
    changed detections are updated; groups of size `< 2`
@@ -192,8 +210,9 @@ of thousands of detections:
    attach-only (multi-vote + margin, `create_groups=False`), never creates new
    clusters or renames anything, and preserves cluster IDs.
 6. **Full title-preserving reconcile.** On the first start of algorithm
-   version 3, users with at most `SMARTFACE_GROUPING_FULL_REGROUP_LIMIT`
-   detections (default 50000) are regrouped once automatically. Larger
+   version 4, users with at most `SMARTFACE_GROUPING_FULL_REGROUP_LIMIT`
+   detections (default 50000) are regrouped once automatically with the
+   package 1.8.0 bounded refinement. Larger
    libraries log a warning and can be reconciled explicitly:
 
    ```bash
@@ -316,10 +335,11 @@ once the Recognize integration with `clusterFaces.provider` is deployed.
    threshold settings. The bridge logs each processed batch and reconcile
    summary.
 
-Benchmark reference (local 3,109-image original+extension run, package 1.7.0):
+Benchmark reference (local 3,109-image original+extension run, package 1.8.0):
 Original set pairwise precision/recall/F1 1.000 with 475 of 475 identities
-intact, 0 splits and 0 mixed clusters; Extension set precision 0.9948 / recall
-0.9671 / F1 0.9808 with 683 of 712 identities intact, 0 splits, 11 all-noise
+intact, 0 splits and 0 mixed clusters; Extension set precision 0.994786 / recall
+0.968216 / F1 0.981321 with 684 of 712 identities intact, 0 splits, 11 all-noise
 identities and 4 mixed clusters (22 faces, cross-dataset same-public-person
-overlaps). Grouping 3,101 eligible detections takes about 0.4 s on CPU. Full
+overlaps); combined original+extension 771 of 799 identities intact, F1
+0.980895. Grouping 3,101 eligible detections takes about 0.4 s on CPU. Full
 results are in the companion benchmark branch artifacts (`data/improvements/`).

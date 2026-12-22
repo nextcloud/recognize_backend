@@ -233,7 +233,7 @@ def test_rejects_faces_with_all_landmarks_outside_the_image(monkeypatch):
     outside_left = _face(landmarks=[(-60.0, 671.0), (-31.0, 675.0), (-59.0, 741.0), (-28.0, 784.0), (-9.0, 786.0)])
     outside_right = _face(landmarks=[(801.0, 10.0), (900.0, 10.0), (820.0, 20.0), (850.0, 30.0), (860.0, 40.0)])
     border_visible = _face(landmarks=[(0.0, 0.0), (-20.0, 10.0), (-10.0, 10.0), (-5.0, 20.0), (-2.0, 21.0)])
-    visible = _face(landmarks=[(-5.0, 10.0), (15.0, 10.0), (10.0, 30.0), (5.0, 45.0), (15.0, 45.0)])
+    visible = _face(landmarks=[(30.0, 45.0), (60.0, 45.0), (45.0, 65.0), (35.0, 85.0), (60.0, 85.0)])
     invalid_points = _face(landmarks=[("bad", 1.0), (None, 2.0)])
     empty_landmarks = _face(landmarks=[])
     _use_service(
@@ -260,12 +260,16 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
     )
     valid["quality_score"] = 0.9
     valid["quality_flags"] = ["blurry"]
+    bad_geometry = _face(
+        landmarks=[(30.0, 90.0), (60.0, 90.0), (45.0, 65.0), (30.0, 40.0), (60.0, 40.0)]
+    )
     faces = [
         valid,
         _face(backend="mtcnn"),
         _face(score=smart_face.MIN_SCORE - 0.01),
         _face(landmarks=[(-60.0, 671.0), (-31.0, 675.0), (-59.0, 741.0)]),
         _face(box={"left": 0, "top": 0, "right": 0, "bottom": 10}),
+        bad_geometry,
         _face(embedding=[]),
         "not-a-dict",
     ]
@@ -277,6 +281,7 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
     assert report["image"] == {"width": 800.0, "height": 600.0}
     assert report["accepted_count"] == 1
     assert report["config"]["min_confidence"] == smart_face.MIN_SCORE
+    assert smart_face.MIN_SCORE >= 0.65
     assert report["config"]["detector_backend"] == "scrfd"
     assert report["config"]["decode_size"] == smart_face.DECODE_SIZE
     reasons = [face["reason"] for face in report["faces"]]
@@ -286,6 +291,7 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
         "invalid_or_low_confidence",
         "all_landmarks_outside_image",
         "degenerate_box_after_clipping",
+        "implausible_face_geometry",
         "invalid_embedding",
         "malformed_face_entry",
     ]

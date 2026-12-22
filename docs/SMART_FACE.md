@@ -7,15 +7,17 @@
 
 The production face task and the local face grouping path are built on the
 PyPI package [`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/)
-(version 1.8.0 or newer, MIT). Version 1.8.0 is required by
-`requirements.txt`: it adds bounded singleton-to-core attachment refinement
-(default `attach_tolerance=0.015` with an ambiguity guard), confidence tiers and
-uncertainty diagnostics for incremental assignment, and trust-aware prototype
-updates that bound unreviewed automatic assignments. It includes the 1.7.0
-corrected SCRFD detector adapter, the Immich-inspired two-tier mutual-kNN
-grouping algorithm with core-point/minFaces gating, and the incremental
-multi-vote assignment / attach-only re-matching API used by the grouping
-bridge. The historical InsightFace pipeline in
+(version 1.9.0 or newer, MIT). Version 1.9.0 is required by
+`requirements.txt`: it adds precision-first detection defaults (confidence
+0.65, larger minimum face sizes, SCRFD preferred with RetinaFace fallback) and
+a five-point landmark geometry guard. It includes the 1.8.0 bounded
+singleton-to-core attachment refinement (default `attach_tolerance=0.015` with
+an ambiguity guard), confidence tiers and uncertainty diagnostics for
+incremental assignment, trust-aware prototype updates, the 1.7.0 corrected
+SCRFD detector adapter, the Immich-inspired two-tier mutual-kNN grouping
+algorithm with core-point/minFaces gating, and the incremental multi-vote
+assignment / attach-only re-matching API used by the grouping bridge. The
+historical InsightFace pipeline in
 `lib/classifiers/face.py` is kept only for the evaluation suite; it is no
 longer registered for production tasks.
 
@@ -34,10 +36,11 @@ per line with normalised fractions `x`, `y`, `width`, `height`, detector
 Recognize stores the detections in `oc_recognize_face_detections` exactly as
 before.
 
-Every package detection is filtered by detector backend and confidence:
-only `detector_backend` in `{"scrfd", "retinaface"}` with
-`detection_confidence >= 0.6`, at least one predicted landmark inside the
-image, a non-degenerate box and a usable embedding become Recognize
+Every package detection is filtered by detector backend, confidence and
+geometry: only `detector_backend` in `{"scrfd", "retinaface"}` with
+`detection_confidence >= 0.65`, at least one predicted landmark inside the
+image, plausible five-point face geometry (when all five landmarks are inside
+the image), a non-degenerate box and a usable embedding become Recognize
 detections. Boxes are clamped to the decoded image before normalisation.
 
 ## Installation
@@ -46,7 +49,7 @@ The package requires Python `>=3.11,<3.13` (the local deployment uses Python
 3.12). In the local ExApp virtual environment:
 
 ```bash
-pip install "smart-face-recognition[service]>=1.8.0,<2" \
+pip install "smart-face-recognition[service]>=1.9.0,<2" \
   "opencv-python-headless>=4.11,<5" \
   "opencv-contrib-python-headless>=4.11,<5" \
   PyMySQL
@@ -107,15 +110,15 @@ The service is configured in code (not only via `settings.json`):
   `attach_tolerance=0.015` with strongest-neighbour ambiguity guard; the bridge
   uses the package defaults)
 * detector backend: `scrfd` primary, `retinaface` fallback when SCRFD is
-  unavailable; `secondary_mode="off"` and `min_confidence=0.6` via
+  unavailable; `secondary_mode="off"` and `min_confidence=0.65` via
   `FaceService.configure_detection(...)`
 * `tiling="off"` via `FaceService.configure_detection(...)` (tiling returned
   duplicate tile-clipped boxes and made detection 8-35x slower on large
   photos)
 * filter in `smart_face.py`: allowed backends `scrfd`/`retinaface`, confidence
-  `>= 0.6`, at least one landmark inside the image, valid box and embedding,
-  and normalised box width and height at least `SMARTFACE_MIN_FACE_SIZE`
-  (default 0.03).  The minimum-size filter rejects tiny logo/watermark and
+  `>= 0.65`, at least one landmark inside the image, plausible five-point
+  geometry, valid box and embedding, and normalised box width and height at
+  least `SMARTFACE_MIN_FACE_SIZE` (default 0.03).  The minimum-size filter rejects tiny logo/watermark and
   icon boxes at ingestion; those detections were already ignored by the
   grouping bridge (`MIN_DETECTION_SIZE = 0.03`), so they no longer reach the
   UI or the database either.
@@ -143,8 +146,11 @@ icons, screenshots, document pages) this produced 9 false boxes on 3 images.
 The package 1.5.x fix and the integration filter reject those fallbacks; the
 benchmark audit of 1,383 images found 25 extra RetinaFace detections, of which
 5 were non-face regions (landmark filter rejects 2, logo/watermark boxes and
-an ear/hair candidate remain). With the 0.6 floor the original benchmark
-still detects 1,381 of 1,383 main faces (99.9 %).
+an ear/hair candidate remain). The 0.65 floor keeps scores for 1,381 of 1,383
+main faces; the five-point geometry guard rejects boxes whose eye, nose and
+mouth landmarks are in an impossible order or outside the box (for example the
+ear/hair candidates). Wrong boxes are preferred to be dropped rather than
+stored as a wrong face.
 
 The 38-face mixed group in the local Nextcloud library was traced to those
 legacy RetinaFace non-face boxes (neck, ear, fence and border regions) being
@@ -179,7 +185,8 @@ landmark points and how many are inside the image, quality score/flags), the
 filtering decision and reason (`accepted`, `unsupported_detector_backend`,
 `invalid_or_low_confidence`, `all_landmarks_outside_image`, `invalid_box`,
 `invalid_embedding`, `degenerate_box_after_clipping`,
-   `face_too_small`, `malformed_face_entry`) and the final normalised box for
+`implausible_face_geometry`, `face_too_small`, `malformed_face_entry`) and
+the final normalised box for
    accepted faces.
 Embedding vectors are never included. The report `config.detector_backend`
 shows the active detector (`scrfd` or fallback `retinaface`).

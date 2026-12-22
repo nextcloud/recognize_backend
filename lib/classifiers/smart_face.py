@@ -221,6 +221,88 @@ def _landmarks_in_image(face: dict, width: float, height: float) -> bool:
     return total == 0 or inside > 0
 
 
+def _in_image_landmarks(
+    face: dict, width: float, height: float
+) -> list[tuple[float, float]] | None:
+    """Return five finite landmarks only when all lie inside the image.
+
+    Returns ``None`` for malformed lists, lists with fewer than five points or
+    partial faces whose landmarks extend outside the image border.  Those keep
+    the older, lenient compatibility behaviour instead of being rejected by
+    the full geometry check.
+    """
+    landmarks = face.get("landmarks")
+    if not isinstance(landmarks, (list, tuple)) or len(landmarks) < 5:
+        return None
+    points: list[tuple[float, float]] = []
+    for point in landmarks[:5]:
+        try:
+            x = float(point[0])
+            y = float(point[1])
+        except (IndexError, TypeError, ValueError):
+            return None
+        if not (math.isfinite(x) and math.isfinite(y)):
+            return None
+        if x < 0.0 or x > width or y < 0.0 or y > height:
+            return None
+        points.append((x, y))
+    return points
+
+
+def _implausible_face_geometry(
+    face: dict, edges: tuple[float, float, float, float], width: float, height: float
+) -> bool:
+    """Reject boxes whose five landmarks cannot describe a real face.
+
+    SCRFD and RetinaFace occasionally place a box on a logo, reflection or
+    texture and report eye/mouth points in the wrong order or outside the box.
+    The check requires only basic facial layout so real rotated and partially
+    visible faces pass; any candidate without five in-image landmarks is left
+    to the earlier backend/confidence/landmark filters.
+    """
+    points = _in_image_landmarks(face, width, height)
+    if points is None:
+        return False
+    left, top, right, bottom = edges
+    box_width = right - left
+    box_height = bottom - top
+    if box_width <= 0.0 or box_height <= 0.0:
+        return True
+    aspect = box_width / box_height
+    if aspect < 0.35 or aspect > 2.5:
+        return True
+    margin_x = box_width * 0.25
+    margin_y = box_height * 0.25
+    if any(
+        x < left - margin_x
+        or x > right + margin_x
+        or y < top - margin_y
+        or y > bottom + margin_y
+        for x, y in points
+    ):
+        return True
+    left_eye, right_eye, nose, mouth_left, mouth_right = points
+    eye_distance = math.hypot(
+        right_eye[0] - left_eye[0], right_eye[1] - left_eye[1]
+    )
+    if eye_distance < box_width * 0.12 or eye_distance > box_width * 1.05:
+        return True
+    if abs(right_eye[1] - left_eye[1]) > box_height * 0.40:
+        return True
+    eye_mid_y = (left_eye[1] + right_eye[1]) / 2.0
+    mouth_mid_y = (mouth_left[1] + mouth_right[1]) / 2.0
+    if eye_mid_y < top - box_height * 0.08 or eye_mid_y > top + box_height * 0.72:
+        return True
+    if mouth_mid_y < eye_mid_y + box_height * 0.12:
+        return True
+    if mouth_mid_y > bottom + box_height * 0.12:
+        return True
+    nose_y = nose[1]
+    if nose_y < eye_mid_y - box_height * 0.18 or nose_y > mouth_mid_y + box_height * 0.18:
+        return True
+    return False
+
+
 def _diagnostic_landmarks(face: dict) -> list[list[float]] | None:
     landmarks = face.get("landmarks")
     if not isinstance(landmarks, (list, tuple)) or not landmarks:
@@ -340,6 +422,10 @@ def _evaluate_result(result: object) -> dict | None:
         box_height = bottom - top
         if box_width <= 0.0 or box_height <= 0.0:
             record["reason"] = "degenerate_box_after_clipping"
+            decisions.append(record)
+            continue
+        if _implausible_face_geometry(face, (left, top, right, bottom), width, height):
+            record["reason"] = "implausible_face_geometry"
             decisions.append(record)
             continue
         normalised = {

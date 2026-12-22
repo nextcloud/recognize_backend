@@ -91,7 +91,7 @@ def _single_face(result: str) -> dict:
         (4000, 3000, (1000.0, 750.0, 1800.0, 1350.0), (1000.0, 750.0, 1800.0, 1350.0)),
         (3000, 4000, (300.0, 1000.0, 900.0, 2200.0), (300.0, 1000.0, 900.0, 2200.0)),
         (1024, 1024, (0.0, 0.0, 512.0, 512.0), (0.0, 0.0, 512.0, 512.0)),
-        (12000, 9000, (11900.0, 8900.0, 12000.0, 9000.0), (11900.0, 8900.0, 12000.0, 9000.0)),
+        (12000, 9000, (11400.0, 8600.0, 12000.0, 9000.0), (11400.0, 8600.0, 12000.0, 9000.0)),
     ],
 )
 def test_coordinate_roundtrip(monkeypatch, width, height, box, expected):
@@ -173,6 +173,27 @@ def test_invalid_image_dimensions_return_empty_output(monkeypatch, result):
     _use_service(monkeypatch, result)
 
     assert smart_face.detect_image_bytes(b"image") == ""
+
+
+def test_rejects_tiny_faces_below_minimum_size(monkeypatch):
+    monkeypatch.setattr(smart_face, "MIN_FACE_SIZE", 0.03)
+    normal = _face()
+    tiny_logo = _face(
+        box={"left": 10.0, "top": 10.0, "right": 14.0, "bottom": 16.0},
+        score=0.99,
+    )
+    _use_service(
+        monkeypatch,
+        {"width": 400, "height": 300, "faces": [normal, tiny_logo]},
+    )
+
+    report = smart_face.diagnose_image_bytes(b"image")
+
+    assert report["accepted_count"] == 1
+    assert report["config"]["min_face_size"] == pytest.approx(0.03)
+    assert report["faces"][0]["decision"] == "accepted"
+    assert report["faces"][1]["decision"] == "rejected"
+    assert report["faces"][1]["reason"] == "face_too_small"
 
 
 def test_filters_backend_score_and_malformed_candidates(monkeypatch):

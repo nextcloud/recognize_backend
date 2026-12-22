@@ -57,8 +57,24 @@ ALLOWED_DETECTOR_BACKENDS = frozenset(
 )
 MAX_IMAGE_BYTES = 100 * 1024 * 1024
 DEFAULT_DECODE_SIZE = 1600
+DEFAULT_MIN_FACE_SIZE = 0.03
 
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
+
+
+def _min_face_size_from_env() -> float:
+    raw = os.environ.get("SMARTFACE_MIN_FACE_SIZE", "").strip()
+    if not raw:
+        return DEFAULT_MIN_FACE_SIZE
+    try:
+        value = float(raw)
+    except ValueError:
+        LOGGER.warning("Ignoring invalid SMARTFACE_MIN_FACE_SIZE=%r", raw)
+        return DEFAULT_MIN_FACE_SIZE
+    if not math.isfinite(value) or value < 0.0 or value > 0.5:
+        LOGGER.warning("Ignoring out-of-range SMARTFACE_MIN_FACE_SIZE=%r", raw)
+        return DEFAULT_MIN_FACE_SIZE
+    return value
 
 
 def _decode_size_from_env() -> int:
@@ -73,6 +89,7 @@ def _decode_size_from_env() -> int:
 
 
 DECODE_SIZE = _decode_size_from_env()
+MIN_FACE_SIZE = _min_face_size_from_env()
 
 _SERVICE = None
 _SERVICE_LOCK = threading.Lock()
@@ -331,6 +348,13 @@ def _evaluate_result(result: object) -> dict | None:
             "width": box_width / width,
             "height": box_height / height,
         }
+        if (
+            normalised["width"] < MIN_FACE_SIZE
+            or normalised["height"] < MIN_FACE_SIZE
+        ):
+            record["reason"] = "face_too_small"
+            decisions.append(record)
+            continue
         record["decision"] = "accepted"
         record["reason"] = "accepted"
         record["final_box_normalized"] = normalised
@@ -438,6 +462,7 @@ def _diagnostic_report(service, result: object) -> dict:
             "profile": PACKAGE_PROFILE,
             "detector_backend": _ACTIVE_DETECTOR_BACKEND,
             "min_confidence": MIN_SCORE,
+            "min_face_size": MIN_FACE_SIZE,
             "secondary_mode": PACKAGE_SECONDARY_MODE,
             "tiling": PACKAGE_TILING,
             "decode_size": DECODE_SIZE,

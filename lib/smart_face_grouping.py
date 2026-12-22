@@ -23,14 +23,22 @@ Design for large libraries (hundreds of thousands of detections):
   (``SMARTFACE_GROUPING_REMATCH_INTERVAL``) or on demand with ``--rematch``.
   Re-matching only attaches faces with the multi-vote + margin rule; it never
   creates new clusters or touches titles.
-* Existing cluster IDs and titles are never deleted or recreated by normal
-  polling.  Only new clusters are inserted, member detections are updated when
-  their assignment changes, and empty untitled clusters are removed.
+* A conservative duplicate-merge pass combines untitled automatic clusters
+  whose members clearly match a larger/older cluster into that cluster's ID
+  (multi-vote member evidence at ``threshold - merge_tolerance`` plus an 80%
+  minimum fraction and a per-face support floor).  It runs for new groups
+  immediately, once per process for existing split clusters, and periodically;
+  named/contact clusters and clusters with ineligible faces are never touched.
+* Existing cluster IDs and titles are preserved by normal polling.  Only new
+  clusters are inserted, duplicate untitled source clusters removed after a
+  merge, member detections updated when their assignment changes, and empty
+  untitled clusters removed.
 * Polling checks the global ``MAX(id)`` in O(1); the per-user counts and
   cluster assignments are synchronised periodically (default every 5 minutes)
   or when a fast-path batch detects a count mismatch.  Existing local
   installations can run a full, title-preserving regroup with
-  ``python lib/smart_face_grouping.py --reconcile``.
+  ``python lib/smart_face_grouping.py --reconcile`` or merge duplicate
+  untitled clusters on demand with ``--merge``.
 
 The ExApp background thread starts the polling loop when
 ``RECOGNIZE_SMART_FACE_GROUPING=1`` is configured in the repo-local ``.env``.
@@ -44,6 +52,7 @@ import hashlib
 import heapq
 import json
 import logging
+import math
 import os
 import re
 import threading
@@ -59,8 +68,13 @@ from smart_face_config import configure_package_env, load_local_env, smart_face_
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
 _PREFIX_RE = re.compile(r"^[A-Za-z0-9_]+$")
 _MIN_DETECTION_SIZE_DEFAULT = 0.03
-_ALGORITHM_VERSION = "4"
+_ALGORITHM_VERSION = "5"
 _DEFAULT_DIMENSION = 512
+_MERGE_CANDIDATE_TOP = 8
+_MERGE_CANDIDATE_FLOOR = 0.30
+_MERGE_CANDIDATE_MAX = 24
+_MERGE_MIN_SUPPORT_DELTA = 0.10
+_MERGE_MAX_PASSES = 10
 
 
 def _log(message: str, *args: Any) -> None:
@@ -296,6 +310,11 @@ class SmartFaceGrouper:
         interval: float | None = None,
         sync_interval: float | None = None,
         rematch_interval: float | None = None,
+        merge_interval: float | None = None,
+        merge_after_groups_interval: float | None = None,
+        merge_tolerance: float | None = None,
+        merge_min_fraction: float | None = None,
+        merge_full_cluster_limit: int | None = None,
         cache_save_interval: float | None = None,
         full_regroup_limit: int | None = None,
         cache_dir: Path | str | None = None,
@@ -401,6 +420,49 @@ class SmartFaceGrouper:
                 else os.environ.get("SMARTFACE_GROUPING_REMATCH_INTERVAL", "86400")
             ),
         )
+        self.merge_interval = max(
+            0.0,
+            float(
+                merge_interval
+                if merge_interval is not None
+                else os.environ.get("SMARTFACE_GROUPING_MERGE_INTERVAL", "86400")
+            ),
+        )
+        self.merge_after_groups_interval = max(
+            0.0,
+            float(
+                merge_after_groups_interval
+                if merge_after_groups_interval is not None
+                else os.environ.get("SMARTFACE_GROUPING_MERGE_AFTER_GROUPS_INTERVAL", "60")
+            ),
+        )
+        self.merge_tolerance = max(
+            0.0,
+            float(
+                merge_tolerance
+                if merge_tolerance is not None
+                else os.environ.get("SMARTFACE_GROUPING_MERGE_TOLERANCE", "0.07")
+            ),
+        )
+        self.merge_min_fraction = min(
+            1.0,
+            max(
+                0.5,
+                float(
+                    merge_min_fraction
+                    if merge_min_fraction is not None
+                    else os.environ.get("SMARTFACE_GROUPING_MERGE_MIN_FRACTION", "0.80")
+                ),
+            ),
+        )
+        self.merge_full_cluster_limit = max(
+            0,
+            int(
+                merge_full_cluster_limit
+                if merge_full_cluster_limit is not None
+                else os.environ.get("SMARTFACE_GROUPING_MERGE_FULL_CLUSTER_LIMIT", "20000")
+            ),
+        )
         self.cache_save_interval = max(
             0.0,
             float(
@@ -446,6 +508,8 @@ class SmartFaceGrouper:
         self._last_sync_check = 0.0
         self._last_cache_save: dict[str, float] = {}
         self._last_rematch: dict[str, float] = {}
+        self._last_merge: dict[str, float] = {}
+        self._pending_full_merge: set[str] = set()
         self._contact_supported_cache: bool | None = None
         self._warned_large_users: set[str] = set()
         self._reconcile_state_path = (
@@ -863,6 +927,7 @@ class SmartFaceGrouper:
     def _handle_user_empty(self, conn, user_id: str) -> bool:
         cache = self._caches.pop(user_id, None)
         self._synced_users.discard(user_id)
+        self._pending_full_merge.discard(user_id)
         path = self._cache_path(user_id)
         if path is not None:
             try:
@@ -1219,6 +1284,7 @@ class SmartFaceGrouper:
                 if not (set(unique_ids) & batch_id_set):
                     continue
                 cluster_id = self._insert_cluster(conn, user_id, "")
+                summary["created_cluster_ids"].append(cluster_id)
                 for position in eligible_positions:
                     cache.cluster_ids[position] = cluster_id
                     cache.add_member_vector(
@@ -1336,6 +1402,342 @@ class SmartFaceGrouper:
         summary["unmatched"] = checked - attached
         summary["changed"] = bool(attached)
         return summary
+
+    # ------------------------------------------------------------------
+    # Conservative duplicate-cluster merging
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _merge_candidate_pairs(
+        states: dict[int, dict[str, Any]], *, focus: set[int] | None
+    ) -> dict[int, list[int]]:
+        """Return canonical source -> target candidate pairs.
+
+        A source is always the smaller cluster (or the higher-ID cluster when
+        sizes are equal), so a merge always keeps the larger/older cluster ID.
+        Candidates are shortlisted by centroid similarity; the member-level
+        evidence check decides whether a pair is actually merged.
+        """
+        ids = sorted(states)
+        if len(ids) < 2:
+            return {}
+        centroids = np.stack(
+            [states[cid]["centroid"] for cid in ids]
+        ).astype(np.float32, copy=False)
+        index_of = {cid: index for index, cid in enumerate(ids)}
+        pairs: dict[int, list[int]] = defaultdict(list)
+        seen: set[tuple[int, int]] = set()
+
+        def add_pair(left: int, right: int) -> None:
+            if left == right or left not in states or right not in states:
+                return
+            left_size = int(states[left]["size"])
+            right_size = int(states[right]["size"])
+            if left_size < right_size or (left_size == right_size and left > right):
+                source, target = left, right
+            else:
+                source, target = right, left
+            edge = (source, target)
+            if edge not in seen:
+                seen.add(edge)
+                pairs[source].append(target)
+
+        if focus is not None:
+            focus_ids = [cid for cid in ids if cid in focus]
+            if not focus_ids:
+                return {}
+            for focus_cid in focus_ids:
+                sims = centroids @ centroids[index_of[focus_cid]]
+                order = [
+                    idx for idx in np.argsort(-sims).tolist()
+                    if ids[idx] != focus_cid
+                ]
+                selected = [ids[idx] for idx in order[:_MERGE_CANDIDATE_TOP]]
+                for idx in order[_MERGE_CANDIDATE_TOP:]:
+                    if len(selected) >= _MERGE_CANDIDATE_MAX:
+                        break
+                    if float(sims[idx]) < _MERGE_CANDIDATE_FLOOR:
+                        break
+                    selected.append(ids[idx])
+                for other in selected:
+                    add_pair(focus_cid, other)
+            return pairs
+
+        count = len(ids)
+        block_rows = max(1, min(count, 2_000_000 // max(1, count)))
+        for start in range(0, count, block_rows):
+            stop = min(count, start + block_rows)
+            sims_block = centroids[start:stop] @ centroids.T
+            for offset in range(stop - start):
+                row = sims_block[offset]
+                source_cid = ids[start + offset]
+                top_k = min(count, _MERGE_CANDIDATE_TOP)
+                if count > top_k:
+                    top_indices = np.argpartition(row, -top_k)[-top_k:]
+                else:
+                    top_indices = np.arange(count)
+                top_sorted = sorted(
+                    top_indices.tolist(),
+                    key=lambda idx: (-float(row[idx]), ids[idx]),
+                )
+                selected = [
+                    ids[idx] for idx in top_sorted if ids[idx] != source_cid
+                ][:_MERGE_CANDIDATE_TOP]
+                extra = np.flatnonzero(row >= _MERGE_CANDIDATE_FLOOR)
+                if extra.size:
+                    extra_sorted = sorted(
+                        extra.tolist(),
+                        key=lambda idx: (-float(row[idx]), ids[idx]),
+                    )
+                    for idx in extra_sorted:
+                        other = ids[idx]
+                        if other == source_cid or other in selected:
+                            continue
+                        if len(selected) >= _MERGE_CANDIDATE_MAX:
+                            break
+                        selected.append(other)
+                for other in selected:
+                    add_pair(source_cid, other)
+        return pairs
+
+    def _merge_pair_score(
+        self,
+        states: dict[int, dict[str, Any]],
+        source_cid: int,
+        target_cid: int,
+        merge_threshold: float,
+    ) -> tuple[int, float, float, int] | None:
+        """Return a confidence score when a cluster pair clearly matches."""
+        source = states.get(source_cid)
+        target = states.get(target_cid)
+        if source is None or target is None or source["size"] < 2:
+            return None
+        required_votes = min(max(1, int(self.min_votes)), int(target["size"]))
+        source_matrix = source["matrix"]
+        target_matrix = target["matrix"]
+        if source_matrix.size == 0 or target_matrix.size == 0:
+            return None
+        face_centroid = source_matrix @ target["centroid"]
+        votes = np.zeros(source["size"], dtype=np.int32)
+        max_similarity = np.full(source["size"], -1.0, dtype=np.float32)
+        block_rows = max(1, 2_000_000 // max(1, int(target["size"])))
+        for start in range(0, source["size"], block_rows):
+            stop = min(source["size"], start + block_rows)
+            block = source_matrix[start:stop] @ target_matrix.T
+            votes[start:stop] = (block >= merge_threshold - 1e-6).sum(axis=1)
+            max_similarity[start:stop] = block.max(axis=1)
+        support_floor = max(0.25, merge_threshold - _MERGE_MIN_SUPPORT_DELTA)
+        if bool(np.any(max_similarity < support_floor - 1e-6)):
+            return None
+        matched = (votes >= required_votes) & (
+            face_centroid >= merge_threshold - 1e-6
+        )
+        matched_count = int(matched.sum())
+        needed = max(1, int(math.ceil(self.merge_min_fraction * source["size"] - 1e-9)))
+        if matched_count < needed:
+            return None
+        return (
+            matched_count,
+            float(face_centroid[matched].mean()) if matched_count else -1.0,
+            float(np.dot(source["centroid"], target["centroid"])),
+            int(target["size"]),
+        )
+
+    def _merge_duplicate_clusters(
+        self,
+        conn,
+        user_id: str,
+        cache: "_UserFaceCache",
+        *,
+        focus_cluster_ids: Iterable[int] | None = None,
+        full: bool = False,
+    ) -> dict[str, Any]:
+        """Merge smaller untitled automatic clusters into matching clusters.
+
+        A candidate source cluster is merged only when at least
+        ``merge_min_fraction`` (default 0.80) of its faces have at least
+        ``min_votes`` target members within ``merge_threshold``
+        (``threshold - merge_tolerance``, default 0.38) and their centroid
+        similarity is at least that threshold, and every source face has at
+        least one target neighbour above the support floor.  Named/contact
+        clusters and clusters with ineligible members are never touched.
+        """
+        empty = {
+            "changed": False,
+            "merged_clusters": 0,
+            "moved_faces": 0,
+        }
+        if cache.size == 0 or cache.cluster_count <= 0:
+            return empty
+        merge_threshold = max(0.0, float(self.threshold) - float(self.merge_tolerance))
+        metadata = self._cluster_metadata(conn, user_id)
+        protected = {
+            cid for cid, info in metadata.items() if self._is_protected(info)
+        }
+        ineligible_ids = cache.cluster_ids[: cache.size][~cache.eligible[: cache.size]]
+        protected |= {int(cid) for cid in ineligible_ids if int(cid) > 0}
+
+        eligible_cluster_ids = sorted(
+            int(cid)
+            for cid in cache.members
+            if int(cid) > 0
+            and int(cid) in metadata
+            and int(cid) not in protected
+            and len(cache.members[int(cid)]) >= 2
+        )
+        if not eligible_cluster_ids:
+            return empty
+        if full and self.merge_full_cluster_limit > 0 and len(eligible_cluster_ids) > self.merge_full_cluster_limit:
+            LOGGER.warning(
+                "smart-face grouping: user=%s has %d automatic clusters (> %d); "
+                "skipping full duplicate merge. Run 'python lib/smart_face_grouping.py "
+                "--merge --user %s' with a higher "
+                "SMARTFACE_GROUPING_MERGE_FULL_CLUSTER_LIMIT.",
+                user_id,
+                len(eligible_cluster_ids),
+                self.merge_full_cluster_limit,
+                user_id,
+            )
+            return empty
+        focus: set[int] | None = None
+        if focus_cluster_ids is not None:
+            focus = {
+                int(cid)
+                for cid in focus_cluster_ids
+                if int(cid) in metadata
+                and int(cid) not in protected
+                and int(cid) in cache.members
+                and len(cache.members[int(cid)]) >= 2
+            }
+            if not focus:
+                return empty
+
+        states: dict[int, dict[str, Any]] = {}
+        for cid in eligible_cluster_ids:
+            positions = [
+                int(position)
+                for position in cache.members.get(cid, [])
+                if 0 <= int(position) < cache.size and cache.eligible[int(position)]
+            ]
+            if len(positions) < 2:
+                continue
+            matrix = cache.vectors[np.asarray(positions, dtype=np.int64)].astype(
+                np.float32
+            )
+            total = matrix.sum(axis=0)
+            norm = float(np.linalg.norm(total))
+            centroid = total / norm if norm > 0 else total
+            states[cid] = {
+                "positions": positions,
+                "matrix": matrix,
+                "total": total,
+                "centroid": centroid.astype(np.float32, copy=False),
+                "size": len(positions),
+            }
+        if len(states) < 2:
+            return empty
+
+        parent: dict[int, int] = {}
+        passes_used = 0
+        for _pass_index in range(_MERGE_MAX_PASSES):
+            pairs_by_source = self._merge_candidate_pairs(states, focus=focus)
+            if not pairs_by_source:
+                break
+            changed = False
+            for source_cid in sorted(
+                pairs_by_source, key=lambda cid: (states[cid]["size"], cid)
+            ):
+                source = states.get(source_cid)
+                if source is None or source["size"] < 2:
+                    continue
+                best: tuple[tuple[int, float, float, int], int] | None = None
+                for target_cid in pairs_by_source[source_cid]:
+                    target = states.get(target_cid)
+                    if target is None or target_cid == source_cid:
+                        continue
+                    source_size = int(source["size"])
+                    target_size = int(target["size"])
+                    if not (
+                        target_size > source_size
+                        or (target_size == source_size and target_cid < source_cid)
+                    ):
+                        continue
+                    score = self._merge_pair_score(
+                        states, source_cid, target_cid, merge_threshold
+                    )
+                    if score is None:
+                        continue
+                    if best is None or score > best[0]:
+                        best = (score, target_cid)
+                if best is None:
+                    continue
+                target_cid = best[1]
+                target = states[target_cid]
+                source = states.pop(source_cid)
+                target["positions"].extend(source["positions"])
+                target["matrix"] = np.vstack([target["matrix"], source["matrix"]])
+                target["total"] = target["total"] + source["total"]
+                norm = float(np.linalg.norm(target["total"]))
+                target["centroid"] = (
+                    target["total"] / norm if norm > 0 else target["total"]
+                ).astype(np.float32, copy=False)
+                target["size"] = len(target["positions"])
+                parent[source_cid] = target_cid
+                if focus is not None:
+                    focus.discard(source_cid)
+                changed = True
+            if not changed:
+                break
+            passes_used = _pass_index + 1
+
+        if not parent:
+            return empty
+
+        def resolve_root(cid: int) -> int:
+            while cid in parent:
+                cid = parent[cid]
+            return cid
+
+        root_by_old = {old: resolve_root(old) for old in parent}
+        updates: dict[int, list[int]] = defaultdict(list)
+        position_updates: list[tuple[np.ndarray, int]] = []
+        for old_cid, new_cid in root_by_old.items():
+            mask = cache.cluster_ids[: cache.size] == old_cid
+            if not bool(np.any(mask)):
+                continue
+            positions = np.flatnonzero(mask)
+            face_ids = [int(cache.ids[position]) for position in positions.tolist()]
+            updates[new_cid].extend(face_ids)
+            position_updates.append((positions, new_cid))
+        moved_count = sum(len(face_ids) for face_ids in updates.values())
+        removed_sources = sorted(
+            cid for cid, root in root_by_old.items() if root != cid
+        )
+        delete_ids = [cid for cid in removed_sources if cid in metadata]
+        for target_cid, face_ids in updates.items():
+            self._update_detections_cluster(conn, user_id, target_cid, face_ids)
+        if delete_ids:
+            self._delete_clusters(conn, user_id, delete_ids)
+        if moved_count or delete_ids:
+            conn.commit()
+            for positions, new_cid in position_updates:
+                cache.cluster_ids[positions] = new_cid
+            cache.rebuild_index()
+            cache.dirty = True
+            _log(
+                "smart-face merge: user=%s merged=%d moved=%d threshold=%.3f "
+                "min_fraction=%.2f passes=%d",
+                user_id,
+                len(removed_sources),
+                moved_count,
+                merge_threshold,
+                self.merge_min_fraction,
+                passes_used,
+            )
+        return {
+            "changed": bool(moved_count),
+            "merged_clusters": len(removed_sources),
+            "moved_faces": moved_count,
+        }
 
     # ------------------------------------------------------------------
     # Full title-preserving reconcile (migration / CLI)
@@ -1496,6 +1898,7 @@ class SmartFaceGrouper:
             "unmatched": 0,
             "attached_existing": 0,
             "groups_created": 0,
+            "created_cluster_ids": [],
             "changed": False,
         }
 
@@ -1509,6 +1912,8 @@ class SmartFaceGrouper:
                 merged[key] = bool(merged.get(key)) or value
             elif isinstance(value, (int, float)):
                 merged[key] = merged.get(key, 0) + value
+            elif key == "created_cluster_ids":
+                merged[key] = list(merged.get(key) or []) + list(value or [])
             elif key in ("groups", "assigned", "ungrouped", "created", "reused", "deleted", "reconciled"):
                 merged[key] = value
         return merged
@@ -1532,7 +1937,11 @@ class SmartFaceGrouper:
                 not self._last_status
                 or now - self._last_sync_check >= self.sync_interval
             )
-            if global_max == self._last_global_max and not slow_sync:
+            if (
+                global_max == self._last_global_max
+                and not slow_sync
+                and not self._pending_full_merge
+            ):
                 return summaries
             statuses = self._user_statuses(conn)
             self._last_global_max = global_max
@@ -1601,11 +2010,13 @@ class SmartFaceGrouper:
                         self._caches[user_id] = cache
                         self._synced_users.add(user_id)
 
+                reconcile_done = False
                 if user_id not in self._reconciled_users:
                     if detection_count <= self.full_regroup_limit:
                         reconcile_summary = self._full_reconcile_user(
                             conn, user_id, cache
                         )
+                        reconcile_done = True
                         self._reconciled_users.add(user_id)
                         reconcile_state_changed = True
                         user_summary = self._merge_summary(
@@ -1628,6 +2039,55 @@ class SmartFaceGrouper:
                     user_summary = self._merge_summary(
                         user_summary, self._process_pending(conn, user_id, cache)
                     )
+
+                # Conservative automatic duplicate merge: first poll per
+                # process (repairs existing split clusters), after a full
+                # reconcile, immediately for newly created clusters, and
+                # periodically as a safety net.  Named/contact clusters are
+                # never touched.
+                created_ids = [
+                    int(cid)
+                    for cid in (user_summary.get("created_cluster_ids") or [])
+                ]
+                merge_now = time.monotonic()
+                last_merge = self._last_merge.get(user_id)
+                merge_summary: dict[str, Any] = {}
+                if last_merge is None or reconcile_done:
+                    merge_summary = self._merge_duplicate_clusters(
+                        conn, user_id, cache, full=True
+                    )
+                    self._last_merge[user_id] = merge_now
+                    self._pending_full_merge.discard(user_id)
+                elif created_ids:
+                    merge_summary = self._merge_duplicate_clusters(
+                        conn,
+                        user_id,
+                        cache,
+                        focus_cluster_ids=created_ids,
+                    )
+                    self._pending_full_merge.add(user_id)
+                elif (
+                    user_id in self._pending_full_merge
+                    and not cache.pending_new
+                    and merge_now - last_merge >= self.merge_after_groups_interval
+                ):
+                    merge_summary = self._merge_duplicate_clusters(
+                        conn, user_id, cache, full=True
+                    )
+                    self._last_merge[user_id] = merge_now
+                    self._pending_full_merge.discard(user_id)
+                elif (
+                    self.merge_interval > 0
+                    and merge_now - last_merge >= self.merge_interval
+                    and not cache.pending_new
+                ):
+                    merge_summary = self._merge_duplicate_clusters(
+                        conn, user_id, cache, full=True
+                    )
+                    self._last_merge[user_id] = merge_now
+                if merge_summary.get("changed"):
+                    user_summary = self._merge_summary(user_summary, merge_summary)
+
                 rematch_now = time.monotonic()
                 last_rematch = self._last_rematch.get(user_id)
                 if last_rematch is None:
@@ -1663,12 +2123,14 @@ class SmartFaceGrouper:
                     summaries[user_id] = user_summary
                     _log(
                         "smart-face grouping: user=%s detections=%d processed=%d "
-                        "assigned=%d groups=%d unmatched=%d (cache %d rows, %.3f threshold)",
+                        "assigned=%d groups=%d merged=%d unmatched=%d "
+                        "(cache %d rows, %.3f threshold)",
                         user_id,
                         detection_count,
                         int(user_summary.get("processed", 0)),
                         int(user_summary.get("assigned", 0)),
                         int(user_summary.get("groups_created", 0)),
+                        int(user_summary.get("merged_clusters", 0)),
                         int(user_summary.get("unmatched", 0)),
                         cache.size,
                         self.threshold,
@@ -1687,7 +2149,8 @@ class SmartFaceGrouper:
         _log(
             "smart-face grouping bridge started: interval=%.1fs sync_interval=%.0fs "
             "threshold=%.3f weak_threshold=%.3f margin=%.3f core_min_size=%d "
-            "min_votes=%d k=%d batch=%d rematch_interval=%.0fs cache=%s",
+            "min_votes=%d k=%d batch=%d rematch_interval=%.0fs "
+            "merge_tolerance=%.2f merge_min_fraction=%.2f merge_interval=%.0fs cache=%s",
             self.interval,
             self.sync_interval,
             self.threshold,
@@ -1698,6 +2161,9 @@ class SmartFaceGrouper:
             self.k_neighbors,
             self.batch_size,
             self.rematch_interval,
+            self.merge_tolerance,
+            self.merge_min_fraction,
+            self.merge_interval,
             self.cache_dir or "disabled",
         )
         while True:
@@ -1745,7 +2211,12 @@ def main() -> int:
         help="re-match ungrouped faces against existing clusters and exit",
     )
     parser.add_argument(
-        "--user", default=None, help="limit --reconcile/--rematch to one user"
+        "--merge",
+        action="store_true",
+        help="merge duplicate untitled clusters and exit (preserves named/contact clusters)",
+    )
+    parser.add_argument(
+        "--user", default=None, help="limit --reconcile/--rematch/--merge to one user"
     )
     args = parser.parse_args()
     logging.basicConfig(
@@ -1756,7 +2227,7 @@ def main() -> int:
     if args.once:
         grouper.poll_once()
         return 0
-    if args.reconcile or args.rematch:
+    if args.reconcile or args.rematch or args.merge:
         conn = grouper._connect()
         try:
             statuses = grouper._user_statuses(conn)
@@ -1781,6 +2252,10 @@ def main() -> int:
                 if args.rematch:
                     summary["rematch"] = grouper._process_ungrouped_rematch(
                         conn, user_id, cache
+                    )
+                if args.merge:
+                    summary["merge"] = grouper._merge_duplicate_clusters(
+                        conn, user_id, cache, full=True
                     )
                 grouper._maybe_save_cache(user_id, cache, force=True)
                 grouper._write_appconfig(conn)

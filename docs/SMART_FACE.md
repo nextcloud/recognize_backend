@@ -27,7 +27,7 @@ longer registered for production tasks.
 |---|---|---|
 | Face detection + embedding (`recognize:image:facerecognition`) | `lib/classifiers/smart_face.py` | `FaceService.detect_faces_detailed(..., include_embeddings=True)` with model `Buffalo_L` (512-dim vectors); SCRFD primary, calibrated RetinaFace fallback when the optional SCRFD ONNX model is unavailable |
 | Face grouping | `lib/smart_face_grouping.py` | Incremental multi-vote assignment + two-tier mutual-kNN grouping from `face_core.face_grouping`, persists a compact float16 cache and preserves cluster IDs/titles |
-| Configuration | `lib/smart_face_config.py` | Package data directory (`FACE_DATA_DIR`), settings file, repo-local `.env` |
+| Configuration | `lib/smart_face_config.py` | Package data directory (`FACE_DATA_DIR`), managed settings reconciliation (profile, tiling, embedding model, detector backend; unrelated keys preserved), repo-local `.env` |
 | Disable old PHP HDBSCAN | Recognize setting `clusterFaces.provider=external` (nextcloud/recognize#1670); `patches/recognize-ClusterFacesJob-smartface.patch` and `patches/recognize-ClusterFacesCommand-smartface.patch` remain as fallback for older Recognize releases | Local clustering entries return without changes so old HDBSCAN cannot overwrite the new groups |
 
 `smart_face.py` returns the existing TaskProcessing contract: one JSON object

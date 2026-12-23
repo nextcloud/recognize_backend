@@ -11,6 +11,7 @@ any package module is imported.
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -35,6 +36,7 @@ PACKAGE_SETTINGS = {
     "detector_backend": PACKAGE_DETECTOR_BACKEND,
 }
 
+LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
 _ENV_LOADED = False
 
 
@@ -71,17 +73,49 @@ def smart_face_data_dir() -> Path:
 
 
 def ensure_package_settings(data_dir: Path | None = None) -> Path:
-    """Create the package data directory and its default settings file if missing."""
+    """Prepare the managed production settings and preserve unrelated keys.
+
+    The integration depends on a deterministic recognition profile, detector
+    backend and embedding model.  Existing installations can keep a settings
+    file from an older deployment, so the managed keys are reconciled on every
+    start while other keys remain untouched.  A corrupt file is replaced with
+    the managed defaults so a bad local edit cannot disable detection.
+    """
     directory = Path(data_dir) if data_dir is not None else smart_face_data_dir()
     directory.mkdir(parents=True, exist_ok=True)
     for sub in ("images", "embeddings", "scraped"):
         (directory / sub).mkdir(exist_ok=True)
     settings_path = directory / "settings.json"
-    if not settings_path.exists():
-        settings_path.write_text(
-            json.dumps(PACKAGE_SETTINGS, indent=2) + "\n",
-            encoding="utf-8",
-        )
+
+    current: dict = {}
+    if settings_path.exists():
+        try:
+            loaded = json.loads(settings_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                current = loaded
+            else:
+                LOGGER.warning(
+                    "Replacing non-object smart-face settings file %s", settings_path
+                )
+        except (OSError, ValueError) as exc:
+            LOGGER.warning(
+                "Replacing unreadable smart-face settings file %s: %s",
+                settings_path,
+                exc,
+            )
+
+    if settings_path.exists() and all(
+        current.get(key) == value for key, value in PACKAGE_SETTINGS.items()
+    ):
+        return settings_path
+
+    current.update(PACKAGE_SETTINGS)
+    temporary_path = settings_path.with_name(settings_path.name + ".tmp")
+    temporary_path.write_text(
+        json.dumps(current, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary_path.replace(settings_path)
     return settings_path
 
 

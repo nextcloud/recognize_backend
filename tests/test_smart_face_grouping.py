@@ -9,6 +9,7 @@ assignment logic with a small in-memory fake SQL connection.
 from __future__ import annotations
 
 import importlib
+import json
 import sys
 import types
 from pathlib import Path
@@ -92,6 +93,33 @@ def grouper(tmp_path, monkeypatch):
         cache_dir=tmp_path / "cache",
         cache_save_interval=0,
     )
+
+
+def test_ensure_package_settings_reconciles_managed_keys_and_preserves_others(tmp_path):
+    settings_path = smart_face_config.ensure_package_settings(tmp_path)
+    settings_path.write_text(
+        json.dumps(
+            {
+                "recognition_profile": "balanced",
+                "detector_backend": "retinaface",
+                "custom_local_key": 7,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    result = smart_face_config.ensure_package_settings(tmp_path)
+    loaded = json.loads(result.read_text(encoding="utf-8"))
+
+    for key, value in smart_face_config.PACKAGE_SETTINGS.items():
+        assert loaded[key] == value
+    assert loaded["custom_local_key"] == 7
+
+    # A corrupt settings file is replaced with the managed defaults.
+    settings_path.write_text("{broken", encoding="utf-8")
+    smart_face_config.ensure_package_settings(tmp_path)
+    loaded = json.loads(settings_path.read_text(encoding="utf-8"))
+    assert loaded == smart_face_config.PACKAGE_SETTINGS
 
 
 def test_cache_roundtrip_persists_vectors_pending_and_cluster_index(grouper):

@@ -162,6 +162,7 @@ def test_incremental_attach_votes_new_group_and_ambiguous_face(grouper):
     assert summary["processed"] == 4
     assert summary["attached_existing"] == 1
     assert summary["groups_created"] == 1
+    assert summary["created_cluster_ids"] == [201]
     assert summary["unmatched"] == 1
     assert summary["assigned"] == 3
     positions = {int(cache.ids[i]): i for i in range(cache.size)}
@@ -202,8 +203,13 @@ def test_disabled_backend_filter_accepts_scrfd_and_retinaface(monkeypatch):
 
 def test_strategy_docs_threshold_consistency(grouper):
     # Guard against accidental regressions in the calibrated 1.6 defaults.
-    assert grouper.algorithm_version == "4"
+    assert grouper.algorithm_version == "5"
     assert grouper.min_cluster_size == 2
+    assert grouper.merge_tolerance == pytest.approx(0.07)
+    assert grouper.merge_min_fraction == pytest.approx(0.80)
+    assert grouper.merge_interval == 86400
+    assert grouper.merge_after_groups_interval == 60
+    assert grouper.merge_full_cluster_limit == 20000
     assert smart_face_config.PACKAGE_DETECTOR_BACKEND == "scrfd"
     assert smart_face_config.PACKAGE_FALLBACK_DETECTOR_BACKEND == "retinaface"
 
@@ -234,6 +240,198 @@ def test_ungrouped_rematch_attaches_with_votes_and_preserves_cluster(grouper):
     second = grouper._process_ungrouped_rematch(conn, "alice", cache)
     assert second["processed"] == 0
     assert second["changed"] is False
+
+
+class _MergeFakeCursor:
+    def __init__(self, connection: "_MergeFakeConnection") -> None:
+        self.connection = connection
+        self.lastrowid = 0
+        self._rows: list[dict] = []
+
+    def __enter__(self) -> "_MergeFakeCursor":
+        return self
+
+    def __exit__(self, *_args) -> None:
+        return None
+
+    def execute(self, sql: str, args=()) -> None:
+        self.connection.statements.append((sql, tuple(args)))
+        if "SELECT id, title" in sql and "recognize_face_clusters" in sql:
+            want_contact = "contact_uid" in sql
+            rows = []
+            for cid, info in sorted(self.connection.clusters.items()):
+                row = {"id": cid, "title": info.get("title", "")}
+                if want_contact:
+                    row["contact_uid"] = info.get("contact_uid")
+                rows.append(row)
+            self._rows = rows
+        elif sql.startswith("UPDATE") and "recognize_face_detections" in sql:
+            self.connection.updates.append(
+                (int(args[0]), [int(value) for value in args[2:]])
+            )
+        elif sql.startswith("DELETE FROM") and "recognize_face_clusters" in sql:
+            ids = [int(value) for value in args[1:]]
+            self.connection.deleted.extend(ids)
+            for cid in ids:
+                self.connection.clusters.pop(cid, None)
+        elif "INSERT INTO" in sql and "recognize_face_clusters" in sql:
+            self.connection.next_cluster_id += 1
+            self.lastrowid = self.connection.next_cluster_id
+
+    def fetchall(self) -> list[dict]:
+        return list(self._rows)
+
+    def fetchone(self) -> dict | None:
+        return self._rows[0] if self._rows else None
+
+
+class _MergeFakeConnection:
+    def __init__(self, clusters: dict[int, dict]) -> None:
+        self.clusters = {int(cid): dict(info) for cid, info in clusters.items()}
+        self.updates: list[tuple[int, list[int]]] = []
+        self.deleted: list[int] = []
+        self.statements: list[tuple[str, tuple]] = []
+        self.commits = 0
+        self.next_cluster_id = 1000
+
+    def cursor(self):
+        return _MergeFakeCursor(self)
+
+    def commit(self) -> None:
+        self.commits += 1
+
+
+def _merge_cache(clusters: dict[int, list[np.ndarray]]) -> _UserFaceCache:
+    dimension = len(next(iter(next(iter(clusters.values())))))
+    cache = _UserFaceCache(dimension=dimension)
+    face_id = 0
+    for cid in sorted(clusters):
+        for vector in clusters[cid]:
+            face_id += 1
+            cache.append_parsed(
+                (face_id, cid, True, vector.astype(np.float16)), update_index=False
+            )
+    cache.rebuild_index()
+    return cache
+
+
+def _merge_vectors():
+    identity_a = [
+        _unit([1.0, 0.02 * index, 0, 0, 0, 0, 0, 0]) for index in range(5)
+    ]
+    identity_b = [
+        _unit([0.45, 0.89, 0.02 * index, 0, 0, 0, 0, 0]) for index in range(3)
+    ]
+    identity_c = [
+        _unit([0.45, 0, 0.89, 0.02 * index, 0, 0, 0, 0]) for index in range(3)
+    ]
+    other = [
+        _unit([0, 0, 0, 0, 1.0, 0.02 * index, 0, 0]) for index in range(3)
+    ]
+    return identity_a, identity_b, identity_c, other
+
+
+def test_duplicate_automatic_clusters_merge_into_larger_cluster(grouper):
+    grouper._contact_supported_cache = False
+    a, b, _c, _other = _merge_vectors()
+    cache = _merge_cache({10: a, 11: b})
+    conn = _MergeFakeConnection({10: {"title": ""}, 11: {"title": ""}})
+
+    summary = grouper._merge_duplicate_clusters(conn, "alice", cache, full=True)
+
+    assert summary == {"changed": True, "merged_clusters": 1, "moved_faces": 3}
+    assert conn.deleted == [11]
+    assert conn.updates == [(10, [6, 7, 8])]
+    positions = {int(cache.ids[i]): i for i in range(cache.size)}
+    assert all(int(cache.cluster_ids[positions[fid]]) == 10 for fid in (6, 7, 8))
+    assert sorted(cache.members) == [10]
+    assert sorted(cache.members[10]) == list(range(8))
+    assert set(conn.clusters) == {10}
+    assert conn.commits == 1
+
+
+def test_named_contact_and_ineligible_clusters_are_never_merged(grouper):
+    a, b, _c, _other = _merge_vectors()
+
+    grouper._contact_supported_cache = False
+    conn = _MergeFakeConnection({10: {"title": "Alice"}, 11: {"title": ""}})
+    cache = _merge_cache({10: a, 11: b})
+    summary = grouper._merge_duplicate_clusters(conn, "alice", cache, full=True)
+    assert summary["changed"] is False
+    assert conn.deleted == [] and conn.updates == []
+    assert set(conn.clusters) == {10, 11}
+
+    # A named source cluster is protected as well.
+    conn = _MergeFakeConnection({10: {"title": ""}, 11: {"title": "Bob"}})
+    cache = _merge_cache({10: a, 11: b})
+    summary = grouper._merge_duplicate_clusters(conn, "alice", cache, full=True)
+    assert summary["changed"] is False
+    assert set(conn.clusters) == {10, 11}
+
+    # Contact-linked clusters are protected.
+    grouper._contact_supported_cache = True
+    conn = _MergeFakeConnection(
+        {10: {"title": "", "contact_uid": "contact-1"}, 11: {"title": ""}}
+    )
+    cache = _merge_cache({10: a, 11: b})
+    summary = grouper._merge_duplicate_clusters(conn, "alice", cache, full=True)
+    assert summary["changed"] is False
+    assert set(conn.clusters) == {10, 11}
+
+    # Clusters containing an ineligible detection are left untouched.
+    grouper._contact_supported_cache = False
+    cache = _merge_cache({10: a, 11: b})
+    cache.append_parsed((9, 11, False, None), update_index=False)
+    cache.rebuild_index()
+    conn = _MergeFakeConnection({10: {"title": ""}, 11: {"title": ""}})
+    summary = grouper._merge_duplicate_clusters(conn, "alice", cache, full=True)
+    assert summary["changed"] is False
+    assert set(conn.clusters) == {10, 11}
+
+
+def test_different_identity_and_unsupported_source_clusters_do_not_merge(grouper):
+    grouper._contact_supported_cache = False
+    a, b, _c, other = _merge_vectors()
+    cache = _merge_cache({10: a, 11: other})
+    conn = _MergeFakeConnection({10: {"title": ""}, 11: {"title": ""}})
+    summary = grouper._merge_duplicate_clusters(conn, "alice", cache, full=True)
+    assert summary["changed"] is False
+    assert conn.deleted == [] and conn.updates == []
+    assert set(conn.clusters) == {10, 11}
+
+    # One dissimilar face in the source blocks a whole-cluster merge even when
+    # 4/5 faces would otherwise satisfy the 80% fraction.
+    mixed = b + [
+        _unit([0.45, 0.89, 0, 0, 0, 0, 0, 0]),
+        _unit([0, 0, 0, 0, 0, 0, 1.0, 0]),
+    ]
+    cache = _merge_cache({10: a, 11: mixed})
+    conn = _MergeFakeConnection({10: {"title": ""}, 11: {"title": ""}})
+    summary = grouper._merge_duplicate_clusters(conn, "alice", cache, full=True)
+    assert summary["changed"] is False
+    assert conn.deleted == [] and conn.updates == []
+    assert set(conn.clusters) == {10, 11}
+
+
+def test_focus_merge_only_touches_focused_cluster(grouper):
+    grouper._contact_supported_cache = False
+    a, b, c, _other = _merge_vectors()
+    cache = _merge_cache({10: a, 11: b, 13: c})
+    conn = _MergeFakeConnection(
+        {10: {"title": ""}, 11: {"title": ""}, 13: {"title": ""}}
+    )
+
+    summary = grouper._merge_duplicate_clusters(
+        conn, "alice", cache, focus_cluster_ids=[11]
+    )
+
+    assert summary == {"changed": True, "merged_clusters": 1, "moved_faces": 3}
+    assert conn.deleted == [11]
+    assert set(conn.clusters) == {10, 13}
+    positions = {int(cache.ids[i]): i for i in range(cache.size)}
+    # Focus cluster 11 joined larger cluster 10; unrelated-to-11 cluster 13 stays.
+    assert all(int(cache.cluster_ids[positions[fid]]) == 10 for fid in (6, 7, 8))
+    assert all(int(cache.cluster_ids[positions[fid]]) == 13 for fid in (9, 10, 11))
 
 
 def test_new_defaults_use_core_weak_threshold_and_core_min_size(tmp_path, monkeypatch):

@@ -5,8 +5,10 @@
 The production face task uses the PyPI package ``smart-face-recognition``
 (``FaceService`` + ``Buffalo_L`` embeddings instead of the former
 InsightFace-only pipeline).  Each input image is downloaded to a temporary
-file by the task loop and loaded as bytes here; detection and embedding
-extraction run through the package's ``detect_faces_detailed`` method.
+file by the task loop, decoded in the loader thread (EXIF orientation, JPEG
+draft decoding, longest side capped by ``SMARTFACE_DECODE_SIZE``) and passed
+as an RGB array; detection and embedding extraction run through the package's
+``detect_faces_detailed`` method.
 
 The preferred detector is SCRFD (``det_10g.onnx`` from the Buffalo_L pack),
 which is already installed in the package's model cache.  When the optional
@@ -24,6 +26,7 @@ per line with normalised ``x``/``y``/``width``/``height`` fractions in
 """
 from __future__ import annotations
 
+import io
 import json
 import logging
 import math
@@ -48,13 +51,60 @@ PROVIDER_NAME = "Recognize Face Recognition (smart-face-recognition)"
 DEFAULT_MODEL = "smart-face-recognition/Buffalo_L"
 MODEL_PACK = DEFAULT_MODEL
 EXPECTED_RUNTIME = 15
-MIN_SCORE = PACKAGE_MIN_CONFIDENCE
 ALLOWED_DETECTOR_BACKENDS = frozenset(
     {PACKAGE_DETECTOR_BACKEND, PACKAGE_FALLBACK_DETECTOR_BACKEND}
 )
 MAX_IMAGE_BYTES = 100 * 1024 * 1024
+DEFAULT_DECODE_SIZE = 1600
+DEFAULT_MIN_FACE_SIZE = 0.03
 
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
+
+
+def _min_score_from_env() -> float:
+    raw = os.environ.get("SMARTFACE_MIN_CONFIDENCE", "").strip()
+    if not raw:
+        return PACKAGE_MIN_CONFIDENCE
+    try:
+        value = float(raw)
+    except ValueError:
+        LOGGER.warning("Ignoring invalid SMARTFACE_MIN_CONFIDENCE=%r", raw)
+        return PACKAGE_MIN_CONFIDENCE
+    if not math.isfinite(value) or value < 0.50 or value > 0.95:
+        LOGGER.warning("Ignoring out-of-range SMARTFACE_MIN_CONFIDENCE=%r", raw)
+        return PACKAGE_MIN_CONFIDENCE
+    return value
+
+
+def _min_face_size_from_env() -> float:
+    raw = os.environ.get("SMARTFACE_MIN_FACE_SIZE", "").strip()
+    if not raw:
+        return DEFAULT_MIN_FACE_SIZE
+    try:
+        value = float(raw)
+    except ValueError:
+        LOGGER.warning("Ignoring invalid SMARTFACE_MIN_FACE_SIZE=%r", raw)
+        return DEFAULT_MIN_FACE_SIZE
+    if not math.isfinite(value) or value < 0.0 or value > 0.5:
+        LOGGER.warning("Ignoring out-of-range SMARTFACE_MIN_FACE_SIZE=%r", raw)
+        return DEFAULT_MIN_FACE_SIZE
+    return value
+
+
+def _decode_size_from_env() -> int:
+    raw = os.environ.get("SMARTFACE_DECODE_SIZE", "").strip()
+    if not raw:
+        return DEFAULT_DECODE_SIZE
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        LOGGER.warning("Ignoring invalid SMARTFACE_DECODE_SIZE=%r", raw)
+        return DEFAULT_DECODE_SIZE
+
+
+DECODE_SIZE = _decode_size_from_env()
+MIN_FACE_SIZE = _min_face_size_from_env()
+MIN_SCORE = _min_score_from_env()
 
 _SERVICE = None
 _SERVICE_LOCK = threading.Lock()
@@ -186,6 +236,88 @@ def _landmarks_in_image(face: dict, width: float, height: float) -> bool:
     return total == 0 or inside > 0
 
 
+def _in_image_landmarks(
+    face: dict, width: float, height: float
+) -> list[tuple[float, float]] | None:
+    """Return five finite landmarks only when all lie inside the image.
+
+    Returns ``None`` for malformed lists, lists with fewer than five points or
+    partial faces whose landmarks extend outside the image border.  Those keep
+    the older, lenient compatibility behaviour instead of being rejected by
+    the full geometry check.
+    """
+    landmarks = face.get("landmarks")
+    if not isinstance(landmarks, (list, tuple)) or len(landmarks) < 5:
+        return None
+    points: list[tuple[float, float]] = []
+    for point in landmarks[:5]:
+        try:
+            x = float(point[0])
+            y = float(point[1])
+        except (IndexError, TypeError, ValueError):
+            return None
+        if not (math.isfinite(x) and math.isfinite(y)):
+            return None
+        if x < 0.0 or x > width or y < 0.0 or y > height:
+            return None
+        points.append((x, y))
+    return points
+
+
+def _implausible_face_geometry(
+    face: dict, edges: tuple[float, float, float, float], width: float, height: float
+) -> bool:
+    """Reject boxes whose five landmarks cannot describe a real face.
+
+    SCRFD and RetinaFace occasionally place a box on a logo, reflection or
+    texture and report eye/mouth points in the wrong order or outside the box.
+    The check requires only basic facial layout so real rotated and partially
+    visible faces pass; any candidate without five in-image landmarks is left
+    to the earlier backend/confidence/landmark filters.
+    """
+    points = _in_image_landmarks(face, width, height)
+    if points is None:
+        return False
+    left, top, right, bottom = edges
+    box_width = right - left
+    box_height = bottom - top
+    if box_width <= 0.0 or box_height <= 0.0:
+        return True
+    aspect = box_width / box_height
+    if aspect < 0.35 or aspect > 2.5:
+        return True
+    margin_x = box_width * 0.25
+    margin_y = box_height * 0.25
+    if any(
+        x < left - margin_x
+        or x > right + margin_x
+        or y < top - margin_y
+        or y > bottom + margin_y
+        for x, y in points
+    ):
+        return True
+    left_eye, right_eye, nose, mouth_left, mouth_right = points
+    eye_distance = math.hypot(
+        right_eye[0] - left_eye[0], right_eye[1] - left_eye[1]
+    )
+    if eye_distance < box_width * 0.12 or eye_distance > box_width * 1.05:
+        return True
+    if abs(right_eye[1] - left_eye[1]) > box_height * 0.40:
+        return True
+    eye_mid_y = (left_eye[1] + right_eye[1]) / 2.0
+    mouth_mid_y = (mouth_left[1] + mouth_right[1]) / 2.0
+    if eye_mid_y < top - box_height * 0.08 or eye_mid_y > top + box_height * 0.72:
+        return True
+    if mouth_mid_y < eye_mid_y + box_height * 0.12:
+        return True
+    if mouth_mid_y > bottom + box_height * 0.12:
+        return True
+    nose_y = nose[1]
+    if nose_y < eye_mid_y - box_height * 0.18 or nose_y > mouth_mid_y + box_height * 0.18:
+        return True
+    return False
+
+
 def _diagnostic_landmarks(face: dict) -> list[list[float]] | None:
     landmarks = face.get("landmarks")
     if not isinstance(landmarks, (list, tuple)) or not landmarks:
@@ -307,12 +439,23 @@ def _evaluate_result(result: object) -> dict | None:
             record["reason"] = "degenerate_box_after_clipping"
             decisions.append(record)
             continue
+        if _implausible_face_geometry(face, (left, top, right, bottom), width, height):
+            record["reason"] = "implausible_face_geometry"
+            decisions.append(record)
+            continue
         normalised = {
             "x": left / width,
             "y": top / height,
             "width": box_width / width,
             "height": box_height / height,
         }
+        if (
+            normalised["width"] < MIN_FACE_SIZE
+            or normalised["height"] < MIN_FACE_SIZE
+        ):
+            record["reason"] = "face_too_small"
+            decisions.append(record)
+            continue
         record["decision"] = "accepted"
         record["reason"] = "accepted"
         record["final_box_normalized"] = normalised
@@ -331,28 +474,85 @@ def _evaluate_result(result: object) -> dict | None:
     return {"width": width, "height": height, "accepted": accepted, "decisions": decisions}
 
 
-def detect_image_bytes(data: bytes) -> str:
-    """Run package detection + embeddings for one encoded image."""
-    service = _load_service()
-    result = service.detect_faces_detailed(data, include_embeddings=True)
+def _decode_image_bytes(data: bytes, max_side: int | None = None):
+    """Decode encoded image bytes to an RGB array, optionally downscaled.
+
+    Runs in the download/loader thread so decoding overlaps with downloads and
+    inference.  JPEG images use libjpeg draft decoding for large reductions,
+    EXIF orientation is applied and the longest side is capped at
+    ``max_side`` (default ``DECODE_SIZE``, ``0`` keeps full resolution).
+    """
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        return None
+    if len(data) > MAX_IMAGE_BYTES:
+        LOGGER.warning("Skipping face image larger than %d bytes", MAX_IMAGE_BYTES)
+        return None
+    limit = int(DECODE_SIZE if max_side is None else max_side)
+    try:
+        import numpy as np
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(bytes(data))) as pil:
+            width, height = pil.size
+            if limit > 0 and max(width, height) > limit:
+                scale = float(limit) / float(max(width, height))
+                if (pil.format or "") in ("JPEG", "MPO"):
+                    try:
+                        pil.draft(
+                            "RGB",
+                            (
+                                max(1, math.ceil(width * scale)),
+                                max(1, math.ceil(height * scale)),
+                            ),
+                        )
+                    except Exception:  # noqa: BLE001 - optional draft optimization
+                        pass
+            try:
+                orientation = pil.getexif().get(0x0112, 1)
+            except Exception:  # noqa: BLE001 - ignore malformed EXIF
+                orientation = 1
+            image = (
+                ImageOps.exif_transpose(pil)
+                if orientation not in (None, 1)
+                else pil
+            )
+            if image.mode != "RGB":
+                image = image.convert("RGB")
+            if limit > 0 and max(image.size) > limit:
+                image.thumbnail((limit, limit), Image.Resampling.LANCZOS)
+            return np.array(image, dtype=np.uint8)
+    except Exception as exc:  # noqa: BLE001 - one unreadable photo must not fail the task
+        LOGGER.warning("Could not decode downloaded face image: %s", exc)
+        return None
+
+
+def _format_detections(result: object) -> str:
     evaluation = _evaluate_result(result)
     if evaluation is None:
         return ""
-    lines = [
+    return "\n".join(
         json.dumps(item["output"], separators=(",", ":"))
         for item in evaluation["accepted"]
-    ]
-    return "\n".join(lines)
+    )
 
 
-def diagnose_image_bytes(data: bytes) -> dict:
-    """Return local, read-only detection diagnostics for one encoded image.
-
-    The report contains every raw candidate, its filtering reason and the
-    final normalised box.  Embedding vectors are never included.
-    """
+def detect_image_bytes(data: bytes) -> str:
+    """Run package detection + embeddings for one encoded image."""
     service = _load_service()
-    result = service.detect_faces_detailed(data, include_embeddings=True)
+    return _format_detections(
+        service.detect_faces_detailed(data, include_embeddings=True)
+    )
+
+
+def detect_image_array(image) -> str:
+    """Run package detection + embeddings for one decoded RGB array."""
+    service = _load_service()
+    return _format_detections(
+        service.detect_faces_detailed(image, include_embeddings=True)
+    )
+
+
+def _diagnostic_report(service, result: object) -> dict:
     evaluation = _evaluate_result(result)
     if evaluation is None:
         return {"error": "invalid_detection_result"}
@@ -363,32 +563,71 @@ def diagnose_image_bytes(data: bytes) -> dict:
             "profile": PACKAGE_PROFILE,
             "detector_backend": _ACTIVE_DETECTOR_BACKEND,
             "min_confidence": MIN_SCORE,
+            "min_face_size": MIN_FACE_SIZE,
             "secondary_mode": PACKAGE_SECONDARY_MODE,
             "tiling": PACKAGE_TILING,
+            "decode_size": DECODE_SIZE,
         },
         "accepted_count": len(evaluation["accepted"]),
         "faces": evaluation["decisions"],
     }
 
 
+def diagnose_image_bytes(data: bytes) -> dict:
+    """Return local, read-only detection diagnostics for one encoded image.
+
+    The report contains every raw candidate, its filtering reason and the
+    final normalised box.  Embedding vectors are never included.
+    """
+    service = _load_service()
+    result = service.detect_faces_detailed(data, include_embeddings=True)
+    return _diagnostic_report(service, result)
+
+
+def diagnose_image_array(image) -> dict:
+    """Return diagnostics for one decoded RGB array through the production path."""
+    service = _load_service()
+    result = service.detect_faces_detailed(image, include_embeddings=True)
+    return _diagnostic_report(service, result)
+
+
+def diagnose_image_file(path: str | Path) -> dict:
+    """Decode a local image with the production loader and return diagnostics."""
+    image = _load(str(path))
+    if image is None:
+        return {"error": "invalid_image"}
+    return diagnose_image_array(image)
+
+
 def _load(path: str):
-    """Read the downloaded image file into bytes (the file is removed afterwards)."""
+    """Read and decode a downloaded image in the loader thread."""
     try:
-        return Path(path).read_bytes()
+        if os.path.getsize(path) > MAX_IMAGE_BYTES:
+            LOGGER.warning(
+                "Skipping downloaded face image %s larger than %d bytes",
+                path,
+                MAX_IMAGE_BYTES,
+            )
+            return None
+        data = Path(path).read_bytes()
     except OSError as exc:
         LOGGER.warning("Could not read downloaded face image %s: %s", path, exc)
         return None
+    return _decode_image_bytes(data)
 
 
 def _infer(items: list) -> list[str]:
-    """Infer a batch of encoded images, isolating per-image failures."""
+    """Infer a batch of decoded images, isolating per-image failures."""
     results: list[str] = []
     for item in items:
         if item is None:
             results.append("")
             continue
         try:
-            results.append(detect_image_bytes(item))
+            if isinstance(item, (bytes, bytearray, memoryview)):
+                results.append(detect_image_bytes(bytes(item)))
+            else:
+                results.append(detect_image_array(item))
         except Exception as exc:  # noqa: BLE001 - one unreadable photo must not fail the task
             LOGGER.warning("smart-face-recognition failed on an image: %s", exc)
             results.append("")

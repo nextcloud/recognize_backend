@@ -91,7 +91,7 @@ def _single_face(result: str) -> dict:
         (4000, 3000, (1000.0, 750.0, 1800.0, 1350.0), (1000.0, 750.0, 1800.0, 1350.0)),
         (3000, 4000, (300.0, 1000.0, 900.0, 2200.0), (300.0, 1000.0, 900.0, 2200.0)),
         (1024, 1024, (0.0, 0.0, 512.0, 512.0), (0.0, 0.0, 512.0, 512.0)),
-        (12000, 9000, (11900.0, 8900.0, 12000.0, 9000.0), (11900.0, 8900.0, 12000.0, 9000.0)),
+        (12000, 9000, (11400.0, 8600.0, 12000.0, 9000.0), (11400.0, 8600.0, 12000.0, 9000.0)),
     ],
 )
 def test_coordinate_roundtrip(monkeypatch, width, height, box, expected):
@@ -175,6 +175,27 @@ def test_invalid_image_dimensions_return_empty_output(monkeypatch, result):
     assert smart_face.detect_image_bytes(b"image") == ""
 
 
+def test_rejects_tiny_faces_below_minimum_size(monkeypatch):
+    monkeypatch.setattr(smart_face, "MIN_FACE_SIZE", 0.03)
+    normal = _face()
+    tiny_logo = _face(
+        box={"left": 10.0, "top": 10.0, "right": 14.0, "bottom": 16.0},
+        score=0.99,
+    )
+    _use_service(
+        monkeypatch,
+        {"width": 400, "height": 300, "faces": [normal, tiny_logo]},
+    )
+
+    report = smart_face.diagnose_image_bytes(b"image")
+
+    assert report["accepted_count"] == 1
+    assert report["config"]["min_face_size"] == pytest.approx(0.03)
+    assert report["faces"][0]["decision"] == "accepted"
+    assert report["faces"][1]["decision"] == "rejected"
+    assert report["faces"][1]["reason"] == "face_too_small"
+
+
 def test_filters_backend_score_and_malformed_candidates(monkeypatch):
     valid = _face(score=smart_face.MIN_SCORE)
     faces = [
@@ -212,7 +233,7 @@ def test_rejects_faces_with_all_landmarks_outside_the_image(monkeypatch):
     outside_left = _face(landmarks=[(-60.0, 671.0), (-31.0, 675.0), (-59.0, 741.0), (-28.0, 784.0), (-9.0, 786.0)])
     outside_right = _face(landmarks=[(801.0, 10.0), (900.0, 10.0), (820.0, 20.0), (850.0, 30.0), (860.0, 40.0)])
     border_visible = _face(landmarks=[(0.0, 0.0), (-20.0, 10.0), (-10.0, 10.0), (-5.0, 20.0), (-2.0, 21.0)])
-    visible = _face(landmarks=[(-5.0, 10.0), (15.0, 10.0), (10.0, 30.0), (5.0, 45.0), (15.0, 45.0)])
+    visible = _face(landmarks=[(30.0, 45.0), (60.0, 45.0), (45.0, 65.0), (35.0, 85.0), (60.0, 85.0)])
     invalid_points = _face(landmarks=[("bad", 1.0), (None, 2.0)])
     empty_landmarks = _face(landmarks=[])
     _use_service(
@@ -239,12 +260,16 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
     )
     valid["quality_score"] = 0.9
     valid["quality_flags"] = ["blurry"]
+    bad_geometry = _face(
+        landmarks=[(30.0, 90.0), (60.0, 90.0), (45.0, 65.0), (30.0, 40.0), (60.0, 40.0)]
+    )
     faces = [
         valid,
         _face(backend="mtcnn"),
         _face(score=smart_face.MIN_SCORE - 0.01),
         _face(landmarks=[(-60.0, 671.0), (-31.0, 675.0), (-59.0, 741.0)]),
         _face(box={"left": 0, "top": 0, "right": 0, "bottom": 10}),
+        bad_geometry,
         _face(embedding=[]),
         "not-a-dict",
     ]
@@ -256,7 +281,9 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
     assert report["image"] == {"width": 800.0, "height": 600.0}
     assert report["accepted_count"] == 1
     assert report["config"]["min_confidence"] == smart_face.MIN_SCORE
+    assert smart_face.MIN_SCORE >= 0.65
     assert report["config"]["detector_backend"] == "scrfd"
+    assert report["config"]["decode_size"] == smart_face.DECODE_SIZE
     reasons = [face["reason"] for face in report["faces"]]
     assert reasons == [
         "accepted",
@@ -264,6 +291,7 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
         "invalid_or_low_confidence",
         "all_landmarks_outside_image",
         "degenerate_box_after_clipping",
+        "implausible_face_geometry",
         "invalid_embedding",
         "malformed_face_entry",
     ]
@@ -282,6 +310,18 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
 
     _use_service(monkeypatch, None)
     assert smart_face.diagnose_image_bytes(b"image") == {"error": "invalid_detection_result"}
+
+
+def test_min_score_env_override_and_validation(monkeypatch):
+    monkeypatch.delenv("SMARTFACE_MIN_CONFIDENCE", raising=False)
+    assert smart_face._min_score_from_env() == pytest.approx(smart_face.PACKAGE_MIN_CONFIDENCE)
+
+    monkeypatch.setenv("SMARTFACE_MIN_CONFIDENCE", "0.72")
+    assert smart_face._min_score_from_env() == pytest.approx(0.72)
+
+    for invalid in ("not-a-number", "0.49", "0.96", "nan", "inf"):
+        monkeypatch.setenv("SMARTFACE_MIN_CONFIDENCE", invalid)
+        assert smart_face._min_score_from_env() == pytest.approx(smart_face.PACKAGE_MIN_CONFIDENCE)
 
 
 def test_normalise_vector_rejects_invalid_values():
@@ -309,3 +349,85 @@ def test_infer_isolates_failures_and_keeps_order(monkeypatch):
 
 def test_load_missing_file_returns_none(tmp_path):
     assert smart_face._load(str(tmp_path / "missing.jpg")) is None
+
+
+def test_decode_image_bytes_downscales_to_limit():
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (200, 100), (255, 0, 0)).save(buffer, format="PNG")
+
+    decoded = smart_face._decode_image_bytes(buffer.getvalue(), max_side=64)
+
+    assert decoded is not None
+    assert max(decoded.shape[:2]) == 64
+    assert decoded.shape[2] == 3
+    assert decoded[..., 0].mean() > 200
+
+
+def test_decode_image_bytes_applies_exif_orientation():
+    import io
+
+    from PIL import Image
+
+    image = Image.new("RGB", (80, 40), "white")
+    exif = Image.Exif()
+    exif[274] = 6
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", exif=exif)
+
+    decoded = smart_face._decode_image_bytes(buffer.getvalue(), max_side=0)
+
+    assert decoded is not None
+    # Orientation 6 rotates the 80x40 stored image to 40x80.
+    assert decoded.shape == (80, 40, 3)
+
+
+def test_decode_image_bytes_rejects_oversized_and_invalid(monkeypatch):
+    monkeypatch.setattr(smart_face, "MAX_IMAGE_BYTES", 3)
+    assert smart_face._decode_image_bytes(b"1234") is None
+    monkeypatch.setattr(smart_face, "MAX_IMAGE_BYTES", 100 * 1024 * 1024)
+    assert smart_face._decode_image_bytes(b"not an image") is None
+
+
+def test_load_decodes_image_file_with_cap(tmp_path, monkeypatch):
+    import numpy as np
+    from PIL import Image
+
+    path = tmp_path / "photo.png"
+    Image.new("RGB", (120, 80), (0, 0, 255)).save(path)
+    monkeypatch.setattr(smart_face, "DECODE_SIZE", 60)
+
+    decoded = smart_face._load(str(path))
+
+    assert isinstance(decoded, np.ndarray)
+    assert decoded.shape == (40, 60, 3)
+
+
+def test_detect_image_array_uses_decoded_array(monkeypatch):
+    import numpy as np
+
+    service = _use_service(monkeypatch, {"width": 10, "height": 10, "faces": []})
+    image = np.zeros((10, 10, 3), dtype=np.uint8)
+
+    assert smart_face.detect_image_array(image) == ""
+    assert len(service.calls) == 1
+    assert service.calls[0][0] is image
+    assert service.calls[0][1] is True
+
+
+def test_infer_array_isolates_failures_and_keeps_order(monkeypatch):
+    import numpy as np
+
+    def fake_detect(image) -> str:
+        if isinstance(image, np.ndarray) and image.shape == (2, 2, 3):
+            return '{"x":0.2}'
+        raise RuntimeError("broken image")
+
+    monkeypatch.setattr(smart_face, "detect_image_array", fake_detect)
+
+    ok = np.zeros((2, 2, 3), dtype=np.uint8)
+    broken = np.zeros((3, 3, 3), dtype=np.uint8)
+    assert smart_face._infer([ok, broken, None]) == ['{"x":0.2}', "", ""]

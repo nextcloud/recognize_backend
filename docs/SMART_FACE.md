@@ -7,15 +7,17 @@
 
 The production face task and the local face grouping path are built on the
 PyPI package [`smart-face-recognition`](https://pypi.org/project/smart-face-recognition/)
-(version 1.8.0 or newer, MIT). Version 1.8.0 is required by
-`requirements.txt`: it adds bounded singleton-to-core attachment refinement
-(default `attach_tolerance=0.015` with an ambiguity guard), confidence tiers and
-uncertainty diagnostics for incremental assignment, and trust-aware prototype
-updates that bound unreviewed automatic assignments. It includes the 1.7.0
-corrected SCRFD detector adapter, the Immich-inspired two-tier mutual-kNN
-grouping algorithm with core-point/minFaces gating, and the incremental
-multi-vote assignment / attach-only re-matching API used by the grouping
-bridge. The historical InsightFace pipeline in
+(version 1.9.0 or newer, MIT). Version 1.9.0 is required by
+`requirements.txt`: it adds precision-first detection defaults (confidence
+0.65, larger minimum face sizes, SCRFD preferred with RetinaFace fallback) and
+a five-point landmark geometry guard. It includes the 1.8.0 bounded
+singleton-to-core attachment refinement (default `attach_tolerance=0.015` with
+an ambiguity guard), confidence tiers and uncertainty diagnostics for
+incremental assignment, trust-aware prototype updates, the 1.7.0 corrected
+SCRFD detector adapter, the Immich-inspired two-tier mutual-kNN grouping
+algorithm with core-point/minFaces gating, and the incremental multi-vote
+assignment / attach-only re-matching API used by the grouping bridge. The
+historical InsightFace pipeline in
 `lib/classifiers/face.py` is kept only for the evaluation suite; it is no
 longer registered for production tasks.
 
@@ -34,10 +36,11 @@ per line with normalised fractions `x`, `y`, `width`, `height`, detector
 Recognize stores the detections in `oc_recognize_face_detections` exactly as
 before.
 
-Every package detection is filtered by detector backend and confidence:
-only `detector_backend` in `{"scrfd", "retinaface"}` with
-`detection_confidence >= 0.6`, at least one predicted landmark inside the
-image, a non-degenerate box and a usable embedding become Recognize
+Every package detection is filtered by detector backend, confidence and
+geometry: only `detector_backend` in `{"scrfd", "retinaface"}` with
+`detection_confidence >= 0.65`, at least one predicted landmark inside the
+image, plausible five-point face geometry (when all five landmarks are inside
+the image), a non-degenerate box and a usable embedding become Recognize
 detections. Boxes are clamped to the decoded image before normalisation.
 
 ## Installation
@@ -46,7 +49,7 @@ The package requires Python `>=3.11,<3.13` (the local deployment uses Python
 3.12). In the local ExApp virtual environment:
 
 ```bash
-pip install "smart-face-recognition[service]>=1.8.0,<2" \
+pip install "smart-face-recognition[service]>=1.9.0,<2" \
   "opencv-python-headless>=4.11,<5" \
   "opencv-contrib-python-headless>=4.11,<5" \
   PyMySQL
@@ -107,13 +110,34 @@ The service is configured in code (not only via `settings.json`):
   `attach_tolerance=0.015` with strongest-neighbour ambiguity guard; the bridge
   uses the package defaults)
 * detector backend: `scrfd` primary, `retinaface` fallback when SCRFD is
-  unavailable; `secondary_mode="off"` and `min_confidence=0.6` via
-  `FaceService.configure_detection(...)`
+  unavailable; `secondary_mode="off"` and `min_confidence=0.65` via
+  `FaceService.configure_detection(...)`; the confidence floor can be raised
+  (or, with higher false-positive risk, lowered) through
+  `SMARTFACE_MIN_CONFIDENCE` in the range 0.50–0.95, default 0.65
 * `tiling="off"` via `FaceService.configure_detection(...)` (tiling returned
   duplicate tile-clipped boxes and made detection 8-35x slower on large
   photos)
 * filter in `smart_face.py`: allowed backends `scrfd`/`retinaface`, confidence
-  `>= 0.6`, at least one landmark inside the image, valid box and embedding
+  `>= SMARTFACE_MIN_CONFIDENCE` (default 0.65), at least one landmark inside the image, plausible five-point
+  geometry, valid box and embedding, and normalised box width and height at
+  least `SMARTFACE_MIN_FACE_SIZE` (default 0.03).  The minimum-size filter rejects tiny logo/watermark and
+  icon boxes at ingestion; those detections were already ignored by the
+  grouping bridge (`MIN_DETECTION_SIZE = 0.03`), so they no longer reach the
+  UI or the database either.
+
+## Image decoding
+
+`smart_face.py` decodes each downloaded image in the loader thread before
+inference (`Processor.load`), so decoding overlaps with downloads and task
+inference. JPEG images use reduced DCT draft decoding, the EXIF orientation is
+applied, and the longest side is capped at `SMARTFACE_DECODE_SIZE` pixels
+(default 1600; `0` keeps the full resolution). Since the detector resizes its
+input to 640 px and the embedding crop is 112 px, TaskProcessing coordinates
+stay normalised fractions of the decoded image. On 12 local high-resolution
+benchmark photos (up to 3744 x 5616), the old full-resolution path took up to
+1.7 s per image (decode + detect + embed) versus 0.17-0.20 s with the 1600 px
+cap; the face count was identical and the largest offset of a normalised box
+was 0.0034.
 
 ## False-positive protection
 
@@ -124,8 +148,11 @@ icons, screenshots, document pages) this produced 9 false boxes on 3 images.
 The package 1.5.x fix and the integration filter reject those fallbacks; the
 benchmark audit of 1,383 images found 25 extra RetinaFace detections, of which
 5 were non-face regions (landmark filter rejects 2, logo/watermark boxes and
-an ear/hair candidate remain). With the 0.6 floor the original benchmark
-still detects 1,381 of 1,383 main faces (99.9 %).
+an ear/hair candidate remain). The 0.65 floor keeps scores for 1,381 of 1,383
+main faces; the five-point geometry guard rejects boxes whose eye, nose and
+mouth landmarks are in an impossible order or outside the box (for example the
+ear/hair candidates). Wrong boxes are preferred to be dropped rather than
+stored as a wrong face.
 
 The 38-face mixed group in the local Nextcloud library was traced to those
 legacy RetinaFace non-face boxes (neck, ear, fence and border regions) being
@@ -136,6 +163,14 @@ an articulation-point check detaches bridge faces joining unrelated
 components. On the existing 3,145-face database snapshot the full reconcile
 breaks the 38-face group into at most 18 legacy false detections; new
 detections with SCRFD do not recreate them, and re-detection removes them.
+
+Tiny false boxes (for example the 1.1% x 2.1% logo/watermark candidates in
+the benchmark audit) are now rejected by `SMARTFACE_MIN_FACE_SIZE` (default
+3% of image width/height) before storage.  The filter does not remove already
+stored legacy rows; a fresh face detection run (or an explicit cleanup) is
+needed for those.  Existing automatic detection results remain unchanged for
+all real faces in the benchmark: the smallest expected main face is 13.4% x
+18.2% wide/high.
 
 ## Local diagnostics
 
@@ -152,7 +187,9 @@ landmark points and how many are inside the image, quality score/flags), the
 filtering decision and reason (`accepted`, `unsupported_detector_backend`,
 `invalid_or_low_confidence`, `all_landmarks_outside_image`, `invalid_box`,
 `invalid_embedding`, `degenerate_box_after_clipping`,
-`malformed_face_entry`) and the final normalised box for accepted faces.
+`implausible_face_geometry`, `face_too_small`, `malformed_face_entry`) and
+the final normalised box for
+   accepted faces.
 Embedding vectors are never included. The report `config.detector_backend`
 shows the active detector (`scrfd` or fallback `retinaface`).
 
@@ -195,25 +232,52 @@ of thousands of detections:
    * unreviewed automatic assignments use lower prototype trust (high tier
      0.5, provisional 0.15, manual/legacy 1.0) and decisions carry confidence
      tiers/uncertainty diagnostics (ranking only, not calibrated probabilities)
-4. **Preserves user work.** Existing cluster IDs are never deleted or
-   recreated during normal polling. New groups insert new cluster rows;
-   changed detections are updated; groups of size `< 2`
-   (`SMARTFACE_GROUPING_MIN_CLUSTER_SIZE`) stay ungrouped with
-   `cluster_id = NULL`; empty untitled clusters freed by deletions are removed.
-   Named clusters (non-empty title) and contact-linked clusters (when the
-   Recognize schema has `contact_uid`) are never modified by the automatic
-   full reconcile.
-5. **Periodic ungrouped re-matching.** Like Immich's periodic unassigned-face
+4. **Conservative duplicate-cluster merge.** Incremental uploads can produce
+   small untitled groups of the same person beside an existing large group
+   when a same-day batch is slightly below the 0.45 attach threshold.  A
+   merge pass therefore compares automatic untitled clusters and combines a
+   smaller cluster into a larger/older one only when member-level evidence is
+   strong: at least `SMARTFACE_GROUPING_MERGE_MIN_FRACTION` (default 0.80) of
+   the source faces have at least `min_votes` (default 2) target members within
+   `merge_threshold = threshold - SMARTFACE_GROUPING_MERGE_TOLERANCE` (default
+   0.07, i.e. 0.38 at the calibrated 0.45 threshold) and each face's centroid
+   similarity reaches that threshold, every source face has at least one
+   target neighbour above the support floor, and the larger/older target
+   cluster wins.  It runs immediately for newly created groups (focus pass),
+   once per process for existing split clusters, after new groups have been
+   quiet for `SMARTFACE_GROUPING_MERGE_AFTER_GROUPS_INTERVAL` seconds (default
+   60, full pass), and every `SMARTFACE_GROUPING_MERGE_INTERVAL` seconds
+   (default 86400) as a safety net; `python lib/smart_face_grouping.py
+   --merge --user admin` runs it on demand.  Named clusters, contact-linked
+   clusters and clusters containing ineligible detections are never merged;
+   the larger/older target ID is always kept and only the smaller untitled
+   source cluster row is removed.  On local incremental simulations with
+   CASIA-WebFace (576- and 638-photo identities, same-person photos arriving
+   in small batches), this reduced 23 and 31 split groups to 7 and 4 groups
+   with pairwise precision 1.000 and recall 0.50 -> 0.87 / 0.48 -> 0.94; on
+   the Nextcloud benchmark incremental simulation extension splits dropped
+   from 10 to 2, extension intact identities rose 665 -> 670 and recall
+   0.876 -> 0.938 (precision 0.9946 -> 0.9949), original unchanged at 474/475
+   intact with precision 1.000; a 20,000-face CASIA run added zero
+   wrong-dominant merges and the local production cache needed zero merges.
+5. **Preserves user work.** Existing cluster IDs and titles are preserved by
+   normal polling. New groups insert new cluster rows; changed detections are
+   updated; groups of size `< 2` (`SMARTFACE_GROUPING_MIN_CLUSTER_SIZE`) stay
+   ungrouped with `cluster_id = NULL`; empty untitled clusters freed by
+   deletions are removed. Named clusters (non-empty title) and contact-linked
+   clusters (when the Recognize schema has `contact_uid`) are never modified
+   by the automatic full reconcile or duplicate merge.
+6. **Periodic ungrouped re-matching.** Like Immich's periodic unassigned-face
    job, eligible ungrouped faces are re-matched against existing clusters every
    `SMARTFACE_GROUPING_REMATCH_INTERVAL` seconds (default 86400) or on demand:
    `python lib/smart_face_grouping.py --rematch --user admin`. Re-matching is
    attach-only (multi-vote + margin, `create_groups=False`), never creates new
    clusters or renames anything, and preserves cluster IDs.
-6. **Full title-preserving reconcile.** On the first start of algorithm
-   version 4, users with at most `SMARTFACE_GROUPING_FULL_REGROUP_LIMIT`
+7. **Full title-preserving reconcile.** On the first start of algorithm
+   version 5, users with at most `SMARTFACE_GROUPING_FULL_REGROUP_LIMIT`
    detections (default 50000) are regrouped once automatically with the
-   package 1.8.0 bounded refinement. Larger
-   libraries log a warning and can be reconciled explicitly:
+   package 1.8.0 bounded refinement, followed by the duplicate merge pass.
+   Larger libraries log a warning and can be reconciled explicitly:
 
    ```bash
    # all users (can be slow for hundreds of thousands of faces)
@@ -222,6 +286,8 @@ of thousands of detections:
    python lib/smart_face_grouping.py --reconcile --user admin
    # re-match ungrouped faces against existing clusters and exit
    python lib/smart_face_grouping.py --rematch --user admin
+   # merge duplicate untitled clusters and exit
+   python lib/smart_face_grouping.py --merge --user admin
    # process one incremental poll and exit
    python lib/smart_face_grouping.py --once
    ```
@@ -253,9 +319,21 @@ SMARTFACE_GROUPING_CORE_MIN_SIZE=3
 SMARTFACE_GROUPING_WEAK_MARGIN=0.09
 # SMARTFACE_GROUPING_WEAK_THRESHOLD=0.36
 SMARTFACE_GROUPING_REMATCH_INTERVAL=86400
+SMARTFACE_GROUPING_MERGE_INTERVAL=86400
+SMARTFACE_GROUPING_MERGE_AFTER_GROUPS_INTERVAL=60
+SMARTFACE_GROUPING_MERGE_TOLERANCE=0.07
+SMARTFACE_GROUPING_MERGE_MIN_FRACTION=0.80
+SMARTFACE_GROUPING_MERGE_FULL_CLUSTER_LIMIT=20000
 SMARTFACE_GROUPING_MIN_CLUSTER_SIZE=2
 SMARTFACE_GROUPING_CACHE_SAVE_INTERVAL=60
 SMARTFACE_GROUPING_FULL_REGROUP_LIMIT=50000
+# optional: cap the longest decoded image side for face detection (0 = full)
+# SMARTFACE_DECODE_SIZE=1600
+# optional: minimum detector confidence (default 0.65, range 0.50-0.95);
+# keep >= 0.65 for precision-first recognition
+# SMARTFACE_MIN_CONFIDENCE=0.65
+# optional: minimum normalised face box width/height (0..0.5)
+# SMARTFACE_MIN_FACE_SIZE=0.03
 # optional: force a specific cache directory or SCRFD model file
 # SMARTFACE_GROUPING_CACHE_DIR=~/.local/share/recognize_backend/smart_face/grouping_cache
 # FACE_SCRFD_MODEL_PATH=/path/to/det_10g.onnx

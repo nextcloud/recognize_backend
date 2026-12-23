@@ -12,8 +12,19 @@ Offline re-run of the production detection/filter/grouping path with
 SCRFD detections from the 1.7.0 run are unchanged; grouping, evaluation and
 the incremental holdout simulation were re-run with package 1.8.0.
 
+> **Production note (package 1.9.0):** PR #24 now requires
+> `smart-face-recognition>=1.9.0`, which raises the production detection
+> confidence floor from 0.60 to 0.65 and adds a five-point landmark geometry
+> guard (see `docs/SMART_FACE.md`). The benchmark results below were produced
+> with package 1.8.0 at `min_confidence=0.60`. Embeddings and grouping are
+> unchanged, but the 0.65 floor keeps 1,381 of 1,383 main faces (one further
+> low-confidence close-up is dropped) in exchange for lower false-positive
+> risk. A full 1.9.0 detection/geometry rerun is not part of this historical
+> benchmark.
+
 - **Detection:** SCRFD `det_10g.onnx` primary detector (RetinaFace fallback),
-  `Buffalo_L`, `maximum_accuracy` profile, `min_confidence=0.60`, tiling and
+  `Buffalo_L`, `maximum_accuracy` profile, `min_confidence=0.60` (historical
+  1.8.0 benchmark setting; package 1.9.0 uses 0.65), tiling and
   secondary detectors disabled, production backend/landmark filter in
   `lib/classifiers/smart_face.py`.
 - **Grouping:** Immich-inspired core-point / `minFaces` mutual-kNN graph
@@ -61,8 +72,10 @@ Key points:
   live extra detections on 19 images. The remaining miss `face_0806` belongs to
   an identity whose other faces still cluster; it is recovered at
   `min_confidence=0.50` (score 0.5967) along with 3 extra boxes (`face_0115`
-  0.5322, `face_1030` 0.5864, plus another hard-case extra), so the production
-  floor stays 0.60 (see [`data/improvements/threshold_check.json`](data/improvements/threshold_check.json)).
+  0.5322, `face_1030` 0.5864, plus another hard-case extra), so the 1.8.0
+  production floor stayed 0.60 (see
+  [`data/improvements/threshold_check.json`](data/improvements/threshold_check.json);
+  package 1.9.0 now uses 0.65 as described in the production note above).
 - The core/minFaces grouper with bounded refinement assigns all 1,382 detected
   main faces correctly across all 475 identities: 0 splits, 0 ungrouped faces,
   0 mixed clusters, pairwise precision/recall/F1 1.000 (unchanged from 1.7.0).

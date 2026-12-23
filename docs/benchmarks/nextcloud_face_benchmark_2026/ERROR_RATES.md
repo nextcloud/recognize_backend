@@ -8,7 +8,9 @@
 ## Package 1.8.0 re-run (SCRFD + core/minFaces kNN + bounded refinement) — 2026-12-22
 
 Offline re-run of the production filter with `smart-face-recognition` 1.8.0
-(SCRFD primary, `min_confidence=0.60`, tiling/secondary off; grouping core
+(SCRFD primary, `min_confidence=0.60` as the historical 1.8.0 setting;
+package 1.9.0 now uses 0.65 with a five-point geometry guard, see the
+production note in [`README.md`](README.md); tiling/secondary off; grouping core
 threshold 0.45, weak-edge threshold 0.36, `core_min_size=3`, margin 0.05,
 bounded singleton-to-core attachment refinement `attach_tolerance=0.015` with
 an ambiguity guard) on the 1,383-image original benchmark and the 1,726-image
@@ -36,10 +38,11 @@ Important:
 - Original benchmark: SCRFD + Immich-inspired core/minFaces kNN assigns all
   1,382 detected main faces correctly across all 475 identities (0 splits, 0
   ungrouped, 0 mixed clusters, pairwise F1 1.000). One face (`face_0806`, score
-  0.5967 at min 0.50) remains undetected at the production floor 0.60; it
+  0.5967 at min 0.50) remains undetected at the 1.8.0 production floor 0.60; it
   belongs to an identity with other detected images, so every identity is still
   fully intact. At 0.50 the face is recovered but 3 extra boxes appear, so the
-  floor stays 0.60.
+  1.8.0 floor stayed 0.60. Package 1.9.0 now requires 0.65 and adds the
+  geometry guard; 1,381 of 1,383 main faces remain above that floor.
 - Extension: the remaining 0.5% strict precision loss comes from 4
   cross-dataset mixed clusters (22 faces) between CASIA and
   CelebA-remaining/LFW; all 6 combined original+extension mixed clusters (55

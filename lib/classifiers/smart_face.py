@@ -51,7 +51,6 @@ PROVIDER_NAME = "Recognize Face Recognition (smart-face-recognition)"
 DEFAULT_MODEL = "smart-face-recognition/Buffalo_L"
 MODEL_PACK = DEFAULT_MODEL
 EXPECTED_RUNTIME = 15
-MIN_SCORE = PACKAGE_MIN_CONFIDENCE
 ALLOWED_DETECTOR_BACKENDS = frozenset(
     {PACKAGE_DETECTOR_BACKEND, PACKAGE_FALLBACK_DETECTOR_BACKEND}
 )
@@ -60,6 +59,21 @@ DEFAULT_DECODE_SIZE = 1600
 DEFAULT_MIN_FACE_SIZE = 0.03
 
 LOGGER = logging.getLogger(os.environ.get("APP_ID", "recognize_backend"))
+
+
+def _min_score_from_env() -> float:
+    raw = os.environ.get("SMARTFACE_MIN_CONFIDENCE", "").strip()
+    if not raw:
+        return PACKAGE_MIN_CONFIDENCE
+    try:
+        value = float(raw)
+    except ValueError:
+        LOGGER.warning("Ignoring invalid SMARTFACE_MIN_CONFIDENCE=%r", raw)
+        return PACKAGE_MIN_CONFIDENCE
+    if not math.isfinite(value) or value < 0.50 or value > 0.95:
+        LOGGER.warning("Ignoring out-of-range SMARTFACE_MIN_CONFIDENCE=%r", raw)
+        return PACKAGE_MIN_CONFIDENCE
+    return value
 
 
 def _min_face_size_from_env() -> float:
@@ -90,6 +104,7 @@ def _decode_size_from_env() -> int:
 
 DECODE_SIZE = _decode_size_from_env()
 MIN_FACE_SIZE = _min_face_size_from_env()
+MIN_SCORE = _min_score_from_env()
 
 _SERVICE = None
 _SERVICE_LOCK = threading.Lock()

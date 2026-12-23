@@ -111,12 +111,14 @@ The service is configured in code (not only via `settings.json`):
   uses the package defaults)
 * detector backend: `scrfd` primary, `retinaface` fallback when SCRFD is
   unavailable; `secondary_mode="off"` and `min_confidence=0.65` via
-  `FaceService.configure_detection(...)`
+  `FaceService.configure_detection(...)`; the confidence floor can be raised
+  (or, with higher false-positive risk, lowered) through
+  `SMARTFACE_MIN_CONFIDENCE` in the range 0.50–0.95, default 0.65
 * `tiling="off"` via `FaceService.configure_detection(...)` (tiling returned
   duplicate tile-clipped boxes and made detection 8-35x slower on large
   photos)
 * filter in `smart_face.py`: allowed backends `scrfd`/`retinaface`, confidence
-  `>= 0.65`, at least one landmark inside the image, plausible five-point
+  `>= SMARTFACE_MIN_CONFIDENCE` (default 0.65), at least one landmark inside the image, plausible five-point
   geometry, valid box and embedding, and normalised box width and height at
   least `SMARTFACE_MIN_FACE_SIZE` (default 0.03).  The minimum-size filter rejects tiny logo/watermark and
   icon boxes at ingestion; those detections were already ignored by the
@@ -327,6 +329,9 @@ SMARTFACE_GROUPING_CACHE_SAVE_INTERVAL=60
 SMARTFACE_GROUPING_FULL_REGROUP_LIMIT=50000
 # optional: cap the longest decoded image side for face detection (0 = full)
 # SMARTFACE_DECODE_SIZE=1600
+# optional: minimum detector confidence (default 0.65, range 0.50-0.95);
+# keep >= 0.65 for precision-first recognition
+# SMARTFACE_MIN_CONFIDENCE=0.65
 # optional: minimum normalised face box width/height (0..0.5)
 # SMARTFACE_MIN_FACE_SIZE=0.03
 # optional: force a specific cache directory or SCRFD model file

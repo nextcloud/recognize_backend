@@ -312,6 +312,18 @@ def test_diagnose_image_bytes_reports_decisions_without_vectors(monkeypatch):
     assert smart_face.diagnose_image_bytes(b"image") == {"error": "invalid_detection_result"}
 
 
+def test_min_score_env_override_and_validation(monkeypatch):
+    monkeypatch.delenv("SMARTFACE_MIN_CONFIDENCE", raising=False)
+    assert smart_face._min_score_from_env() == pytest.approx(smart_face.PACKAGE_MIN_CONFIDENCE)
+
+    monkeypatch.setenv("SMARTFACE_MIN_CONFIDENCE", "0.72")
+    assert smart_face._min_score_from_env() == pytest.approx(0.72)
+
+    for invalid in ("not-a-number", "0.49", "0.96", "nan", "inf"):
+        monkeypatch.setenv("SMARTFACE_MIN_CONFIDENCE", invalid)
+        assert smart_face._min_score_from_env() == pytest.approx(smart_face.PACKAGE_MIN_CONFIDENCE)
+
+
 def test_normalise_vector_rejects_invalid_values():
     assert smart_face._normalise_vector([]) is None
     assert smart_face._normalise_vector([0.0, 0.0]) is None

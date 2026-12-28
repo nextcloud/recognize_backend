@@ -1426,7 +1426,8 @@ class SmartFaceGrouper:
         count = len(ids)
         cluster_ids = np.asarray(ids, dtype=np.int64)
         index_of = {cid: index for index, cid in enumerate(ids)}
-        pair_scores: dict[tuple[int, int], float] = {}
+        pairs: dict[int, list[int]] = defaultdict(list)
+        seen: set[tuple[int, int]] = set()
 
         def top_indices(
             scores: np.ndarray,
@@ -1480,7 +1481,7 @@ class SmartFaceGrouper:
                 )
             return selected
 
-        def add_pair(left: int, right: int, similarity: float) -> None:
+        def add_pair(left: int, right: int) -> None:
             if left == right or left not in states or right not in states:
                 return
             left_size = int(states[left]["size"])
@@ -1490,7 +1491,9 @@ class SmartFaceGrouper:
             else:
                 source, target = right, left
             edge = (source, target)
-            pair_scores[edge] = max(similarity, pair_scores.get(edge, -1.0))
+            if edge not in seen:
+                seen.add(edge)
+                pairs[source].append(target)
 
         if focus is not None:
             focus_ids = [cid for cid in ids if cid in focus]
@@ -1500,7 +1503,7 @@ class SmartFaceGrouper:
                 focus_index = index_of[focus_cid]
                 sims = centroids @ centroids[focus_index]
                 for index in shortlist_indices(sims, focus_index):
-                    add_pair(focus_cid, ids[index], float(sims[index]))
+                    add_pair(focus_cid, ids[index])
         else:
             block_rows = max(1, min(count, 2_000_000 // max(1, count)))
             for start in range(0, count, block_rows):
@@ -1511,24 +1514,7 @@ class SmartFaceGrouper:
                     source_index = start + offset
                     source_cid = ids[source_index]
                     for index in shortlist_indices(row, source_index):
-                        add_pair(source_cid, ids[index], float(row[index]))
-
-        candidates_by_source: dict[int, list[tuple[int, float]]] = defaultdict(list)
-        for (source, target), similarity in pair_scores.items():
-            candidates_by_source[source].append((target, similarity))
-        pairs: dict[int, list[int]] = {}
-        for source, candidates in candidates_by_source.items():
-            target_ids = np.asarray([target for target, _ in candidates], dtype=np.int64)
-            similarities = np.asarray(
-                [similarity for _, similarity in candidates], dtype=np.float32
-            )
-            selected = top_indices(
-                similarities,
-                np.arange(len(candidates), dtype=np.int64),
-                _MERGE_CANDIDATE_MAX,
-                target_ids,
-            )
-            pairs[source] = [int(target_ids[index]) for index in selected]
+                        add_pair(source_cid, ids[index])
         return pairs
 
     def _merge_pair_score(

@@ -496,8 +496,7 @@ def test_merge_candidate_shortlist_only_sorts_bounded_candidates(monkeypatch):
 
     pairs = SmartFaceGrouper._merge_candidate_pairs(states, focus=None)
 
-    assert len(pairs[1]) == grouper_module._MERGE_CANDIDATE_MAX
-    assert pairs[1] == list(range(2, 26))
+    assert pairs[1] == list(range(2, 65))
 
     focused_pairs = SmartFaceGrouper._merge_candidate_pairs(states, focus={1})
 

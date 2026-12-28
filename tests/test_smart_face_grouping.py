@@ -163,6 +163,35 @@ def test_cache_rebuild_keeps_only_eligible_clustered_members(grouper):
     assert cache.cluster_to_row == {10: 0, 11: 1}
 
 
+def test_cache_rebuild_accumulates_vectors_in_bounded_batches(monkeypatch):
+    count = 8193
+    cache = _UserFaceCache(dimension=4, capacity=count)
+    cache.ids[:count] = np.arange(1, count + 1)
+    cache.cluster_ids[:count] = 10
+    cache.eligible[:count] = True
+    cache.vectors[:count] = np.array([1, 0, 0, 0], dtype=np.float16)
+    cache.size = count
+    cache.max_id = count
+
+    original_add = np.add
+    original_add_at = original_add.at
+    batch_sizes = []
+
+    def track_add_at(target, indices, values):
+        batch_sizes.append(values.shape[0])
+        original_add_at(target, indices, values)
+
+    monkeypatch.setattr(
+        grouper_module.np, "add", types.SimpleNamespace(at=track_add_at)
+    )
+    cache.rebuild_index()
+    monkeypatch.setattr(grouper_module.np, "add", original_add)
+
+    assert batch_sizes == [8192, 1]
+    assert cache.cluster_counts[0] == count
+    np.testing.assert_allclose(cache.cluster_centroids[0], [1, 0, 0, 0])
+
+
 def test_cache_write_failure_keeps_cache_dirty(tmp_path, monkeypatch):
     grouper = SmartFaceGrouper.__new__(SmartFaceGrouper)
     grouper.cache_dir = tmp_path

@@ -75,6 +75,7 @@ _MERGE_CANDIDATE_FLOOR = 0.30
 _MERGE_CANDIDATE_MAX = 24
 _MERGE_MIN_SUPPORT_DELTA = 0.10
 _MERGE_MAX_PASSES = 10
+_INDEX_REBUILD_BATCH_SIZE = 8192
 
 
 def _log(message: str, *args: Any) -> None:
@@ -265,8 +266,14 @@ class _UserFaceCache:
         self.cluster_sums[:need] = 0
         self.cluster_centroids[:need] = 0
         self.cluster_to_row = {int(cid): row for row, cid in enumerate(unique.tolist())}
-        vectors = self.vectors[positions].astype(np.float32)
-        np.add.at(self.cluster_sums[:need], inverse, vectors)
+        for start in range(0, positions.size, _INDEX_REBUILD_BATCH_SIZE):
+            end = start + _INDEX_REBUILD_BATCH_SIZE
+            batch_positions = positions[start:end]
+            np.add.at(
+                self.cluster_sums[:need],
+                inverse[start:end],
+                self.vectors[batch_positions],
+            )
         self.cluster_counts[:need] = np.bincount(inverse, minlength=need).astype(np.int32)
         norms = np.linalg.norm(self.cluster_sums[:need], axis=1, keepdims=True)
         non_zero = norms[:, 0] > 0

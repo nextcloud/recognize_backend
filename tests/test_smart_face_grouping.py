@@ -8,6 +8,7 @@ assignment logic with a small in-memory fake SQL connection.
 """
 from __future__ import annotations
 
+import builtins
 import importlib
 import json
 import sys
@@ -474,4 +475,32 @@ def test_new_defaults_use_core_weak_threshold_and_core_min_size(tmp_path, monkey
     assert grouper.weak_threshold == pytest.approx(0.36)
     assert grouper.core_min_size == 3
     assert grouper.rematch_interval == 86400
+
+
+def test_merge_candidate_shortlist_only_sorts_bounded_candidates(monkeypatch):
+    original_sorted = builtins.sorted
+    large_sort_sizes = []
+
+    def track_sorted(values, *args, **kwargs):
+        values = list(values)
+        if len(values) > grouper_module._MERGE_CANDIDATE_MAX:
+            large_sort_sizes.append(len(values))
+        return original_sorted(values, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "sorted", track_sorted)
+    centroid = np.array([1.0, 0.0], dtype=np.float32)
+    states = {
+        cluster_id: {"centroid": centroid, "size": 1 if cluster_id == 1 else 2}
+        for cluster_id in range(1, 65)
+    }
+
+    pairs = SmartFaceGrouper._merge_candidate_pairs(states, focus=None)
+
+    assert len(pairs[1]) == grouper_module._MERGE_CANDIDATE_MAX
+    assert pairs[1] == list(range(2, 26))
+
+    focused_pairs = SmartFaceGrouper._merge_candidate_pairs(states, focus={1})
+
+    assert focused_pairs == {1: list(range(2, 26))}
+    assert large_sort_sizes == [64, 64]
 

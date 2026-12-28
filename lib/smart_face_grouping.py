@@ -1423,11 +1423,64 @@ class SmartFaceGrouper:
         centroids = np.stack(
             [states[cid]["centroid"] for cid in ids]
         ).astype(np.float32, copy=False)
+        count = len(ids)
+        cluster_ids = np.asarray(ids, dtype=np.int64)
         index_of = {cid: index for index, cid in enumerate(ids)}
-        pairs: dict[int, list[int]] = defaultdict(list)
-        seen: set[tuple[int, int]] = set()
+        pair_scores: dict[tuple[int, int], float] = {}
 
-        def add_pair(left: int, right: int) -> None:
+        def top_indices(
+            scores: np.ndarray,
+            candidate_indices: np.ndarray,
+            limit: int,
+            candidate_ids: np.ndarray | None = None,
+        ) -> list[int]:
+            if limit <= 0 or candidate_indices.size == 0:
+                return []
+            sort_ids = cluster_ids if candidate_ids is None else candidate_ids
+            if candidate_indices.size <= limit:
+                selected = candidate_indices
+            else:
+                candidate_scores = scores[candidate_indices]
+                cutoff_index = candidate_scores.size - limit
+                cutoff_score = np.partition(candidate_scores, cutoff_index)[cutoff_index]
+                better = candidate_indices[candidate_scores > cutoff_score]
+                tied = candidate_indices[candidate_scores == cutoff_score]
+                tied_count = limit - better.size
+                if tied.size > tied_count:
+                    tied_ids = sort_ids[tied]
+                    cutoff_id = np.partition(tied_ids, tied_count - 1)[tied_count - 1]
+                    tied = tied[tied_ids <= cutoff_id]
+                selected = np.concatenate((better, tied))
+            return sorted(
+                selected.tolist(),
+                key=lambda index: (-float(scores[index]), int(sort_ids[index])),
+            )
+
+        def shortlist_indices(scores: np.ndarray, source_index: int) -> list[int]:
+            top = top_indices(
+                scores,
+                np.arange(count, dtype=np.int64),
+                min(count, _MERGE_CANDIDATE_TOP),
+            )
+            selected = [index for index in top if index != source_index]
+            selected = selected[:_MERGE_CANDIDATE_TOP]
+            extra = np.flatnonzero(scores >= _MERGE_CANDIDATE_FLOOR)
+            if extra.size:
+                extra = extra[extra != source_index]
+                if selected:
+                    extra = extra[
+                        ~np.isin(extra, np.asarray(selected, dtype=np.int64))
+                    ]
+                selected.extend(
+                    top_indices(
+                        scores,
+                        extra,
+                        _MERGE_CANDIDATE_MAX - len(selected),
+                    )
+                )
+            return selected
+
+        def add_pair(left: int, right: int, similarity: float) -> None:
             if left == right or left not in states or right not in states:
                 return
             left_size = int(states[left]["size"])
@@ -1437,66 +1490,45 @@ class SmartFaceGrouper:
             else:
                 source, target = right, left
             edge = (source, target)
-            if edge not in seen:
-                seen.add(edge)
-                pairs[source].append(target)
+            pair_scores[edge] = max(similarity, pair_scores.get(edge, -1.0))
 
         if focus is not None:
             focus_ids = [cid for cid in ids if cid in focus]
             if not focus_ids:
                 return {}
             for focus_cid in focus_ids:
-                sims = centroids @ centroids[index_of[focus_cid]]
-                order = [
-                    idx for idx in np.argsort(-sims).tolist()
-                    if ids[idx] != focus_cid
-                ]
-                selected = [ids[idx] for idx in order[:_MERGE_CANDIDATE_TOP]]
-                for idx in order[_MERGE_CANDIDATE_TOP:]:
-                    if len(selected) >= _MERGE_CANDIDATE_MAX:
-                        break
-                    if float(sims[idx]) < _MERGE_CANDIDATE_FLOOR:
-                        break
-                    selected.append(ids[idx])
-                for other in selected:
-                    add_pair(focus_cid, other)
-            return pairs
+                focus_index = index_of[focus_cid]
+                sims = centroids @ centroids[focus_index]
+                for index in shortlist_indices(sims, focus_index):
+                    add_pair(focus_cid, ids[index], float(sims[index]))
+        else:
+            block_rows = max(1, min(count, 2_000_000 // max(1, count)))
+            for start in range(0, count, block_rows):
+                stop = min(count, start + block_rows)
+                sims_block = centroids[start:stop] @ centroids.T
+                for offset in range(stop - start):
+                    row = sims_block[offset]
+                    source_index = start + offset
+                    source_cid = ids[source_index]
+                    for index in shortlist_indices(row, source_index):
+                        add_pair(source_cid, ids[index], float(row[index]))
 
-        count = len(ids)
-        block_rows = max(1, min(count, 2_000_000 // max(1, count)))
-        for start in range(0, count, block_rows):
-            stop = min(count, start + block_rows)
-            sims_block = centroids[start:stop] @ centroids.T
-            for offset in range(stop - start):
-                row = sims_block[offset]
-                source_cid = ids[start + offset]
-                top_k = min(count, _MERGE_CANDIDATE_TOP)
-                if count > top_k:
-                    top_indices = np.argpartition(row, -top_k)[-top_k:]
-                else:
-                    top_indices = np.arange(count)
-                top_sorted = sorted(
-                    top_indices.tolist(),
-                    key=lambda idx: (-float(row[idx]), ids[idx]),
-                )
-                selected = [
-                    ids[idx] for idx in top_sorted if ids[idx] != source_cid
-                ][:_MERGE_CANDIDATE_TOP]
-                extra = np.flatnonzero(row >= _MERGE_CANDIDATE_FLOOR)
-                if extra.size:
-                    extra_sorted = sorted(
-                        extra.tolist(),
-                        key=lambda idx: (-float(row[idx]), ids[idx]),
-                    )
-                    for idx in extra_sorted:
-                        other = ids[idx]
-                        if other == source_cid or other in selected:
-                            continue
-                        if len(selected) >= _MERGE_CANDIDATE_MAX:
-                            break
-                        selected.append(other)
-                for other in selected:
-                    add_pair(source_cid, other)
+        candidates_by_source: dict[int, list[tuple[int, float]]] = defaultdict(list)
+        for (source, target), similarity in pair_scores.items():
+            candidates_by_source[source].append((target, similarity))
+        pairs: dict[int, list[int]] = {}
+        for source, candidates in candidates_by_source.items():
+            target_ids = np.asarray([target for target, _ in candidates], dtype=np.int64)
+            similarities = np.asarray(
+                [similarity for _, similarity in candidates], dtype=np.float32
+            )
+            selected = top_indices(
+                similarities,
+                np.arange(len(candidates), dtype=np.int64),
+                _MERGE_CANDIDATE_MAX,
+                target_ids,
+            )
+            pairs[source] = [int(target_ids[index]) for index in selected]
         return pairs
 
     def _merge_pair_score(

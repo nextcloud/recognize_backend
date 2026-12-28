@@ -151,7 +151,7 @@ def test_cache_roundtrip_persists_vectors_pending_and_cluster_index(grouper):
     assert loaded.cluster_counts[0] == 2
 
 
-def test_cache_rebuild_keeps_only_eligible_clustered_members(grouper):
+def test_cache_rebuild_keeps_only_eligible_clustered_members():
     cache = _UserFaceCache(dimension=4)
     cache.append_parsed((1, 10, True, _unit([1, 0, 0, 0]).astype(np.float16)), update_index=False)
     cache.append_parsed((2, 10, False, None), update_index=False)

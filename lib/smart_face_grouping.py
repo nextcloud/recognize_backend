@@ -507,6 +507,7 @@ class SmartFaceGrouper:
         self._last_global_max = -1
         self._last_sync_check = 0.0
         self._last_cache_save: dict[str, float] = {}
+        self._last_cache_write_failure: dict[str, float] = {}
         self._last_rematch: dict[str, float] = {}
         self._last_merge: dict[str, float] = {}
         self._pending_full_merge: set[str] = set()
@@ -574,16 +575,17 @@ class SmartFaceGrouper:
             LOGGER.warning("Could not read grouping cache %s: %s", path, exc)
             return None
 
-    def _write_cache_file(self, user_id: str, cache: _UserFaceCache) -> None:
+    def _write_cache_file(self, user_id: str, cache: _UserFaceCache) -> bool:
         path = self._cache_path(user_id)
         if path is None:
-            return
+            return True
         if cache.size == 0:
             try:
                 path.unlink(missing_ok=True)
-            except OSError:
-                pass
-            return
+            except OSError as exc:
+                LOGGER.warning("Could not remove grouping cache %s: %s", path, exc)
+                return False
+            return True
         meta = {
             "database": self.database,
             "prefix": self.prefix,
@@ -611,6 +613,8 @@ class SmartFaceGrouper:
                 temp.unlink(missing_ok=True)
             except OSError:
                 pass
+            return False
+        return True
 
     def _maybe_save_cache(
         self, user_id: str, cache: _UserFaceCache, *, force: bool = False
@@ -620,11 +624,20 @@ class SmartFaceGrouper:
         now = time.monotonic()
         if (
             not force
+            and now - self._last_cache_write_failure.get(user_id, 0.0)
+            < self.cache_save_interval
+        ):
+            return
+        if (
+            not force
             and cache.size > 5000
             and now - self._last_cache_save.get(user_id, 0.0) < self.cache_save_interval
         ):
             return
-        self._write_cache_file(user_id, cache)
+        if not self._write_cache_file(user_id, cache):
+            self._last_cache_write_failure[user_id] = now
+            return
+        self._last_cache_write_failure.pop(user_id, None)
         cache.dirty = False
         self._last_cache_save[user_id] = now
 

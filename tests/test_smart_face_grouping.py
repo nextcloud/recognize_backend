@@ -163,6 +163,48 @@ def test_cache_rebuild_keeps_only_eligible_clustered_members(grouper):
     assert cache.cluster_to_row == {10: 0, 11: 1}
 
 
+def test_cache_write_failure_keeps_cache_dirty(tmp_path, monkeypatch):
+    grouper = SmartFaceGrouper.__new__(SmartFaceGrouper)
+    grouper.cache_dir = tmp_path
+    grouper.database = "test"
+    grouper.prefix = "oc_"
+    grouper.dimension = 4
+    grouper.algorithm_version = "5"
+    grouper._last_cache_save = {}
+    grouper._last_cache_write_failure = {}
+    grouper.cache_save_interval = 60
+    now = [100.0]
+    monkeypatch.setattr(grouper_module.time, "monotonic", lambda: now[0])
+    cache = _UserFaceCache(dimension=4)
+    cache.append_parsed((1, 0, True, _unit([1, 0, 0, 0]).astype(np.float16)))
+    savez = np.savez
+    failed_writes = 0
+
+    def fail_save(*_args, **_kwargs):
+        nonlocal failed_writes
+        failed_writes += 1
+        raise OSError("disk full")
+
+    monkeypatch.setattr(grouper_module.np, "savez", fail_save)
+    grouper._maybe_save_cache("alice", cache)
+
+    assert cache.dirty is True
+    assert failed_writes == 1
+
+    now[0] += 5
+    grouper._maybe_save_cache("alice", cache)
+    assert failed_writes == 1
+
+    monkeypatch.setattr(grouper_module.np, "savez", savez)
+    now[0] += 60
+    grouper._maybe_save_cache("alice", cache)
+
+    assert cache.dirty is False
+    cache_path = grouper._cache_path("alice")
+    assert cache_path is not None
+    assert cache_path.is_file()
+
+
 def test_incremental_attach_votes_new_group_and_ambiguous_face(grouper):
     a1 = _unit([1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
     a2 = _unit([0.9, 0.4358899, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])

@@ -1,0 +1,8154 @@
+{
+ "benchmark": "nextcloud-face-grouping-2026 extension detection",
+ "generated_utc": "2026-12-22T15:14:01+00:00",
+ "config": {
+  "model": "smart-face-recognition/Buffalo_L",
+  "profile": "maximum_accuracy",
+  "detector_backend": "scrfd",
+  "fallback_detector_backend": "retinaface",
+  "scrfd_status": {
+   "available": true,
+   "backend": "scrfd",
+   "input_size": 640,
+   "error": null
+  },
+  "min_confidence": 0.6,
+  "secondary_mode": "off",
+  "tiling": "off",
+  "package_version": "1.8.0",
+  "python": "3.12.14",
+  "platform": "Linux-7.3.0-15-generic-aarch64-with-glibc2.44",
+  "workers": 6,
+  "worker_threads": 2,
+  "match_iou": 0.5
+ },
+ "timing": {
+  "wall_seconds": 210.699,
+  "images_per_second": 8.192,
+  "image_seconds_mean": 0.7296,
+  "image_seconds_p50": 0.6415,
+  "image_seconds_p95": 1.2245,
+  "image_seconds_max": 3.547,
+  "workers": 6,
+  "worker_threads": 2
+ },
+ "combined": {
+  "images_total": 1726,
+  "images_processed": 1726,
+  "expected_images_processed": 1726,
+  "images_without_detection": 11,
+  "errors": [],
+  "unprocessed_files": 0,
+  "accepted_detections": 1719,
+  "raw_candidates": 1719,
+  "diagnostic_decisions": 1719,
+  "rejected_candidates": 0,
+  "rejection_reasons": {},
+  "landmark_rejected_files": [],
+  "low_confidence_rejected": [],
+  "main_faces_detected": 1506,
+  "main_faces_missed": 220,
+  "main_detection_recall": 0.872538,
+  "missed_main_faces": [
+   {
+    "file": "casia_0011.png",
+    "subject": "casia_subject_073",
+    "accepted_detections": 1,
+    "best_iou": 0.497936,
+    "best_score": 0.7812292575836182,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0021.png",
+    "subject": "casia_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.477502,
+    "best_score": 0.7217103242874146,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0029.png",
+    "subject": "casia_subject_085",
+    "accepted_detections": 1,
+    "best_iou": 0.465036,
+    "best_score": 0.7276629209518433,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0039.png",
+    "subject": "casia_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.437703,
+    "best_score": 0.8031153678894043,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0052.png",
+    "subject": "casia_subject_022",
+    "accepted_detections": 1,
+    "best_iou": 0.48977,
+    "best_score": 0.6270178556442261,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0094.png",
+    "subject": "casia_subject_067",
+    "accepted_detections": 1,
+    "best_iou": 0.480053,
+    "best_score": 0.7610647678375244,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0095.png",
+    "subject": "casia_subject_044",
+    "accepted_detections": 1,
+    "best_iou": 0.499,
+    "best_score": 0.7577191591262817,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0119.png",
+    "subject": "casia_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.48977,
+    "best_score": 0.7281943559646606,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0141.png",
+    "subject": "casia_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.479258,
+    "best_score": 0.6985072493553162,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0150.png",
+    "subject": "casia_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.470029,
+    "best_score": 0.6480276584625244,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0171.png",
+    "subject": "casia_subject_077",
+    "accepted_detections": 1,
+    "best_iou": 0.478505,
+    "best_score": 0.8072940111160278,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0196.png",
+    "subject": "casia_subject_023",
+    "accepted_detections": 1,
+    "best_iou": 0.484225,
+    "best_score": 0.7523754835128784,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0232.png",
+    "subject": "casia_subject_027",
+    "accepted_detections": 1,
+    "best_iou": 0.476166,
+    "best_score": 0.6853750348091125,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0241.png",
+    "subject": "casia_subject_049",
+    "accepted_detections": 1,
+    "best_iou": 0.473321,
+    "best_score": 0.7584996819496155,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0245.png",
+    "subject": "casia_subject_032",
+    "accepted_detections": 1,
+    "best_iou": 0.480535,
+    "best_score": 0.7360010743141174,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0253.png",
+    "subject": "casia_subject_041",
+    "accepted_detections": 1,
+    "best_iou": 0.451024,
+    "best_score": 0.7892714738845825,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0289.png",
+    "subject": "casia_subject_098",
+    "accepted_detections": 1,
+    "best_iou": 0.431489,
+    "best_score": 0.7060344219207764,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0301.png",
+    "subject": "casia_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.473321,
+    "best_score": 0.7243825197219849,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0332.png",
+    "subject": "casia_subject_086",
+    "accepted_detections": 1,
+    "best_iou": 0.436247,
+    "best_score": 0.7041043639183044,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0347.png",
+    "subject": "casia_subject_027",
+    "accepted_detections": 1,
+    "best_iou": 0.444313,
+    "best_score": 0.7512768507003784,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0365.png",
+    "subject": "casia_subject_054",
+    "accepted_detections": 1,
+    "best_iou": 0.487858,
+    "best_score": 0.7664898633956909,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0372.png",
+    "subject": "casia_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.478535,
+    "best_score": 0.7589866518974304,
+    "candidate_reasons": []
+   },
+   {
+    "file": "casia_0384.png",
+    "subject": "casia_subject_024",
+    "accepted_detections": 1,
+    "best_iou": 0.479604,
+    "best_score": 0.7601252794265747,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0001.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.272337,
+    "best_score": 0.8617141246795654,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0006.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.393683,
+    "best_score": 0.8402631282806396,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0007.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.457537,
+    "best_score": 0.8503998517990112,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0008.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.355758,
+    "best_score": 0.9027197360992432,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0010.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.406392,
+    "best_score": 0.8418333530426025,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0011.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0012.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.470595,
+    "best_score": 0.8216054439544678,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0013.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.414026,
+    "best_score": 0.8527415990829468,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0014.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.47083,
+    "best_score": 0.8017549514770508,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0015.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.457459,
+    "best_score": 0.8451415300369263,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0018.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.416346,
+    "best_score": 0.8452984094619751,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0019.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.364583,
+    "best_score": 0.8825852870941162,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0020.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.39281,
+    "best_score": 0.8089663982391357,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0022.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.405287,
+    "best_score": 0.861845076084137,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0023.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.464252,
+    "best_score": 0.8356422185897827,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0024.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.435924,
+    "best_score": 0.8645858764648438,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0026.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.352668,
+    "best_score": 0.9080984592437744,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0027.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.449537,
+    "best_score": 0.8496127128601074,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0028.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.477561,
+    "best_score": 0.7745091915130615,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0030.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.38807,
+    "best_score": 0.8229202628135681,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0032.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.353152,
+    "best_score": 0.8838603496551514,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0033.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.461219,
+    "best_score": 0.7679965496063232,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0034.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.424616,
+    "best_score": 0.8491878509521484,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0035.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.452128,
+    "best_score": 0.6376842260360718,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0036.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.41065,
+    "best_score": 0.8636209964752197,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0037.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.449508,
+    "best_score": 0.7982929944992065,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0038.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0039.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.34198,
+    "best_score": 0.8532678484916687,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0041.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.451343,
+    "best_score": 0.8392311930656433,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0042.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.469492,
+    "best_score": 0.8178753852844238,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0043.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.39172,
+    "best_score": 0.816740870475769,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0044.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.485627,
+    "best_score": 0.8297666311264038,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0046.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0047.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.435847,
+    "best_score": 0.8641778230667114,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0051.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.316132,
+    "best_score": 0.8747895359992981,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0052.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.36132,
+    "best_score": 0.8997898101806641,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0054.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.360201,
+    "best_score": 0.8102318644523621,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0055.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.352049,
+    "best_score": 0.8953843116760254,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0056.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.323849,
+    "best_score": 0.9082354307174683,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0058.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.481198,
+    "best_score": 0.8351761102676392,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0059.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.326917,
+    "best_score": 0.9035745859146118,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0060.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.323473,
+    "best_score": 0.8749855160713196,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0061.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.429265,
+    "best_score": 0.9040435552597046,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0062.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.450577,
+    "best_score": 0.8256266117095947,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0063.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.369354,
+    "best_score": 0.8613724708557129,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0064.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.443909,
+    "best_score": 0.8661043643951416,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0065.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0069.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.467418,
+    "best_score": 0.7879120111465454,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0070.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.48493,
+    "best_score": 0.8360859155654907,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0071.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.335912,
+    "best_score": 0.8856174945831299,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0072.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.431481,
+    "best_score": 0.855398952960968,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0074.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.360384,
+    "best_score": 0.8535630702972412,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0075.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.43176,
+    "best_score": 0.7813425064086914,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0076.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.472949,
+    "best_score": 0.8485323190689087,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0077.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.466127,
+    "best_score": 0.8626881837844849,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0078.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.370094,
+    "best_score": 0.8876850605010986,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0079.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.342014,
+    "best_score": 0.9006719589233398,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0080.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.412589,
+    "best_score": 0.8436919450759888,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0081.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.429292,
+    "best_score": 0.8666050434112549,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0082.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.332132,
+    "best_score": 0.9070947766304016,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0083.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.454581,
+    "best_score": 0.7977971434593201,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0084.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.362666,
+    "best_score": 0.8652163743972778,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0086.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.491372,
+    "best_score": 0.8512831330299377,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0087.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.353172,
+    "best_score": 0.8705663681030273,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0091.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.42216,
+    "best_score": 0.7964990139007568,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0094.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.41359,
+    "best_score": 0.8174079656600952,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0095.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.426682,
+    "best_score": 0.8714020252227783,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0096.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.485757,
+    "best_score": 0.7952430844306946,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0098.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.482677,
+    "best_score": 0.7977471351623535,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0099.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.441005,
+    "best_score": 0.8467302322387695,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0100.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.472728,
+    "best_score": 0.8456295728683472,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0103.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.477601,
+    "best_score": 0.8657541275024414,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0104.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.374418,
+    "best_score": 0.8952469825744629,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0105.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.34497,
+    "best_score": 0.906555712223053,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0106.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.470474,
+    "best_score": 0.7988538146018982,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0108.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.471353,
+    "best_score": 0.8473754525184631,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0109.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.4401,
+    "best_score": 0.786846399307251,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0110.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.476848,
+    "best_score": 0.8210389614105225,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0111.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.459067,
+    "best_score": 0.770577073097229,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0112.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.494151,
+    "best_score": 0.8350002765655518,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0114.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.445642,
+    "best_score": 0.8613042831420898,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0117.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.475221,
+    "best_score": 0.8747265338897705,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0118.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.496724,
+    "best_score": 0.8643414378166199,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0119.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.413657,
+    "best_score": 0.7728487849235535,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0121.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.398044,
+    "best_score": 0.7992277145385742,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0122.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.434717,
+    "best_score": 0.8306837677955627,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0123.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.419703,
+    "best_score": 0.8511008024215698,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0124.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.491935,
+    "best_score": 0.8280482292175293,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0125.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.37464,
+    "best_score": 0.9136316776275635,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0127.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.499978,
+    "best_score": 0.8659265637397766,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0128.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.452525,
+    "best_score": 0.8497952818870544,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0130.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.446341,
+    "best_score": 0.8680142760276794,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0131.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.363691,
+    "best_score": 0.8809936046600342,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0132.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.383009,
+    "best_score": 0.8989033699035645,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0134.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.344839,
+    "best_score": 0.8885501623153687,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0135.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.448601,
+    "best_score": 0.8508687615394592,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0137.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.471518,
+    "best_score": 0.834063708782196,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0138.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.301879,
+    "best_score": 0.8492579460144043,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0140.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.320118,
+    "best_score": 0.8872212171554565,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0141.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.326917,
+    "best_score": 0.9035745859146118,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0143.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.404647,
+    "best_score": 0.8345726728439331,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0144.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.467617,
+    "best_score": 0.80324786901474,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0146.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.453723,
+    "best_score": 0.8476865887641907,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0148.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.435018,
+    "best_score": 0.8101345300674438,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0150.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.396905,
+    "best_score": 0.8661857843399048,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0151.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.405001,
+    "best_score": 0.8991599082946777,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0153.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.262169,
+    "best_score": 0.8685806393623352,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0154.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.442577,
+    "best_score": 0.8675000071525574,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0155.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.424655,
+    "best_score": 0.7415591478347778,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0156.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.470154,
+    "best_score": 0.8117393255233765,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0157.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.369215,
+    "best_score": 0.9030349254608154,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0159.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.379659,
+    "best_score": 0.8924583196640015,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0160.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.4404,
+    "best_score": 0.8394405245780945,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0162.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.320118,
+    "best_score": 0.8872212171554565,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0163.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.487702,
+    "best_score": 0.8961740732192993,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0164.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.430947,
+    "best_score": 0.8710157871246338,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0165.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.41474,
+    "best_score": 0.8354184627532959,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0166.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.477818,
+    "best_score": 0.8549238443374634,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0167.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.342275,
+    "best_score": 0.8443164825439453,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0169.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.378401,
+    "best_score": 0.8190571665763855,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0170.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.36089,
+    "best_score": 0.8918939828872681,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0171.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.387632,
+    "best_score": 0.9070870876312256,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0172.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0173.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.446859,
+    "best_score": 0.8054585456848145,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0176.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.39888,
+    "best_score": 0.803246021270752,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0177.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.382318,
+    "best_score": 0.8960520029067993,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0178.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.452801,
+    "best_score": 0.8214459419250488,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0179.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0181.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.438048,
+    "best_score": 0.837773323059082,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0183.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.333918,
+    "best_score": 0.910686731338501,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0184.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.459761,
+    "best_score": 0.8158128261566162,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0185.jpg",
+    "subject": "cfp_subject_005",
+    "accepted_detections": 1,
+    "best_iou": 0.432288,
+    "best_score": 0.8515759706497192,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0186.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.476855,
+    "best_score": 0.8543703556060791,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0187.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.470811,
+    "best_score": 0.8621035814285278,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0189.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.428353,
+    "best_score": 0.8345448970794678,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0191.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.47938,
+    "best_score": 0.8376123905181885,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0193.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.461428,
+    "best_score": 0.859857976436615,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0194.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.462461,
+    "best_score": 0.8446947336196899,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0195.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.480369,
+    "best_score": 0.796710193157196,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0196.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.344517,
+    "best_score": 0.8678625226020813,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0197.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.477655,
+    "best_score": 0.8440874218940735,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0201.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.467656,
+    "best_score": 0.7988708019256592,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0203.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.42821,
+    "best_score": 0.8036402463912964,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0205.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.321509,
+    "best_score": 0.881495475769043,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0206.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.454523,
+    "best_score": 0.7986263632774353,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0209.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0210.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.477585,
+    "best_score": 0.8105674982070923,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0211.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.391772,
+    "best_score": 0.7988007068634033,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0214.jpg",
+    "subject": "cfp_subject_018",
+    "accepted_detections": 1,
+    "best_iou": 0.372659,
+    "best_score": 0.895062267780304,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0215.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.409251,
+    "best_score": 0.9001129865646362,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0216.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.345002,
+    "best_score": 0.8979257345199585,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0218.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.402505,
+    "best_score": 0.8513579368591309,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0220.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.458938,
+    "best_score": 0.8321901559829712,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0222.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.454368,
+    "best_score": 0.8430970907211304,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0223.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 1,
+    "best_iou": 0.424692,
+    "best_score": 0.8483926653862,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0225.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.455424,
+    "best_score": 0.8208824396133423,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0226.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.427935,
+    "best_score": 0.855122447013855,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0227.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.461121,
+    "best_score": 0.8583096861839294,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0228.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.479882,
+    "best_score": 0.856896162033081,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0229.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.394544,
+    "best_score": 0.9033666849136353,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0230.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0231.jpg",
+    "subject": "cfp_subject_004",
+    "accepted_detections": 1,
+    "best_iou": 0.365831,
+    "best_score": 0.8570108413696289,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0232.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.458198,
+    "best_score": 0.8532412052154541,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0234.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.41935,
+    "best_score": 0.7973642349243164,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0235.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 2,
+    "best_iou": 0.433574,
+    "best_score": 0.8179495930671692,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0236.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.409473,
+    "best_score": 0.804804801940918,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0237.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0239.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0240.jpg",
+    "subject": "cfp_subject_016",
+    "accepted_detections": 1,
+    "best_iou": 0.362994,
+    "best_score": 0.8489318490028381,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0241.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.490164,
+    "best_score": 0.824144721031189,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0242.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.313774,
+    "best_score": 0.8904222249984741,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0243.jpg",
+    "subject": "cfp_subject_010",
+    "accepted_detections": 1,
+    "best_iou": 0.324236,
+    "best_score": 0.8950183987617493,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0244.jpg",
+    "subject": "cfp_subject_017",
+    "accepted_detections": 1,
+    "best_iou": 0.33386,
+    "best_score": 0.9085346460342407,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0245.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.433814,
+    "best_score": 0.8082685470581055,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0247.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.438456,
+    "best_score": 0.8440171480178833,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0250.jpg",
+    "subject": "cfp_subject_013",
+    "accepted_detections": 1,
+    "best_iou": 0.315767,
+    "best_score": 0.9209311008453369,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0253.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.456095,
+    "best_score": 0.8370112180709839,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0254.jpg",
+    "subject": "cfp_subject_014",
+    "accepted_detections": 1,
+    "best_iou": 0.469579,
+    "best_score": 0.8443316221237183,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0255.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.339962,
+    "best_score": 0.8717554807662964,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0256.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.468796,
+    "best_score": 0.8559585809707642,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0257.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.493175,
+    "best_score": 0.8567326068878174,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0258.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.432965,
+    "best_score": 0.7711111307144165,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0260.jpg",
+    "subject": "cfp_subject_012",
+    "accepted_detections": 1,
+    "best_iou": 0.433274,
+    "best_score": 0.848787784576416,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0261.jpg",
+    "subject": "cfp_subject_002",
+    "accepted_detections": 1,
+    "best_iou": 0.455012,
+    "best_score": 0.8138238191604614,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0262.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.465003,
+    "best_score": 0.816380500793457,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0263.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.458324,
+    "best_score": 0.8345410823822021,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0264.jpg",
+    "subject": "cfp_subject_009",
+    "accepted_detections": 1,
+    "best_iou": 0.490127,
+    "best_score": 0.8377959728240967,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0265.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.411939,
+    "best_score": 0.8625621795654297,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0267.jpg",
+    "subject": "cfp_subject_020",
+    "accepted_detections": 1,
+    "best_iou": 0.420324,
+    "best_score": 0.8267211318016052,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0269.jpg",
+    "subject": "cfp_subject_007",
+    "accepted_detections": 1,
+    "best_iou": 0.494425,
+    "best_score": 0.8131036758422852,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0270.jpg",
+    "subject": "cfp_subject_003",
+    "accepted_detections": 1,
+    "best_iou": 0.418458,
+    "best_score": 0.824541449546814,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0272.jpg",
+    "subject": "cfp_subject_011",
+    "accepted_detections": 1,
+    "best_iou": 0.420123,
+    "best_score": 0.7700425386428833,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0274.jpg",
+    "subject": "cfp_subject_015",
+    "accepted_detections": 1,
+    "best_iou": 0.40432,
+    "best_score": 0.8443994522094727,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0275.jpg",
+    "subject": "cfp_subject_001",
+    "accepted_detections": 1,
+    "best_iou": 0.476499,
+    "best_score": 0.8628662824630737,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0277.jpg",
+    "subject": "cfp_subject_019",
+    "accepted_detections": 1,
+    "best_iou": 0.418361,
+    "best_score": 0.8212553262710571,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0278.jpg",
+    "subject": "cfp_subject_006",
+    "accepted_detections": 1,
+    "best_iou": 0.45625,
+    "best_score": 0.8621257543563843,
+    "candidate_reasons": []
+   },
+   {
+    "file": "cfp_0280.jpg",
+    "subject": "cfp_subject_008",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   }
+  ],
+  "extra_detections": 213,
+  "files_with_multiple_detections": 4,
+  "extra_detection_files": [
+   {
+    "file": "casia_0011.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7812
+    ]
+   },
+   {
+    "file": "casia_0021.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7217
+    ]
+   },
+   {
+    "file": "casia_0029.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7277
+    ]
+   },
+   {
+    "file": "casia_0033.png",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.6167
+    ]
+   },
+   {
+    "file": "casia_0039.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8031
+    ]
+   },
+   {
+    "file": "casia_0052.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.627
+    ]
+   },
+   {
+    "file": "casia_0094.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7611
+    ]
+   },
+   {
+    "file": "casia_0095.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7577
+    ]
+   },
+   {
+    "file": "casia_0119.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7282
+    ]
+   },
+   {
+    "file": "casia_0141.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.6985
+    ]
+   },
+   {
+    "file": "casia_0150.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.648
+    ]
+   },
+   {
+    "file": "casia_0171.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8073
+    ]
+   },
+   {
+    "file": "casia_0196.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7524
+    ]
+   },
+   {
+    "file": "casia_0232.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.6854
+    ]
+   },
+   {
+    "file": "casia_0241.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7585
+    ]
+   },
+   {
+    "file": "casia_0245.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.736
+    ]
+   },
+   {
+    "file": "casia_0253.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7893
+    ]
+   },
+   {
+    "file": "casia_0289.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.706
+    ]
+   },
+   {
+    "file": "casia_0301.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7244
+    ]
+   },
+   {
+    "file": "casia_0332.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7041
+    ]
+   },
+   {
+    "file": "casia_0347.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7513
+    ]
+   },
+   {
+    "file": "casia_0365.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7665
+    ]
+   },
+   {
+    "file": "casia_0372.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.759
+    ]
+   },
+   {
+    "file": "casia_0384.png",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7601
+    ]
+   },
+   {
+    "file": "cfp_0001.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8617
+    ]
+   },
+   {
+    "file": "cfp_0006.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8403
+    ]
+   },
+   {
+    "file": "cfp_0007.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8504
+    ]
+   },
+   {
+    "file": "cfp_0008.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9027
+    ]
+   },
+   {
+    "file": "cfp_0010.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8418
+    ]
+   },
+   {
+    "file": "cfp_0012.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8216
+    ]
+   },
+   {
+    "file": "cfp_0013.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8527
+    ]
+   },
+   {
+    "file": "cfp_0014.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8018
+    ]
+   },
+   {
+    "file": "cfp_0015.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8451
+    ]
+   },
+   {
+    "file": "cfp_0018.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8453
+    ]
+   },
+   {
+    "file": "cfp_0019.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8826
+    ]
+   },
+   {
+    "file": "cfp_0020.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.809
+    ]
+   },
+   {
+    "file": "cfp_0022.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8618
+    ]
+   },
+   {
+    "file": "cfp_0023.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8356
+    ]
+   },
+   {
+    "file": "cfp_0024.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8646
+    ]
+   },
+   {
+    "file": "cfp_0026.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9081
+    ]
+   },
+   {
+    "file": "cfp_0027.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8496
+    ]
+   },
+   {
+    "file": "cfp_0028.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7745
+    ]
+   },
+   {
+    "file": "cfp_0030.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8229
+    ]
+   },
+   {
+    "file": "cfp_0032.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8839
+    ]
+   },
+   {
+    "file": "cfp_0033.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.768
+    ]
+   },
+   {
+    "file": "cfp_0034.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8492
+    ]
+   },
+   {
+    "file": "cfp_0035.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.6377
+    ]
+   },
+   {
+    "file": "cfp_0036.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8636
+    ]
+   },
+   {
+    "file": "cfp_0037.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7983
+    ]
+   },
+   {
+    "file": "cfp_0039.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8533
+    ]
+   },
+   {
+    "file": "cfp_0041.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8392
+    ]
+   },
+   {
+    "file": "cfp_0042.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8179
+    ]
+   },
+   {
+    "file": "cfp_0043.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8167
+    ]
+   },
+   {
+    "file": "cfp_0044.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8298
+    ]
+   },
+   {
+    "file": "cfp_0047.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8642
+    ]
+   },
+   {
+    "file": "cfp_0051.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8748
+    ]
+   },
+   {
+    "file": "cfp_0052.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8998
+    ]
+   },
+   {
+    "file": "cfp_0054.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8102
+    ]
+   },
+   {
+    "file": "cfp_0055.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8954
+    ]
+   },
+   {
+    "file": "cfp_0056.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9082
+    ]
+   },
+   {
+    "file": "cfp_0058.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8352
+    ]
+   },
+   {
+    "file": "cfp_0059.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9036
+    ]
+   },
+   {
+    "file": "cfp_0060.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.875
+    ]
+   },
+   {
+    "file": "cfp_0061.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.904
+    ]
+   },
+   {
+    "file": "cfp_0062.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8256
+    ]
+   },
+   {
+    "file": "cfp_0063.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8614
+    ]
+   },
+   {
+    "file": "cfp_0064.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8661
+    ]
+   },
+   {
+    "file": "cfp_0069.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7879
+    ]
+   },
+   {
+    "file": "cfp_0070.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8361
+    ]
+   },
+   {
+    "file": "cfp_0071.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8856
+    ]
+   },
+   {
+    "file": "cfp_0072.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8554
+    ]
+   },
+   {
+    "file": "cfp_0074.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8536
+    ]
+   },
+   {
+    "file": "cfp_0075.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7813
+    ]
+   },
+   {
+    "file": "cfp_0076.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8485
+    ]
+   },
+   {
+    "file": "cfp_0077.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8627
+    ]
+   },
+   {
+    "file": "cfp_0078.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8877
+    ]
+   },
+   {
+    "file": "cfp_0079.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9007
+    ]
+   },
+   {
+    "file": "cfp_0080.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8437
+    ]
+   },
+   {
+    "file": "cfp_0081.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8666
+    ]
+   },
+   {
+    "file": "cfp_0082.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9071
+    ]
+   },
+   {
+    "file": "cfp_0083.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7978
+    ]
+   },
+   {
+    "file": "cfp_0084.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8652
+    ]
+   },
+   {
+    "file": "cfp_0086.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8513
+    ]
+   },
+   {
+    "file": "cfp_0087.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8706
+    ]
+   },
+   {
+    "file": "cfp_0091.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7965
+    ]
+   },
+   {
+    "file": "cfp_0094.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8174
+    ]
+   },
+   {
+    "file": "cfp_0095.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8714
+    ]
+   },
+   {
+    "file": "cfp_0096.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7952
+    ]
+   },
+   {
+    "file": "cfp_0098.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7977
+    ]
+   },
+   {
+    "file": "cfp_0099.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8467
+    ]
+   },
+   {
+    "file": "cfp_0100.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8456
+    ]
+   },
+   {
+    "file": "cfp_0103.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8658
+    ]
+   },
+   {
+    "file": "cfp_0104.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8952
+    ]
+   },
+   {
+    "file": "cfp_0105.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9066
+    ]
+   },
+   {
+    "file": "cfp_0106.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7989
+    ]
+   },
+   {
+    "file": "cfp_0108.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8474
+    ]
+   },
+   {
+    "file": "cfp_0109.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7868
+    ]
+   },
+   {
+    "file": "cfp_0110.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.821
+    ]
+   },
+   {
+    "file": "cfp_0111.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7706
+    ]
+   },
+   {
+    "file": "cfp_0112.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.835
+    ]
+   },
+   {
+    "file": "cfp_0114.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8613
+    ]
+   },
+   {
+    "file": "cfp_0117.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8747
+    ]
+   },
+   {
+    "file": "cfp_0118.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8643
+    ]
+   },
+   {
+    "file": "cfp_0119.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7728
+    ]
+   },
+   {
+    "file": "cfp_0121.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7992
+    ]
+   },
+   {
+    "file": "cfp_0122.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8307
+    ]
+   },
+   {
+    "file": "cfp_0123.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8511
+    ]
+   },
+   {
+    "file": "cfp_0124.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.828
+    ]
+   },
+   {
+    "file": "cfp_0125.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9136
+    ]
+   },
+   {
+    "file": "cfp_0127.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8659
+    ]
+   },
+   {
+    "file": "cfp_0128.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8498
+    ]
+   },
+   {
+    "file": "cfp_0130.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.868
+    ]
+   },
+   {
+    "file": "cfp_0131.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.881
+    ]
+   },
+   {
+    "file": "cfp_0132.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8989
+    ]
+   },
+   {
+    "file": "cfp_0134.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8886
+    ]
+   },
+   {
+    "file": "cfp_0135.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8509
+    ]
+   },
+   {
+    "file": "cfp_0137.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8341
+    ]
+   },
+   {
+    "file": "cfp_0138.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8493
+    ]
+   },
+   {
+    "file": "cfp_0140.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8872
+    ]
+   },
+   {
+    "file": "cfp_0141.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9036
+    ]
+   },
+   {
+    "file": "cfp_0143.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8346
+    ]
+   },
+   {
+    "file": "cfp_0144.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8032
+    ]
+   },
+   {
+    "file": "cfp_0146.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8477
+    ]
+   },
+   {
+    "file": "cfp_0148.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8101
+    ]
+   },
+   {
+    "file": "cfp_0150.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8662
+    ]
+   },
+   {
+    "file": "cfp_0151.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8992
+    ]
+   },
+   {
+    "file": "cfp_0153.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8686
+    ]
+   },
+   {
+    "file": "cfp_0154.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8675
+    ]
+   },
+   {
+    "file": "cfp_0155.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7416
+    ]
+   },
+   {
+    "file": "cfp_0156.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8117
+    ]
+   },
+   {
+    "file": "cfp_0157.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.903
+    ]
+   },
+   {
+    "file": "cfp_0159.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8925
+    ]
+   },
+   {
+    "file": "cfp_0160.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8394
+    ]
+   },
+   {
+    "file": "cfp_0162.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8872
+    ]
+   },
+   {
+    "file": "cfp_0163.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8962
+    ]
+   },
+   {
+    "file": "cfp_0164.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.871
+    ]
+   },
+   {
+    "file": "cfp_0165.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8354
+    ]
+   },
+   {
+    "file": "cfp_0166.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8549
+    ]
+   },
+   {
+    "file": "cfp_0167.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8443
+    ]
+   },
+   {
+    "file": "cfp_0169.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8191
+    ]
+   },
+   {
+    "file": "cfp_0170.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8919
+    ]
+   },
+   {
+    "file": "cfp_0171.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9071
+    ]
+   },
+   {
+    "file": "cfp_0173.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8055
+    ]
+   },
+   {
+    "file": "cfp_0176.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8032
+    ]
+   },
+   {
+    "file": "cfp_0177.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8961
+    ]
+   },
+   {
+    "file": "cfp_0178.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8214
+    ]
+   },
+   {
+    "file": "cfp_0181.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8378
+    ]
+   },
+   {
+    "file": "cfp_0183.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9107
+    ]
+   },
+   {
+    "file": "cfp_0184.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8158
+    ]
+   },
+   {
+    "file": "cfp_0185.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8516
+    ]
+   },
+   {
+    "file": "cfp_0186.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8544
+    ]
+   },
+   {
+    "file": "cfp_0187.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8621
+    ]
+   },
+   {
+    "file": "cfp_0189.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8345
+    ]
+   },
+   {
+    "file": "cfp_0191.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8376
+    ]
+   },
+   {
+    "file": "cfp_0193.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8599
+    ]
+   },
+   {
+    "file": "cfp_0194.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8447
+    ]
+   },
+   {
+    "file": "cfp_0195.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7967
+    ]
+   },
+   {
+    "file": "cfp_0196.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8679
+    ]
+   },
+   {
+    "file": "cfp_0197.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8441
+    ]
+   },
+   {
+    "file": "cfp_0201.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7989
+    ]
+   },
+   {
+    "file": "cfp_0203.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8036
+    ]
+   },
+   {
+    "file": "cfp_0205.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8815
+    ]
+   },
+   {
+    "file": "cfp_0206.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7986
+    ]
+   },
+   {
+    "file": "cfp_0210.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8106
+    ]
+   },
+   {
+    "file": "cfp_0211.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7988
+    ]
+   },
+   {
+    "file": "cfp_0214.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8951
+    ]
+   },
+   {
+    "file": "cfp_0215.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9001
+    ]
+   },
+   {
+    "file": "cfp_0216.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8979
+    ]
+   },
+   {
+    "file": "cfp_0218.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8514
+    ]
+   },
+   {
+    "file": "cfp_0220.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8322
+    ]
+   },
+   {
+    "file": "cfp_0222.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8431
+    ]
+   },
+   {
+    "file": "cfp_0223.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8484
+    ]
+   },
+   {
+    "file": "cfp_0225.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8209
+    ]
+   },
+   {
+    "file": "cfp_0226.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8551
+    ]
+   },
+   {
+    "file": "cfp_0227.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8583
+    ]
+   },
+   {
+    "file": "cfp_0228.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8569
+    ]
+   },
+   {
+    "file": "cfp_0229.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9034
+    ]
+   },
+   {
+    "file": "cfp_0231.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.857
+    ]
+   },
+   {
+    "file": "cfp_0232.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8532
+    ]
+   },
+   {
+    "file": "cfp_0234.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7974
+    ]
+   },
+   {
+    "file": "cfp_0235.jpg",
+    "extras": 2,
+    "accepted": 2,
+    "scores": [
+     0.8179,
+     0.7799
+    ]
+   },
+   {
+    "file": "cfp_0236.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8048
+    ]
+   },
+   {
+    "file": "cfp_0240.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8489
+    ]
+   },
+   {
+    "file": "cfp_0241.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8241
+    ]
+   },
+   {
+    "file": "cfp_0242.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8904
+    ]
+   },
+   {
+    "file": "cfp_0243.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.895
+    ]
+   },
+   {
+    "file": "cfp_0244.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9085
+    ]
+   },
+   {
+    "file": "cfp_0245.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8083
+    ]
+   },
+   {
+    "file": "cfp_0247.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.844
+    ]
+   },
+   {
+    "file": "cfp_0250.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.9209
+    ]
+   },
+   {
+    "file": "cfp_0253.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.837
+    ]
+   },
+   {
+    "file": "cfp_0254.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8443
+    ]
+   },
+   {
+    "file": "cfp_0255.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8718
+    ]
+   },
+   {
+    "file": "cfp_0256.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.856
+    ]
+   },
+   {
+    "file": "cfp_0257.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8567
+    ]
+   },
+   {
+    "file": "cfp_0258.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.7711
+    ]
+   },
+   {
+    "file": "cfp_0260.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8488
+    ]
+   },
+   {
+    "file": "cfp_0261.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8138
+    ]
+   },
+   {
+    "file": "cfp_0262.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8164
+    ]
+   },
+   {
+    "file": "cfp_0263.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8345
+    ]
+   },
+   {
+    "file": "cfp_0264.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8378
+    ]
+   },
+   {
+    "file": "cfp_0265.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8626
+    ]
+   },
+   {
+    "file": "cfp_0267.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8267
+    ]
+   },
+   {
+    "file": "cfp_0269.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8131
+    ]
+   },
+   {
+    "file": "cfp_0270.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8245
+    ]
+   },
+   {
+    "file": "cfp_0272.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.77
+    ]
+   },
+   {
+    "file": "cfp_0274.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8444
+    ]
+   },
+   {
+    "file": "cfp_0275.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8629
+    ]
+   },
+   {
+    "file": "cfp_0277.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8213
+    ]
+   },
+   {
+    "file": "cfp_0278.jpg",
+    "extras": 1,
+    "accepted": 1,
+    "scores": [
+     0.8621
+    ]
+   },
+   {
+    "file": "lfw_0099.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.6335
+    ]
+   },
+   {
+    "file": "lfw_0206.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.6047
+    ]
+   }
+  ],
+  "boxes_clamped": 0,
+  "boxes_out_of_normalized_bounds": 0
+ },
+ "by_dataset": {
+  "casia": {
+   "images_total": 400,
+   "images_processed": 400,
+   "expected_images_processed": 400,
+   "images_without_detection": 0,
+   "errors": [],
+   "unprocessed_files": 0,
+   "accepted_detections": 401,
+   "raw_candidates": 401,
+   "diagnostic_decisions": 401,
+   "rejected_candidates": 0,
+   "rejection_reasons": {},
+   "landmark_rejected_files": [],
+   "low_confidence_rejected": [],
+   "main_faces_detected": 377,
+   "main_faces_missed": 23,
+   "main_detection_recall": 0.9425,
+   "missed_main_faces": [
+    {
+     "file": "casia_0011.png",
+     "subject": "casia_subject_073",
+     "accepted_detections": 1,
+     "best_iou": 0.497936,
+     "best_score": 0.7812292575836182,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0021.png",
+     "subject": "casia_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.477502,
+     "best_score": 0.7217103242874146,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0029.png",
+     "subject": "casia_subject_085",
+     "accepted_detections": 1,
+     "best_iou": 0.465036,
+     "best_score": 0.7276629209518433,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0039.png",
+     "subject": "casia_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.437703,
+     "best_score": 0.8031153678894043,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0052.png",
+     "subject": "casia_subject_022",
+     "accepted_detections": 1,
+     "best_iou": 0.48977,
+     "best_score": 0.6270178556442261,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0094.png",
+     "subject": "casia_subject_067",
+     "accepted_detections": 1,
+     "best_iou": 0.480053,
+     "best_score": 0.7610647678375244,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0095.png",
+     "subject": "casia_subject_044",
+     "accepted_detections": 1,
+     "best_iou": 0.499,
+     "best_score": 0.7577191591262817,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0119.png",
+     "subject": "casia_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.48977,
+     "best_score": 0.7281943559646606,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0141.png",
+     "subject": "casia_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.479258,
+     "best_score": 0.6985072493553162,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0150.png",
+     "subject": "casia_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.470029,
+     "best_score": 0.6480276584625244,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0171.png",
+     "subject": "casia_subject_077",
+     "accepted_detections": 1,
+     "best_iou": 0.478505,
+     "best_score": 0.8072940111160278,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0196.png",
+     "subject": "casia_subject_023",
+     "accepted_detections": 1,
+     "best_iou": 0.484225,
+     "best_score": 0.7523754835128784,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0232.png",
+     "subject": "casia_subject_027",
+     "accepted_detections": 1,
+     "best_iou": 0.476166,
+     "best_score": 0.6853750348091125,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0241.png",
+     "subject": "casia_subject_049",
+     "accepted_detections": 1,
+     "best_iou": 0.473321,
+     "best_score": 0.7584996819496155,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0245.png",
+     "subject": "casia_subject_032",
+     "accepted_detections": 1,
+     "best_iou": 0.480535,
+     "best_score": 0.7360010743141174,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0253.png",
+     "subject": "casia_subject_041",
+     "accepted_detections": 1,
+     "best_iou": 0.451024,
+     "best_score": 0.7892714738845825,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0289.png",
+     "subject": "casia_subject_098",
+     "accepted_detections": 1,
+     "best_iou": 0.431489,
+     "best_score": 0.7060344219207764,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0301.png",
+     "subject": "casia_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.473321,
+     "best_score": 0.7243825197219849,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0332.png",
+     "subject": "casia_subject_086",
+     "accepted_detections": 1,
+     "best_iou": 0.436247,
+     "best_score": 0.7041043639183044,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0347.png",
+     "subject": "casia_subject_027",
+     "accepted_detections": 1,
+     "best_iou": 0.444313,
+     "best_score": 0.7512768507003784,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0365.png",
+     "subject": "casia_subject_054",
+     "accepted_detections": 1,
+     "best_iou": 0.487858,
+     "best_score": 0.7664898633956909,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0372.png",
+     "subject": "casia_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.478535,
+     "best_score": 0.7589866518974304,
+     "candidate_reasons": []
+    },
+    {
+     "file": "casia_0384.png",
+     "subject": "casia_subject_024",
+     "accepted_detections": 1,
+     "best_iou": 0.479604,
+     "best_score": 0.7601252794265747,
+     "candidate_reasons": []
+    }
+   ],
+   "extra_detections": 24,
+   "files_with_multiple_detections": 1,
+   "extra_detection_files": [
+    {
+     "file": "casia_0011.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7812
+     ]
+    },
+    {
+     "file": "casia_0021.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7217
+     ]
+    },
+    {
+     "file": "casia_0029.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7277
+     ]
+    },
+    {
+     "file": "casia_0033.png",
+     "extras": 1,
+     "accepted": 2,
+     "scores": [
+      0.6167
+     ]
+    },
+    {
+     "file": "casia_0039.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8031
+     ]
+    },
+    {
+     "file": "casia_0052.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.627
+     ]
+    },
+    {
+     "file": "casia_0094.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7611
+     ]
+    },
+    {
+     "file": "casia_0095.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7577
+     ]
+    },
+    {
+     "file": "casia_0119.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7282
+     ]
+    },
+    {
+     "file": "casia_0141.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.6985
+     ]
+    },
+    {
+     "file": "casia_0150.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.648
+     ]
+    },
+    {
+     "file": "casia_0171.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8073
+     ]
+    },
+    {
+     "file": "casia_0196.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7524
+     ]
+    },
+    {
+     "file": "casia_0232.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.6854
+     ]
+    },
+    {
+     "file": "casia_0241.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7585
+     ]
+    },
+    {
+     "file": "casia_0245.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.736
+     ]
+    },
+    {
+     "file": "casia_0253.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7893
+     ]
+    },
+    {
+     "file": "casia_0289.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.706
+     ]
+    },
+    {
+     "file": "casia_0301.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7244
+     ]
+    },
+    {
+     "file": "casia_0332.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7041
+     ]
+    },
+    {
+     "file": "casia_0347.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7513
+     ]
+    },
+    {
+     "file": "casia_0365.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7665
+     ]
+    },
+    {
+     "file": "casia_0372.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.759
+     ]
+    },
+    {
+     "file": "casia_0384.png",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7601
+     ]
+    }
+   ],
+   "boxes_clamped": 0,
+   "boxes_out_of_normalized_bounds": 0
+  },
+  "celeb_remaining": {
+   "images_total": 502,
+   "images_processed": 502,
+   "expected_images_processed": 502,
+   "images_without_detection": 0,
+   "errors": [],
+   "unprocessed_files": 0,
+   "accepted_detections": 502,
+   "raw_candidates": 502,
+   "diagnostic_decisions": 502,
+   "rejected_candidates": 0,
+   "rejection_reasons": {},
+   "landmark_rejected_files": [],
+   "low_confidence_rejected": [],
+   "main_faces_detected": 502,
+   "main_faces_missed": 0,
+   "main_detection_recall": 1.0,
+   "missed_main_faces": [],
+   "extra_detections": 0,
+   "files_with_multiple_detections": 0,
+   "extra_detection_files": [],
+   "boxes_clamped": 0,
+   "boxes_out_of_normalized_bounds": 0
+  },
+  "cfp": {
+   "images_total": 280,
+   "images_processed": 280,
+   "expected_images_processed": 280,
+   "images_without_detection": 11,
+   "errors": [],
+   "unprocessed_files": 0,
+   "accepted_detections": 270,
+   "raw_candidates": 270,
+   "diagnostic_decisions": 270,
+   "rejected_candidates": 0,
+   "rejection_reasons": {},
+   "landmark_rejected_files": [],
+   "low_confidence_rejected": [],
+   "main_faces_detected": 83,
+   "main_faces_missed": 197,
+   "main_detection_recall": 0.296429,
+   "missed_main_faces": [
+    {
+     "file": "cfp_0001.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.272337,
+     "best_score": 0.8617141246795654,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0006.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.393683,
+     "best_score": 0.8402631282806396,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0007.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.457537,
+     "best_score": 0.8503998517990112,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0008.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.355758,
+     "best_score": 0.9027197360992432,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0010.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.406392,
+     "best_score": 0.8418333530426025,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0011.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0012.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.470595,
+     "best_score": 0.8216054439544678,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0013.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.414026,
+     "best_score": 0.8527415990829468,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0014.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.47083,
+     "best_score": 0.8017549514770508,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0015.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.457459,
+     "best_score": 0.8451415300369263,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0018.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.416346,
+     "best_score": 0.8452984094619751,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0019.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.364583,
+     "best_score": 0.8825852870941162,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0020.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.39281,
+     "best_score": 0.8089663982391357,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0022.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.405287,
+     "best_score": 0.861845076084137,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0023.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.464252,
+     "best_score": 0.8356422185897827,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0024.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.435924,
+     "best_score": 0.8645858764648438,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0026.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.352668,
+     "best_score": 0.9080984592437744,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0027.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.449537,
+     "best_score": 0.8496127128601074,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0028.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.477561,
+     "best_score": 0.7745091915130615,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0030.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.38807,
+     "best_score": 0.8229202628135681,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0032.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.353152,
+     "best_score": 0.8838603496551514,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0033.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.461219,
+     "best_score": 0.7679965496063232,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0034.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.424616,
+     "best_score": 0.8491878509521484,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0035.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.452128,
+     "best_score": 0.6376842260360718,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0036.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.41065,
+     "best_score": 0.8636209964752197,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0037.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.449508,
+     "best_score": 0.7982929944992065,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0038.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0039.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.34198,
+     "best_score": 0.8532678484916687,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0041.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.451343,
+     "best_score": 0.8392311930656433,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0042.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.469492,
+     "best_score": 0.8178753852844238,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0043.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.39172,
+     "best_score": 0.816740870475769,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0044.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.485627,
+     "best_score": 0.8297666311264038,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0046.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0047.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.435847,
+     "best_score": 0.8641778230667114,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0051.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.316132,
+     "best_score": 0.8747895359992981,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0052.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.36132,
+     "best_score": 0.8997898101806641,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0054.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.360201,
+     "best_score": 0.8102318644523621,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0055.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.352049,
+     "best_score": 0.8953843116760254,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0056.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.323849,
+     "best_score": 0.9082354307174683,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0058.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.481198,
+     "best_score": 0.8351761102676392,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0059.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.326917,
+     "best_score": 0.9035745859146118,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0060.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.323473,
+     "best_score": 0.8749855160713196,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0061.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.429265,
+     "best_score": 0.9040435552597046,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0062.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.450577,
+     "best_score": 0.8256266117095947,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0063.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.369354,
+     "best_score": 0.8613724708557129,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0064.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.443909,
+     "best_score": 0.8661043643951416,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0065.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0069.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.467418,
+     "best_score": 0.7879120111465454,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0070.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.48493,
+     "best_score": 0.8360859155654907,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0071.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.335912,
+     "best_score": 0.8856174945831299,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0072.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.431481,
+     "best_score": 0.855398952960968,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0074.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.360384,
+     "best_score": 0.8535630702972412,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0075.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.43176,
+     "best_score": 0.7813425064086914,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0076.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.472949,
+     "best_score": 0.8485323190689087,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0077.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.466127,
+     "best_score": 0.8626881837844849,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0078.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.370094,
+     "best_score": 0.8876850605010986,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0079.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.342014,
+     "best_score": 0.9006719589233398,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0080.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.412589,
+     "best_score": 0.8436919450759888,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0081.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.429292,
+     "best_score": 0.8666050434112549,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0082.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.332132,
+     "best_score": 0.9070947766304016,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0083.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.454581,
+     "best_score": 0.7977971434593201,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0084.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.362666,
+     "best_score": 0.8652163743972778,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0086.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.491372,
+     "best_score": 0.8512831330299377,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0087.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.353172,
+     "best_score": 0.8705663681030273,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0091.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.42216,
+     "best_score": 0.7964990139007568,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0094.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.41359,
+     "best_score": 0.8174079656600952,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0095.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.426682,
+     "best_score": 0.8714020252227783,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0096.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.485757,
+     "best_score": 0.7952430844306946,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0098.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.482677,
+     "best_score": 0.7977471351623535,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0099.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.441005,
+     "best_score": 0.8467302322387695,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0100.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.472728,
+     "best_score": 0.8456295728683472,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0103.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.477601,
+     "best_score": 0.8657541275024414,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0104.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.374418,
+     "best_score": 0.8952469825744629,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0105.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.34497,
+     "best_score": 0.906555712223053,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0106.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.470474,
+     "best_score": 0.7988538146018982,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0108.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.471353,
+     "best_score": 0.8473754525184631,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0109.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.4401,
+     "best_score": 0.786846399307251,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0110.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.476848,
+     "best_score": 0.8210389614105225,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0111.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.459067,
+     "best_score": 0.770577073097229,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0112.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.494151,
+     "best_score": 0.8350002765655518,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0114.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.445642,
+     "best_score": 0.8613042831420898,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0117.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.475221,
+     "best_score": 0.8747265338897705,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0118.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.496724,
+     "best_score": 0.8643414378166199,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0119.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.413657,
+     "best_score": 0.7728487849235535,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0121.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.398044,
+     "best_score": 0.7992277145385742,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0122.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.434717,
+     "best_score": 0.8306837677955627,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0123.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.419703,
+     "best_score": 0.8511008024215698,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0124.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.491935,
+     "best_score": 0.8280482292175293,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0125.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.37464,
+     "best_score": 0.9136316776275635,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0127.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.499978,
+     "best_score": 0.8659265637397766,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0128.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.452525,
+     "best_score": 0.8497952818870544,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0130.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.446341,
+     "best_score": 0.8680142760276794,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0131.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.363691,
+     "best_score": 0.8809936046600342,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0132.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.383009,
+     "best_score": 0.8989033699035645,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0134.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.344839,
+     "best_score": 0.8885501623153687,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0135.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.448601,
+     "best_score": 0.8508687615394592,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0137.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.471518,
+     "best_score": 0.834063708782196,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0138.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.301879,
+     "best_score": 0.8492579460144043,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0140.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.320118,
+     "best_score": 0.8872212171554565,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0141.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.326917,
+     "best_score": 0.9035745859146118,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0143.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.404647,
+     "best_score": 0.8345726728439331,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0144.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.467617,
+     "best_score": 0.80324786901474,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0146.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.453723,
+     "best_score": 0.8476865887641907,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0148.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.435018,
+     "best_score": 0.8101345300674438,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0150.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.396905,
+     "best_score": 0.8661857843399048,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0151.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.405001,
+     "best_score": 0.8991599082946777,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0153.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.262169,
+     "best_score": 0.8685806393623352,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0154.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.442577,
+     "best_score": 0.8675000071525574,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0155.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.424655,
+     "best_score": 0.7415591478347778,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0156.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.470154,
+     "best_score": 0.8117393255233765,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0157.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.369215,
+     "best_score": 0.9030349254608154,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0159.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.379659,
+     "best_score": 0.8924583196640015,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0160.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.4404,
+     "best_score": 0.8394405245780945,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0162.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.320118,
+     "best_score": 0.8872212171554565,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0163.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.487702,
+     "best_score": 0.8961740732192993,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0164.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.430947,
+     "best_score": 0.8710157871246338,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0165.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.41474,
+     "best_score": 0.8354184627532959,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0166.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.477818,
+     "best_score": 0.8549238443374634,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0167.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.342275,
+     "best_score": 0.8443164825439453,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0169.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.378401,
+     "best_score": 0.8190571665763855,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0170.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.36089,
+     "best_score": 0.8918939828872681,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0171.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.387632,
+     "best_score": 0.9070870876312256,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0172.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0173.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.446859,
+     "best_score": 0.8054585456848145,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0176.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.39888,
+     "best_score": 0.803246021270752,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0177.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.382318,
+     "best_score": 0.8960520029067993,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0178.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.452801,
+     "best_score": 0.8214459419250488,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0179.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0181.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.438048,
+     "best_score": 0.837773323059082,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0183.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.333918,
+     "best_score": 0.910686731338501,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0184.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.459761,
+     "best_score": 0.8158128261566162,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0185.jpg",
+     "subject": "cfp_subject_005",
+     "accepted_detections": 1,
+     "best_iou": 0.432288,
+     "best_score": 0.8515759706497192,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0186.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.476855,
+     "best_score": 0.8543703556060791,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0187.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.470811,
+     "best_score": 0.8621035814285278,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0189.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.428353,
+     "best_score": 0.8345448970794678,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0191.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.47938,
+     "best_score": 0.8376123905181885,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0193.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.461428,
+     "best_score": 0.859857976436615,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0194.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.462461,
+     "best_score": 0.8446947336196899,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0195.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.480369,
+     "best_score": 0.796710193157196,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0196.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.344517,
+     "best_score": 0.8678625226020813,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0197.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.477655,
+     "best_score": 0.8440874218940735,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0201.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.467656,
+     "best_score": 0.7988708019256592,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0203.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.42821,
+     "best_score": 0.8036402463912964,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0205.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.321509,
+     "best_score": 0.881495475769043,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0206.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.454523,
+     "best_score": 0.7986263632774353,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0209.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0210.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.477585,
+     "best_score": 0.8105674982070923,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0211.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.391772,
+     "best_score": 0.7988007068634033,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0214.jpg",
+     "subject": "cfp_subject_018",
+     "accepted_detections": 1,
+     "best_iou": 0.372659,
+     "best_score": 0.895062267780304,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0215.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.409251,
+     "best_score": 0.9001129865646362,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0216.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.345002,
+     "best_score": 0.8979257345199585,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0218.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.402505,
+     "best_score": 0.8513579368591309,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0220.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.458938,
+     "best_score": 0.8321901559829712,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0222.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.454368,
+     "best_score": 0.8430970907211304,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0223.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 1,
+     "best_iou": 0.424692,
+     "best_score": 0.8483926653862,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0225.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.455424,
+     "best_score": 0.8208824396133423,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0226.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.427935,
+     "best_score": 0.855122447013855,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0227.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.461121,
+     "best_score": 0.8583096861839294,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0228.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.479882,
+     "best_score": 0.856896162033081,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0229.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.394544,
+     "best_score": 0.9033666849136353,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0230.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0231.jpg",
+     "subject": "cfp_subject_004",
+     "accepted_detections": 1,
+     "best_iou": 0.365831,
+     "best_score": 0.8570108413696289,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0232.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.458198,
+     "best_score": 0.8532412052154541,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0234.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.41935,
+     "best_score": 0.7973642349243164,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0235.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 2,
+     "best_iou": 0.433574,
+     "best_score": 0.8179495930671692,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0236.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.409473,
+     "best_score": 0.804804801940918,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0237.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0239.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0240.jpg",
+     "subject": "cfp_subject_016",
+     "accepted_detections": 1,
+     "best_iou": 0.362994,
+     "best_score": 0.8489318490028381,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0241.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.490164,
+     "best_score": 0.824144721031189,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0242.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.313774,
+     "best_score": 0.8904222249984741,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0243.jpg",
+     "subject": "cfp_subject_010",
+     "accepted_detections": 1,
+     "best_iou": 0.324236,
+     "best_score": 0.8950183987617493,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0244.jpg",
+     "subject": "cfp_subject_017",
+     "accepted_detections": 1,
+     "best_iou": 0.33386,
+     "best_score": 0.9085346460342407,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0245.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.433814,
+     "best_score": 0.8082685470581055,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0247.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.438456,
+     "best_score": 0.8440171480178833,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0250.jpg",
+     "subject": "cfp_subject_013",
+     "accepted_detections": 1,
+     "best_iou": 0.315767,
+     "best_score": 0.9209311008453369,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0253.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.456095,
+     "best_score": 0.8370112180709839,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0254.jpg",
+     "subject": "cfp_subject_014",
+     "accepted_detections": 1,
+     "best_iou": 0.469579,
+     "best_score": 0.8443316221237183,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0255.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.339962,
+     "best_score": 0.8717554807662964,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0256.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.468796,
+     "best_score": 0.8559585809707642,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0257.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.493175,
+     "best_score": 0.8567326068878174,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0258.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.432965,
+     "best_score": 0.7711111307144165,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0260.jpg",
+     "subject": "cfp_subject_012",
+     "accepted_detections": 1,
+     "best_iou": 0.433274,
+     "best_score": 0.848787784576416,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0261.jpg",
+     "subject": "cfp_subject_002",
+     "accepted_detections": 1,
+     "best_iou": 0.455012,
+     "best_score": 0.8138238191604614,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0262.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.465003,
+     "best_score": 0.816380500793457,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0263.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.458324,
+     "best_score": 0.8345410823822021,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0264.jpg",
+     "subject": "cfp_subject_009",
+     "accepted_detections": 1,
+     "best_iou": 0.490127,
+     "best_score": 0.8377959728240967,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0265.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.411939,
+     "best_score": 0.8625621795654297,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0267.jpg",
+     "subject": "cfp_subject_020",
+     "accepted_detections": 1,
+     "best_iou": 0.420324,
+     "best_score": 0.8267211318016052,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0269.jpg",
+     "subject": "cfp_subject_007",
+     "accepted_detections": 1,
+     "best_iou": 0.494425,
+     "best_score": 0.8131036758422852,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0270.jpg",
+     "subject": "cfp_subject_003",
+     "accepted_detections": 1,
+     "best_iou": 0.418458,
+     "best_score": 0.824541449546814,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0272.jpg",
+     "subject": "cfp_subject_011",
+     "accepted_detections": 1,
+     "best_iou": 0.420123,
+     "best_score": 0.7700425386428833,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0274.jpg",
+     "subject": "cfp_subject_015",
+     "accepted_detections": 1,
+     "best_iou": 0.40432,
+     "best_score": 0.8443994522094727,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0275.jpg",
+     "subject": "cfp_subject_001",
+     "accepted_detections": 1,
+     "best_iou": 0.476499,
+     "best_score": 0.8628662824630737,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0277.jpg",
+     "subject": "cfp_subject_019",
+     "accepted_detections": 1,
+     "best_iou": 0.418361,
+     "best_score": 0.8212553262710571,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0278.jpg",
+     "subject": "cfp_subject_006",
+     "accepted_detections": 1,
+     "best_iou": 0.45625,
+     "best_score": 0.8621257543563843,
+     "candidate_reasons": []
+    },
+    {
+     "file": "cfp_0280.jpg",
+     "subject": "cfp_subject_008",
+     "accepted_detections": 0,
+     "best_iou": null,
+     "best_score": null,
+     "candidate_reasons": []
+    }
+   ],
+   "extra_detections": 187,
+   "files_with_multiple_detections": 1,
+   "extra_detection_files": [
+    {
+     "file": "cfp_0001.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8617
+     ]
+    },
+    {
+     "file": "cfp_0006.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8403
+     ]
+    },
+    {
+     "file": "cfp_0007.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8504
+     ]
+    },
+    {
+     "file": "cfp_0008.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9027
+     ]
+    },
+    {
+     "file": "cfp_0010.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8418
+     ]
+    },
+    {
+     "file": "cfp_0012.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8216
+     ]
+    },
+    {
+     "file": "cfp_0013.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8527
+     ]
+    },
+    {
+     "file": "cfp_0014.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8018
+     ]
+    },
+    {
+     "file": "cfp_0015.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8451
+     ]
+    },
+    {
+     "file": "cfp_0018.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8453
+     ]
+    },
+    {
+     "file": "cfp_0019.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8826
+     ]
+    },
+    {
+     "file": "cfp_0020.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.809
+     ]
+    },
+    {
+     "file": "cfp_0022.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8618
+     ]
+    },
+    {
+     "file": "cfp_0023.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8356
+     ]
+    },
+    {
+     "file": "cfp_0024.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8646
+     ]
+    },
+    {
+     "file": "cfp_0026.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9081
+     ]
+    },
+    {
+     "file": "cfp_0027.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8496
+     ]
+    },
+    {
+     "file": "cfp_0028.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7745
+     ]
+    },
+    {
+     "file": "cfp_0030.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8229
+     ]
+    },
+    {
+     "file": "cfp_0032.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8839
+     ]
+    },
+    {
+     "file": "cfp_0033.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.768
+     ]
+    },
+    {
+     "file": "cfp_0034.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8492
+     ]
+    },
+    {
+     "file": "cfp_0035.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.6377
+     ]
+    },
+    {
+     "file": "cfp_0036.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8636
+     ]
+    },
+    {
+     "file": "cfp_0037.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7983
+     ]
+    },
+    {
+     "file": "cfp_0039.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8533
+     ]
+    },
+    {
+     "file": "cfp_0041.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8392
+     ]
+    },
+    {
+     "file": "cfp_0042.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8179
+     ]
+    },
+    {
+     "file": "cfp_0043.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8167
+     ]
+    },
+    {
+     "file": "cfp_0044.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8298
+     ]
+    },
+    {
+     "file": "cfp_0047.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8642
+     ]
+    },
+    {
+     "file": "cfp_0051.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8748
+     ]
+    },
+    {
+     "file": "cfp_0052.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8998
+     ]
+    },
+    {
+     "file": "cfp_0054.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8102
+     ]
+    },
+    {
+     "file": "cfp_0055.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8954
+     ]
+    },
+    {
+     "file": "cfp_0056.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9082
+     ]
+    },
+    {
+     "file": "cfp_0058.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8352
+     ]
+    },
+    {
+     "file": "cfp_0059.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9036
+     ]
+    },
+    {
+     "file": "cfp_0060.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.875
+     ]
+    },
+    {
+     "file": "cfp_0061.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.904
+     ]
+    },
+    {
+     "file": "cfp_0062.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8256
+     ]
+    },
+    {
+     "file": "cfp_0063.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8614
+     ]
+    },
+    {
+     "file": "cfp_0064.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8661
+     ]
+    },
+    {
+     "file": "cfp_0069.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7879
+     ]
+    },
+    {
+     "file": "cfp_0070.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8361
+     ]
+    },
+    {
+     "file": "cfp_0071.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8856
+     ]
+    },
+    {
+     "file": "cfp_0072.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8554
+     ]
+    },
+    {
+     "file": "cfp_0074.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8536
+     ]
+    },
+    {
+     "file": "cfp_0075.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7813
+     ]
+    },
+    {
+     "file": "cfp_0076.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8485
+     ]
+    },
+    {
+     "file": "cfp_0077.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8627
+     ]
+    },
+    {
+     "file": "cfp_0078.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8877
+     ]
+    },
+    {
+     "file": "cfp_0079.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9007
+     ]
+    },
+    {
+     "file": "cfp_0080.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8437
+     ]
+    },
+    {
+     "file": "cfp_0081.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8666
+     ]
+    },
+    {
+     "file": "cfp_0082.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9071
+     ]
+    },
+    {
+     "file": "cfp_0083.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7978
+     ]
+    },
+    {
+     "file": "cfp_0084.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8652
+     ]
+    },
+    {
+     "file": "cfp_0086.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8513
+     ]
+    },
+    {
+     "file": "cfp_0087.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8706
+     ]
+    },
+    {
+     "file": "cfp_0091.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7965
+     ]
+    },
+    {
+     "file": "cfp_0094.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8174
+     ]
+    },
+    {
+     "file": "cfp_0095.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8714
+     ]
+    },
+    {
+     "file": "cfp_0096.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7952
+     ]
+    },
+    {
+     "file": "cfp_0098.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7977
+     ]
+    },
+    {
+     "file": "cfp_0099.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8467
+     ]
+    },
+    {
+     "file": "cfp_0100.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8456
+     ]
+    },
+    {
+     "file": "cfp_0103.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8658
+     ]
+    },
+    {
+     "file": "cfp_0104.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8952
+     ]
+    },
+    {
+     "file": "cfp_0105.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9066
+     ]
+    },
+    {
+     "file": "cfp_0106.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7989
+     ]
+    },
+    {
+     "file": "cfp_0108.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8474
+     ]
+    },
+    {
+     "file": "cfp_0109.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7868
+     ]
+    },
+    {
+     "file": "cfp_0110.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.821
+     ]
+    },
+    {
+     "file": "cfp_0111.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7706
+     ]
+    },
+    {
+     "file": "cfp_0112.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.835
+     ]
+    },
+    {
+     "file": "cfp_0114.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8613
+     ]
+    },
+    {
+     "file": "cfp_0117.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8747
+     ]
+    },
+    {
+     "file": "cfp_0118.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8643
+     ]
+    },
+    {
+     "file": "cfp_0119.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7728
+     ]
+    },
+    {
+     "file": "cfp_0121.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7992
+     ]
+    },
+    {
+     "file": "cfp_0122.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8307
+     ]
+    },
+    {
+     "file": "cfp_0123.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8511
+     ]
+    },
+    {
+     "file": "cfp_0124.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.828
+     ]
+    },
+    {
+     "file": "cfp_0125.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9136
+     ]
+    },
+    {
+     "file": "cfp_0127.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8659
+     ]
+    },
+    {
+     "file": "cfp_0128.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8498
+     ]
+    },
+    {
+     "file": "cfp_0130.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.868
+     ]
+    },
+    {
+     "file": "cfp_0131.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.881
+     ]
+    },
+    {
+     "file": "cfp_0132.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8989
+     ]
+    },
+    {
+     "file": "cfp_0134.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8886
+     ]
+    },
+    {
+     "file": "cfp_0135.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8509
+     ]
+    },
+    {
+     "file": "cfp_0137.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8341
+     ]
+    },
+    {
+     "file": "cfp_0138.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8493
+     ]
+    },
+    {
+     "file": "cfp_0140.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8872
+     ]
+    },
+    {
+     "file": "cfp_0141.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9036
+     ]
+    },
+    {
+     "file": "cfp_0143.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8346
+     ]
+    },
+    {
+     "file": "cfp_0144.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8032
+     ]
+    },
+    {
+     "file": "cfp_0146.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8477
+     ]
+    },
+    {
+     "file": "cfp_0148.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8101
+     ]
+    },
+    {
+     "file": "cfp_0150.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8662
+     ]
+    },
+    {
+     "file": "cfp_0151.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8992
+     ]
+    },
+    {
+     "file": "cfp_0153.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8686
+     ]
+    },
+    {
+     "file": "cfp_0154.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8675
+     ]
+    },
+    {
+     "file": "cfp_0155.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7416
+     ]
+    },
+    {
+     "file": "cfp_0156.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8117
+     ]
+    },
+    {
+     "file": "cfp_0157.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.903
+     ]
+    },
+    {
+     "file": "cfp_0159.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8925
+     ]
+    },
+    {
+     "file": "cfp_0160.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8394
+     ]
+    },
+    {
+     "file": "cfp_0162.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8872
+     ]
+    },
+    {
+     "file": "cfp_0163.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8962
+     ]
+    },
+    {
+     "file": "cfp_0164.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.871
+     ]
+    },
+    {
+     "file": "cfp_0165.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8354
+     ]
+    },
+    {
+     "file": "cfp_0166.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8549
+     ]
+    },
+    {
+     "file": "cfp_0167.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8443
+     ]
+    },
+    {
+     "file": "cfp_0169.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8191
+     ]
+    },
+    {
+     "file": "cfp_0170.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8919
+     ]
+    },
+    {
+     "file": "cfp_0171.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9071
+     ]
+    },
+    {
+     "file": "cfp_0173.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8055
+     ]
+    },
+    {
+     "file": "cfp_0176.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8032
+     ]
+    },
+    {
+     "file": "cfp_0177.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8961
+     ]
+    },
+    {
+     "file": "cfp_0178.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8214
+     ]
+    },
+    {
+     "file": "cfp_0181.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8378
+     ]
+    },
+    {
+     "file": "cfp_0183.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9107
+     ]
+    },
+    {
+     "file": "cfp_0184.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8158
+     ]
+    },
+    {
+     "file": "cfp_0185.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8516
+     ]
+    },
+    {
+     "file": "cfp_0186.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8544
+     ]
+    },
+    {
+     "file": "cfp_0187.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8621
+     ]
+    },
+    {
+     "file": "cfp_0189.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8345
+     ]
+    },
+    {
+     "file": "cfp_0191.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8376
+     ]
+    },
+    {
+     "file": "cfp_0193.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8599
+     ]
+    },
+    {
+     "file": "cfp_0194.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8447
+     ]
+    },
+    {
+     "file": "cfp_0195.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7967
+     ]
+    },
+    {
+     "file": "cfp_0196.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8679
+     ]
+    },
+    {
+     "file": "cfp_0197.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8441
+     ]
+    },
+    {
+     "file": "cfp_0201.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7989
+     ]
+    },
+    {
+     "file": "cfp_0203.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8036
+     ]
+    },
+    {
+     "file": "cfp_0205.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8815
+     ]
+    },
+    {
+     "file": "cfp_0206.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7986
+     ]
+    },
+    {
+     "file": "cfp_0210.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8106
+     ]
+    },
+    {
+     "file": "cfp_0211.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7988
+     ]
+    },
+    {
+     "file": "cfp_0214.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8951
+     ]
+    },
+    {
+     "file": "cfp_0215.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9001
+     ]
+    },
+    {
+     "file": "cfp_0216.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8979
+     ]
+    },
+    {
+     "file": "cfp_0218.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8514
+     ]
+    },
+    {
+     "file": "cfp_0220.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8322
+     ]
+    },
+    {
+     "file": "cfp_0222.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8431
+     ]
+    },
+    {
+     "file": "cfp_0223.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8484
+     ]
+    },
+    {
+     "file": "cfp_0225.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8209
+     ]
+    },
+    {
+     "file": "cfp_0226.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8551
+     ]
+    },
+    {
+     "file": "cfp_0227.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8583
+     ]
+    },
+    {
+     "file": "cfp_0228.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8569
+     ]
+    },
+    {
+     "file": "cfp_0229.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9034
+     ]
+    },
+    {
+     "file": "cfp_0231.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.857
+     ]
+    },
+    {
+     "file": "cfp_0232.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8532
+     ]
+    },
+    {
+     "file": "cfp_0234.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7974
+     ]
+    },
+    {
+     "file": "cfp_0235.jpg",
+     "extras": 2,
+     "accepted": 2,
+     "scores": [
+      0.8179,
+      0.7799
+     ]
+    },
+    {
+     "file": "cfp_0236.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8048
+     ]
+    },
+    {
+     "file": "cfp_0240.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8489
+     ]
+    },
+    {
+     "file": "cfp_0241.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8241
+     ]
+    },
+    {
+     "file": "cfp_0242.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8904
+     ]
+    },
+    {
+     "file": "cfp_0243.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.895
+     ]
+    },
+    {
+     "file": "cfp_0244.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9085
+     ]
+    },
+    {
+     "file": "cfp_0245.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8083
+     ]
+    },
+    {
+     "file": "cfp_0247.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.844
+     ]
+    },
+    {
+     "file": "cfp_0250.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.9209
+     ]
+    },
+    {
+     "file": "cfp_0253.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.837
+     ]
+    },
+    {
+     "file": "cfp_0254.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8443
+     ]
+    },
+    {
+     "file": "cfp_0255.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8718
+     ]
+    },
+    {
+     "file": "cfp_0256.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.856
+     ]
+    },
+    {
+     "file": "cfp_0257.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8567
+     ]
+    },
+    {
+     "file": "cfp_0258.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.7711
+     ]
+    },
+    {
+     "file": "cfp_0260.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8488
+     ]
+    },
+    {
+     "file": "cfp_0261.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8138
+     ]
+    },
+    {
+     "file": "cfp_0262.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8164
+     ]
+    },
+    {
+     "file": "cfp_0263.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8345
+     ]
+    },
+    {
+     "file": "cfp_0264.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8378
+     ]
+    },
+    {
+     "file": "cfp_0265.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8626
+     ]
+    },
+    {
+     "file": "cfp_0267.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8267
+     ]
+    },
+    {
+     "file": "cfp_0269.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8131
+     ]
+    },
+    {
+     "file": "cfp_0270.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8245
+     ]
+    },
+    {
+     "file": "cfp_0272.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.77
+     ]
+    },
+    {
+     "file": "cfp_0274.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8444
+     ]
+    },
+    {
+     "file": "cfp_0275.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8629
+     ]
+    },
+    {
+     "file": "cfp_0277.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8213
+     ]
+    },
+    {
+     "file": "cfp_0278.jpg",
+     "extras": 1,
+     "accepted": 1,
+     "scores": [
+      0.8621
+     ]
+    }
+   ],
+   "boxes_clamped": 0,
+   "boxes_out_of_normalized_bounds": 0
+  },
+  "lfw": {
+   "images_total": 544,
+   "images_processed": 544,
+   "expected_images_processed": 544,
+   "images_without_detection": 0,
+   "errors": [],
+   "unprocessed_files": 0,
+   "accepted_detections": 546,
+   "raw_candidates": 546,
+   "diagnostic_decisions": 546,
+   "rejected_candidates": 0,
+   "rejection_reasons": {},
+   "landmark_rejected_files": [],
+   "low_confidence_rejected": [],
+   "main_faces_detected": 544,
+   "main_faces_missed": 0,
+   "main_detection_recall": 1.0,
+   "missed_main_faces": [],
+   "extra_detections": 2,
+   "files_with_multiple_detections": 2,
+   "extra_detection_files": [
+    {
+     "file": "lfw_0099.jpg",
+     "extras": 1,
+     "accepted": 2,
+     "scores": [
+      0.6335
+     ]
+    },
+    {
+     "file": "lfw_0206.jpg",
+     "extras": 1,
+     "accepted": 2,
+     "scores": [
+      0.6047
+     ]
+    }
+   ],
+   "boxes_clamped": 0,
+   "boxes_out_of_normalized_bounds": 0
+  }
+ },
+ "wider": {
+  "timing": {
+   "wall_seconds": 22.221,
+   "images_per_second": 3.6,
+   "image_seconds_mean": 1.5995,
+   "image_seconds_p50": 1.4291,
+   "image_seconds_p95": 3.2244,
+   "image_seconds_max": 4.3621,
+   "workers": 6,
+   "worker_threads": 2
+  },
+  "result": {
+   "benchmark": "nextcloud-local-face-detection-2026-ext-wider",
+   "images": 80,
+   "gt_faces": 318,
+   "gt_faces_eligible_min_3pct": 234,
+   "detections": 249,
+   "matched_tp_all_gt": 247,
+   "unmatched_detections_fp": 2,
+   "unmatched_gt_fn_all_gt": 71,
+   "precision_all_gt": {
+    "precision": 0.991968,
+    "recall": 0.77673,
+    "f1": 0.871252
+   },
+   "matched_tp_eligible_gt": 215,
+   "unmatched_gt_fn_eligible_gt": 19,
+   "recall_eligible_gt": 0.918803,
+   "images_with_detection": 74,
+   "images_without_detection": 6,
+   "detections_on_unknown_files": 0,
+   "detections_assigned_to_clusters": 0,
+   "per_image": [
+    {
+     "file": "wider_0001.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 5,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0002.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0003.jpg",
+     "gt_faces": 7,
+     "gt_faces_eligible": 7,
+     "detections": 7,
+     "tp": 7,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 7,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0004.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 1,
+     "detections": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "tp_eligible": 0,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0005.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 5,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0006.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 6,
+     "detections": 6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 6,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0007.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0008.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0009.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 4,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0010.jpg",
+     "gt_faces": 7,
+     "gt_faces_eligible": 3,
+     "detections": 6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0011.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0012.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0013.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 0,
+     "detections": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0014.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 0,
+     "detections": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0015.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 0,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 3,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0016.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 0,
+     "detections": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0017.jpg",
+     "gt_faces": 8,
+     "gt_faces_eligible": 4,
+     "detections": 8,
+     "tp": 8,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0018.jpg",
+     "gt_faces": 8,
+     "gt_faces_eligible": 7,
+     "detections": 8,
+     "tp": 7,
+     "fp": 1,
+     "fn": 1,
+     "tp_eligible": 7,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0019.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 1,
+     "detections": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 4,
+     "tp_eligible": 1,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0020.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 4,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0021.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0022.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0023.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0024.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 5,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0025.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 2,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0026.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0027.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0028.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 6,
+     "detections": 6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 6,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0029.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0030.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 5,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0031.jpg",
+     "gt_faces": 7,
+     "gt_faces_eligible": 1,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 4,
+     "tp_eligible": 0,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0032.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 0,
+     "detections": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0033.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 4,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0034.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 4,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0035.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0036.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 2,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0037.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 6,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 4,
+     "tp_eligible": 2,
+     "fn_eligible": 4,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0038.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0039.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0040.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0041.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 4,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 3,
+     "tp_eligible": 3,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0042.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0043.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 4,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0044.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0045.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 0,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0046.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0047.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tp_eligible": 0,
+     "fn_eligible": 3,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0048.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0049.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 3,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0050.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0051.jpg",
+     "gt_faces": 7,
+     "gt_faces_eligible": 6,
+     "detections": 6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 5,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0052.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 5,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0053.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0054.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0055.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 1,
+     "tp": 1,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 1,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0056.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 0,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 2,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0057.jpg",
+     "gt_faces": 8,
+     "gt_faces_eligible": 0,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 3,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0058.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 0,
+     "detections": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0059.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0060.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 2,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0061.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 4,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0062.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0063.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 1,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0064.jpg",
+     "gt_faces": 3,
+     "gt_faces_eligible": 3,
+     "detections": 4,
+     "tp": 3,
+     "fp": 1,
+     "fn": 0,
+     "tp_eligible": 3,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0065.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0066.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0067.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 1,
+     "detections": 3,
+     "tp": 3,
+     "fp": 0,
+     "fn": 2,
+     "tp_eligible": 1,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0068.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 4,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0069.jpg",
+     "gt_faces": 7,
+     "gt_faces_eligible": 0,
+     "detections": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 7,
+     "tp_eligible": 0,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0070.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0071.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0072.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 4,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 2,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0073.jpg",
+     "gt_faces": 5,
+     "gt_faces_eligible": 5,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 4,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0074.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0075.jpg",
+     "gt_faces": 4,
+     "gt_faces_eligible": 4,
+     "detections": 4,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 4,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0076.jpg",
+     "gt_faces": 8,
+     "gt_faces_eligible": 8,
+     "detections": 8,
+     "tp": 8,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 8,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0077.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 6,
+     "detections": 5,
+     "tp": 5,
+     "fp": 0,
+     "fn": 1,
+     "tp_eligible": 5,
+     "fn_eligible": 1,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0078.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0079.jpg",
+     "gt_faces": 2,
+     "gt_faces_eligible": 2,
+     "detections": 2,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 2,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    },
+    {
+     "file": "wider_0080.jpg",
+     "gt_faces": 6,
+     "gt_faces_eligible": 5,
+     "detections": 6,
+     "tp": 6,
+     "fp": 0,
+     "fn": 0,
+     "tp_eligible": 5,
+     "fn_eligible": 0,
+     "detection_scores_available": false,
+     "detections_assigned": 0
+    }
+   ]
+  }
+ }
+}

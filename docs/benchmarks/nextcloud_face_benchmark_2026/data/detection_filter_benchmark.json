@@ -1,0 +1,898 @@
+{
+ "benchmark": "nextcloud-local-face-grouping-2026",
+ "generated_utc": "2026-12-21T11:15:56.514371+00:00",
+ "config": {
+  "model": "smart-face-recognition/Buffalo_L",
+  "profile": "maximum_accuracy",
+  "detector_backend": "retinaface",
+  "min_confidence": 0.6,
+  "secondary_mode": "off",
+  "tiling": "off",
+  "package_version": "1.5.1",
+  "python": "3.12.14",
+  "platform": "Linux-7.3.0-15-generic-aarch64-with-glibc2.44",
+  "workers": 4,
+  "worker_threads": 2,
+  "match_iou": 0.5
+ },
+ "detection": {
+  "images_total": 1383,
+  "images_processed": 1383,
+  "expected_images_processed": 1383,
+  "images_without_detection": 2,
+  "errors": [],
+  "unprocessed_files": 0,
+  "accepted_detections": 1404,
+  "raw_candidates": 1406,
+  "diagnostic_decisions": 1406,
+  "rejected_candidates": 2,
+  "rejection_reasons": {
+   "all_landmarks_outside_image": 2
+  },
+  "landmark_rejected_files": [
+   "face_0352.jpg",
+   "face_0508.jpg"
+  ],
+  "low_confidence_rejected": [],
+  "main_faces_detected": 1381,
+  "main_faces_missed": 2,
+  "main_detection_recall": 0.998554,
+  "missed_main_faces": [
+   {
+    "file": "face_0660.jpg",
+    "subject": "subject_021",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   },
+   {
+    "file": "face_0806.jpg",
+    "subject": "subject_119",
+    "accepted_detections": 0,
+    "best_iou": null,
+    "best_score": null,
+    "candidate_reasons": []
+   }
+  ],
+  "extra_detections": 23,
+  "files_with_multiple_detections": 17,
+  "extra_detection_files": [
+   {
+    "file": "face_0076.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.9929
+    ]
+   },
+   {
+    "file": "face_0092.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.9757
+    ]
+   },
+   {
+    "file": "face_0109.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.6178
+    ]
+   },
+   {
+    "file": "face_0115.jpg",
+    "extras": 5,
+    "accepted": 6,
+    "scores": [
+     0.9988,
+     0.9992,
+     0.9838,
+     0.9977,
+     0.9978
+    ]
+   },
+   {
+    "file": "face_0240.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.9398
+    ]
+   },
+   {
+    "file": "face_0242.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.9755
+    ]
+   },
+   {
+    "file": "face_0250.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.9757
+    ]
+   },
+   {
+    "file": "face_0334.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.9846
+    ]
+   },
+   {
+    "file": "face_0380.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.822
+    ]
+   },
+   {
+    "file": "face_0438.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.6904
+    ]
+   },
+   {
+    "file": "face_0795.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.7116
+    ]
+   },
+   {
+    "file": "face_0925.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.881
+    ]
+   },
+   {
+    "file": "face_1029.jpg",
+    "extras": 2,
+    "accepted": 3,
+    "scores": [
+     0.9838,
+     0.984
+    ]
+   },
+   {
+    "file": "face_1030.jpg",
+    "extras": 2,
+    "accepted": 3,
+    "scores": [
+     0.993,
+     0.9781
+    ]
+   },
+   {
+    "file": "face_1181.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.7671
+    ]
+   },
+   {
+    "file": "face_1276.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.979
+    ]
+   },
+   {
+    "file": "face_1324.jpg",
+    "extras": 1,
+    "accepted": 2,
+    "scores": [
+     0.9913
+    ]
+   }
+  ],
+  "boxes_clamped": 0,
+  "boxes_out_of_normalized_bounds": 0
+ },
+ "timing": {
+  "wall_seconds": 1062.962,
+  "images_per_second": 1.301,
+  "image_seconds_mean": 3.069,
+  "image_seconds_p50": 3.0567,
+  "image_seconds_p95": 3.7531,
+  "image_seconds_max": 6.8412,
+  "workers": 4
+ },
+ "grouping": {
+  "config": {
+   "threshold": 0.37,
+   "margin": 0.05,
+   "core_min_size": 3,
+   "min_cluster_size": 2,
+   "min_detection_size": 0.03
+  },
+  "eligible_detections": 1394,
+  "grouping_seconds": 0.1041,
+  "result": {
+   "benchmark": "nextcloud-local-face-grouping-2026",
+   "source_images": 1383,
+   "source_identities": 475,
+   "detections_total": 1404,
+   "labelled_detections": 1381,
+   "extra_unlabelled_detections": 23,
+   "images_with_detections": 1381,
+   "images_without_detection": 2,
+   "unexpected_files": [],
+   "files_with_multiple_detections": 17,
+   "assigned_detections": 1380,
+   "ungrouped_detections": 1,
+   "ungrouped_rate": 0.000724,
+   "clusters_created": 483,
+   "identities_detected": 475,
+   "identities_fully_intact": 465,
+   "identities_fully_intact_rate": 0.978947,
+   "identities_one_assigned_group_noise_allowed": 465,
+   "identities_one_assigned_group_rate": 0.978947,
+   "identities_one_group_with_noise": 0,
+   "identities_split": 9,
+   "identities_split_rate": 0.018947,
+   "identities_all_noise": 1,
+   "identities_all_noise_rate": 0.002105,
+   "identities_no_detection": 0,
+   "pairwise_noise_as_singletons": {
+    "tp_pairs": 1564,
+    "fp_pairs": 0,
+    "fn_pairs": 53,
+    "true_same_identity_pairs": 1617,
+    "predicted_same_identity_pairs": 1564,
+    "pairwise_precision": 1.0,
+    "pairwise_recall": 0.967223,
+    "pairwise_f1": 0.983339
+   },
+   "pairwise_assigned_only": {
+    "tp_pairs": 1564,
+    "fp_pairs": 0,
+    "fn_pairs": 53,
+    "true_same_identity_pairs": 1617,
+    "predicted_same_identity_pairs": 1564,
+    "pairwise_precision": 1.0,
+    "pairwise_recall": 0.967223,
+    "pairwise_f1": 0.983339
+   },
+   "pairwise_precision": 1.0,
+   "pairwise_recall": 0.967223,
+   "pairwise_f1": 0.983339,
+   "clustered_pairwise_precision": 1.0,
+   "clustered_pairwise_recall": 0.967223,
+   "clustered_pairwise_f1": 0.983339,
+   "by_identity_size": {
+    "2": {
+     "identities": 200,
+     "faces": 400,
+     "fully_intact": 199,
+     "fully_intact_rate": 0.995,
+     "one_assigned_group_noise_allowed": 199,
+     "one_assigned_group_rate": 0.995,
+     "split": 0,
+     "all_noise": 1,
+     "no_detection": 0,
+     "detections": 399,
+     "assigned": 398,
+     "ungrouped": 1,
+     "ungrouped_rate": 0.002506
+    },
+    "3": {
+     "identities": 190,
+     "faces": 570,
+     "fully_intact": 190,
+     "fully_intact_rate": 1.0,
+     "one_assigned_group_noise_allowed": 190,
+     "one_assigned_group_rate": 1.0,
+     "split": 0,
+     "all_noise": 0,
+     "no_detection": 0,
+     "detections": 569,
+     "assigned": 569,
+     "ungrouped": 0,
+     "ungrouped_rate": 0.0
+    },
+    "4-8": {
+     "identities": 85,
+     "faces": 413,
+     "fully_intact": 76,
+     "fully_intact_rate": 0.894118,
+     "one_assigned_group_noise_allowed": 76,
+     "one_assigned_group_rate": 0.894118,
+     "split": 9,
+     "all_noise": 0,
+     "no_detection": 0,
+     "detections": 413,
+     "assigned": 413,
+     "ungrouped": 0,
+     "ungrouped_rate": 0.0
+    }
+   },
+   "mixed_clusters": 0,
+   "mixed_cluster_faces": 0,
+   "mixed_cluster_fraction_of_assigned_faces": 0.0,
+   "mixed_clusters_detail": [],
+   "cluster_size_distribution": {
+    "2": 213,
+    "3": 193,
+    "4": 38,
+    "5": 22,
+    "6": 9,
+    "7": 5,
+    "8": 3
+   },
+   "offline_reproduction": true,
+   "note": "Offline reproduction of the grouping-bridge configuration from the detections accepted by the production filter; cluster IDs are local to this snapshot."
+  }
+ },
+ "threshold_check": {
+  "note": "Selected hard-case images (rejected candidates, multiple accepted detections, missed main faces) re-run with min_confidence=0.50; not a full benchmark run. Both thresholds keep the landmark filter.",
+  "images_checked": [
+   "face_0076.jpg",
+   "face_0092.jpg",
+   "face_0109.jpg",
+   "face_0115.jpg",
+   "face_0240.jpg",
+   "face_0242.jpg",
+   "face_0250.jpg",
+   "face_0334.jpg",
+   "face_0352.jpg",
+   "face_0380.jpg",
+   "face_0438.jpg",
+   "face_0508.jpg",
+   "face_0660.jpg",
+   "face_0795.jpg",
+   "face_0806.jpg",
+   "face_0925.jpg",
+   "face_1029.jpg",
+   "face_1030.jpg",
+   "face_1181.jpg",
+   "face_1276.jpg",
+   "face_1324.jpg"
+  ],
+  "thresholds": [
+   0.6,
+   0.5
+  ],
+  "at_060": {
+   "images": 21,
+   "accepted_detections": 42,
+   "main_faces_detected": 19,
+   "main_faces_missed": 2,
+   "extra_detections": 23,
+   "rejection_reasons": {
+    "all_landmarks_outside_image": 2
+   },
+   "files": [
+    {
+     "file": "face_0076.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9996,
+      0.9929
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0092.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9967,
+      0.9757
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0109.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9998,
+      0.6178
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0115.jpg",
+     "accepted": 6,
+     "scores": [
+      0.9997,
+      0.9988,
+      0.9992,
+      0.9838,
+      0.9977,
+      0.9978
+     ],
+     "main_detected": true,
+     "extra_detections": 5,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0240.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9398,
+      0.9994
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0242.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9996,
+      0.9755
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0250.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9995,
+      0.9757
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0334.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9846,
+      0.9995
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0352.jpg",
+     "accepted": 1,
+     "scores": [
+      0.9996
+     ],
+     "main_detected": true,
+     "extra_detections": 0,
+     "rejected_reasons": [
+      "all_landmarks_outside_image"
+     ]
+    },
+    {
+     "file": "face_0380.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9991,
+      0.822
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0438.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9993,
+      0.6904
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0508.jpg",
+     "accepted": 1,
+     "scores": [
+      0.9995
+     ],
+     "main_detected": true,
+     "extra_detections": 0,
+     "rejected_reasons": [
+      "all_landmarks_outside_image"
+     ]
+    },
+    {
+     "file": "face_0660.jpg",
+     "accepted": 0,
+     "scores": [],
+     "main_detected": false,
+     "extra_detections": 0,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0795.jpg",
+     "accepted": 2,
+     "scores": [
+      0.7116,
+      0.9989
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0806.jpg",
+     "accepted": 0,
+     "scores": [],
+     "main_detected": false,
+     "extra_detections": 0,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0925.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9998,
+      0.881
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1029.jpg",
+     "accepted": 3,
+     "scores": [
+      0.9997,
+      0.9838,
+      0.984
+     ],
+     "main_detected": true,
+     "extra_detections": 2,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1030.jpg",
+     "accepted": 3,
+     "scores": [
+      0.9997,
+      0.993,
+      0.9781
+     ],
+     "main_detected": true,
+     "extra_detections": 2,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1181.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9992,
+      0.7671
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1276.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9973,
+      0.979
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1324.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9913,
+      0.9996
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    }
+   ]
+  },
+  "at_050": {
+   "images": 21,
+   "accepted_detections": 44,
+   "main_faces_detected": 20,
+   "main_faces_missed": 1,
+   "extra_detections": 24,
+   "rejection_reasons": {
+    "all_landmarks_outside_image": 2
+   },
+   "files": [
+    {
+     "file": "face_0076.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9996,
+      0.9929
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0092.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9967,
+      0.9757
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0109.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9998,
+      0.6178
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0115.jpg",
+     "accepted": 6,
+     "scores": [
+      0.9997,
+      0.9988,
+      0.9992,
+      0.9838,
+      0.9977,
+      0.9978
+     ],
+     "main_detected": true,
+     "extra_detections": 5,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0240.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9398,
+      0.9994
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0242.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9996,
+      0.9755
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0250.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9995,
+      0.9757
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0334.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9846,
+      0.9995
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0352.jpg",
+     "accepted": 1,
+     "scores": [
+      0.9996
+     ],
+     "main_detected": true,
+     "extra_detections": 0,
+     "rejected_reasons": [
+      "all_landmarks_outside_image"
+     ]
+    },
+    {
+     "file": "face_0380.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9991,
+      0.822
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0438.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9993,
+      0.6904
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0508.jpg",
+     "accepted": 1,
+     "scores": [
+      0.9995
+     ],
+     "main_detected": true,
+     "extra_detections": 0,
+     "rejected_reasons": [
+      "all_landmarks_outside_image"
+     ]
+    },
+    {
+     "file": "face_0660.jpg",
+     "accepted": 1,
+     "scores": [
+      0.5031
+     ],
+     "main_detected": true,
+     "extra_detections": 0,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0795.jpg",
+     "accepted": 2,
+     "scores": [
+      0.7116,
+      0.9989
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0806.jpg",
+     "accepted": 0,
+     "scores": [],
+     "main_detected": false,
+     "extra_detections": 0,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_0925.jpg",
+     "accepted": 3,
+     "scores": [
+      0.9998,
+      0.881,
+      0.5989
+     ],
+     "main_detected": true,
+     "extra_detections": 2,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1029.jpg",
+     "accepted": 3,
+     "scores": [
+      0.9997,
+      0.9838,
+      0.984
+     ],
+     "main_detected": true,
+     "extra_detections": 2,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1030.jpg",
+     "accepted": 3,
+     "scores": [
+      0.9997,
+      0.993,
+      0.9781
+     ],
+     "main_detected": true,
+     "extra_detections": 2,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1181.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9992,
+      0.7671
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1276.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9973,
+      0.979
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    },
+    {
+     "file": "face_1324.jpg",
+     "accepted": 2,
+     "scores": [
+      0.9913,
+      0.9996
+     ],
+     "main_detected": true,
+     "extra_detections": 1,
+     "rejected_reasons": []
+    }
+   ]
+  },
+  "at_050_wall_seconds": 19.075,
+  "changes": [
+   {
+    "file": "face_0660.jpg",
+    "accepted_060": 0,
+    "accepted_050": 1,
+    "main_detected_060": false,
+    "main_detected_050": true,
+    "extra_060": 0,
+    "extra_050": 0,
+    "rejected_060": [],
+    "rejected_050": [],
+    "scores_050": [
+     0.5031
+    ]
+   },
+   {
+    "file": "face_0925.jpg",
+    "accepted_060": 2,
+    "accepted_050": 3,
+    "main_detected_060": true,
+    "main_detected_050": true,
+    "extra_060": 1,
+    "extra_050": 2,
+    "rejected_060": [],
+    "rejected_050": [],
+    "scores_050": [
+     0.9998,
+     0.881,
+     0.5989
+    ]
+   }
+  ]
+ }
+}

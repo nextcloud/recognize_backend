@@ -1,0 +1,141 @@
+{
+ "created_utc": "2026-12-21T15:56:40.629474+00:00",
+ "seed": 20261221,
+ "file_order_seed": 20261222,
+ "nextcloud_folder": "Photos/FaceBenchmark-2026-Ext",
+ "datasets": {
+  "celeb_remaining": {
+   "images": 502,
+   "identities": 407,
+   "selection": {
+    "protocol": "Remaining CelebA-ITW images (2,159 raw, 1,736 metadata-passing candidates) screened with the historical production FacePipeline (InsightFace buffalo_l SCRFD det_10g + production decode); kept only images with exactly one face passing score >= 0.5 and normalized bbox width/height >= 0.03.",
+    "seed": 20261221,
+    "file_order_seed": 20261222,
+    "metadata_candidates": 1736,
+    "screened_ok": 1736,
+    "screened_errors": 0,
+    "rejected_multi_face": 105,
+    "rejected_zero_face": 0,
+    "single_face_passing": 1631,
+    "new_identities_available_with_2plus": 19,
+    "new_identities_dropped_singleton": 14,
+    "new_identity_images_selected": 114,
+    "existing_identity_images_selected": 388,
+    "existing_identities_extended": 388,
+    "target_remaining_images": 500,
+    "image_count": 502,
+    "identity_count": 407,
+    "max_identity_images": 15,
+    "nextcloud_target": "Photos/FaceBenchmark-2026-Ext/celeb_*.jpg (flat, anonymized, no identity hints)"
+   }
+  },
+  "lfw": {
+   "images": 544,
+   "identities": 185,
+   "selection": {
+    "protocol": "LFW funneled subset. Pool: 120 identities with 2 photos, 70 with 3, 35 with 4-8, 8 with 9-15 (deterministic sample seed 20261221). Every pool image was screened with the historical production FacePipeline (score >= 0.5, normalized box >= 0.03); kept only identities with at least two single-face-passing photos; all passing photos of kept identities were included (capped at 15). Real identity names are replaced by lfw_subject_XXX; filenames have no identity hints.",
+    "seed": 20261221,
+    "file_order_seed": 20261222,
+    "pool_identities": 233,
+    "pool_images": 724,
+    "single_face_passing": 587,
+    "rejected_multi_face": 135,
+    "rejected_zero_face": 2,
+    "screened_errors": 0,
+    "kept_identities_after_min2": 185,
+    "selected_identities": 185,
+    "image_count": 544,
+    "identity_count": 185,
+    "identity_image_count_distribution": {
+     "2": 105,
+     "3": 49,
+     "4": 8,
+     "5": 9,
+     "6": 5,
+     "7": 3,
+     "8": 1,
+     "9": 2,
+     "10": 1,
+     "11": 1,
+     "12": 1
+    },
+    "nextcloud_target": "Photos/FaceBenchmark-2026-Ext/lfw_*.jpg (flat, anonymized, no identity hints)"
+   }
+  },
+  "casia": {
+   "images": 400,
+   "identities": 100,
+   "selection": {
+    "protocol": "CASIA-WebFace 112x112 aligned PNG subset from the five local parquet shards (122,650 images, 1,650 labels). Selected 100 labels: 30 with 2 images, 30 with 3, 30 with 5, 10 with 10 (deterministic seed). No pre-screening; expected main-face box is a nominal aligned-crop box (0.185, 0.180, 0.600, 0.795, median of a small local sample); expected_face_score is not applicable (0.0).",
+    "seed": 20261221,
+    "file_order_seed": 20261222,
+    "source_images_total": 122650,
+    "source_labels_total": 1650,
+    "selected_images_requested": 400,
+    "image_count": 400,
+    "identity_count": 100,
+    "identity_image_count_distribution": {
+     "2": 30,
+     "3": 30,
+     "5": 30,
+     "10": 10
+    },
+    "nominal_expected_box": [
+     0.185,
+     0.18,
+     0.6,
+     0.795
+    ],
+    "nextcloud_target": "Photos/FaceBenchmark-2026-Ext/casia_*.png (flat, anonymized, no identity hints)"
+   }
+  },
+  "cfp": {
+   "images": 280,
+   "identities": 20,
+   "selection": {
+    "protocol": "CFP pose-stress subset: 20 identities (deterministic sample) with all 10 frontal and 4 profile images each, no detector pre-screening. Expected main-face box comes from the dataset's 30 fiducial points (min/max normalized); expected_face_score is not applicable (0.0). Identities are anonymized as cfp_subject_XXX and source_image_id is a sequential anonymized integer, not the numeric CFP identity ID. Two image pairs are duplicate files within the same subject in the source dataset (cfp_0059/cfp_0141, cfp_0140/cfp_0162).",
+    "seed": 20261221,
+    "file_order_seed": 20261222,
+    "identities_available": 500,
+    "selected_identities": 20,
+    "images_per_identity": 14,
+    "image_count": 280,
+    "identity_count": 20,
+    "nextcloud_target": "Photos/FaceBenchmark-2026-Ext/cfp_*.jpg (flat, anonymized, no identity hints)"
+   }
+  },
+  "wider": {
+   "images": 80,
+   "faces": 318,
+   "selection": {
+    "protocol": "WIDER FACE val detection-only subset: 80 images with 2-8 annotated faces (deterministic sample seed 20261221), anonymized filenames wider_XXXX.jpg. Ground-truth boxes are the official WIDER val annotations normalized to the image size. No identity labels; this subset measures multi-face detection recall/precision only.",
+    "seed": 20261221,
+    "available_images": 3226,
+    "candidate_images_with_2_to_8_faces": 1256,
+    "image_count": 80,
+    "face_count": 318,
+    "faces_per_image_distribution": {
+     "2": 23,
+     "3": 18,
+     "4": 9,
+     "5": 11,
+     "6": 10,
+     "7": 5,
+     "8": 4
+    },
+    "nextcloud_target": "Photos/FaceBenchmark-2026-Ext/wider_*.jpg (flat, anonymized)"
+   }
+  }
+ },
+ "grouping_images_total": 1726,
+ "grouping_identities_total": 712,
+ "celeb_combined_images": 1885,
+ "celeb_combined_identities": 494,
+ "all_images_total": 1806,
+ "datasets_grouping": [
+  "nextcloud-local-face-grouping-2026-ext-celeb",
+  "nextcloud-local-face-grouping-2026-ext-lfw",
+  "nextcloud-local-face-grouping-2026-ext-casia",
+  "nextcloud-local-face-grouping-2026-ext-cfp"
+ ]
+}

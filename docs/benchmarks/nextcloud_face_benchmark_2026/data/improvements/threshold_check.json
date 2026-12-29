@@ -1,0 +1,104 @@
+{
+ "note": "SCRFD threshold check at min_confidence 0.50 vs 0.60 on hard cases",
+ "images_checked": 4,
+ "thresholds": [
+  0.6,
+  0.5
+ ],
+ "at_060": {
+  "images": 4,
+  "accepted_detections": 8,
+  "main_faces_detected": 3,
+  "main_faces_missed": 1,
+  "extra_detections": 5,
+  "rejection_reasons": {}
+ },
+ "at_050": {
+  "images": 4,
+  "accepted_detections": 11,
+  "main_faces_detected": 4,
+  "main_faces_missed": 0,
+  "extra_detections": 7,
+  "rejection_reasons": {}
+ },
+ "at_050_wall_seconds": 5.14,
+ "changes": [
+  {
+   "file": "face_0115.jpg",
+   "before": {
+    "file": "face_0115.jpg",
+    "accepted": 4,
+    "scores": [
+     0.8024,
+     0.6141,
+     0.6553,
+     0.617
+    ],
+    "main_detected": true,
+    "extra_detections": 3,
+    "rejected_reasons": []
+   },
+   "after": {
+    "file": "face_0115.jpg",
+    "accepted": 5,
+    "scores": [
+     0.8024,
+     0.6141,
+     0.6553,
+     0.617,
+     0.5322
+    ],
+    "main_detected": true,
+    "extra_detections": 4,
+    "rejected_reasons": []
+   }
+  },
+  {
+   "file": "face_0806.jpg",
+   "before": {
+    "file": "face_0806.jpg",
+    "accepted": 0,
+    "scores": [],
+    "main_detected": false,
+    "extra_detections": 0,
+    "rejected_reasons": []
+   },
+   "after": {
+    "file": "face_0806.jpg",
+    "accepted": 1,
+    "scores": [
+     0.5967
+    ],
+    "main_detected": true,
+    "extra_detections": 0,
+    "rejected_reasons": []
+   }
+  },
+  {
+   "file": "face_1030.jpg",
+   "before": {
+    "file": "face_1030.jpg",
+    "accepted": 2,
+    "scores": [
+     0.8441,
+     0.614
+    ],
+    "main_detected": true,
+    "extra_detections": 1,
+    "rejected_reasons": []
+   },
+   "after": {
+    "file": "face_1030.jpg",
+    "accepted": 3,
+    "scores": [
+     0.8441,
+     0.614,
+     0.5864
+    ],
+    "main_detected": true,
+    "extra_detections": 2,
+    "rejected_reasons": []
+   }
+  }
+ ]
+}

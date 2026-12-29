@@ -1,0 +1,1089 @@
+{
+ "celeb": {
+  "images": 502,
+  "detections": 509,
+  "main_face_matched_iou_0_5": 502,
+  "main_face_missed": 0,
+  "main_face_detection_recall": 1.0,
+  "images_without_detection": 0,
+  "extra_detections": 7,
+  "files_with_extra_detections": 6,
+  "boxes_out_of_bounds": 0,
+  "best_iou_mean": 0.9312,
+  "best_iou_median": 0.9372,
+  "missed_examples": [],
+  "extra_examples": [
+   {
+    "file": "celeb_0019.jpg",
+    "extras": 1,
+    "best_iou": 0.9442
+   },
+   {
+    "file": "celeb_0135.jpg",
+    "extras": 2,
+    "best_iou": 0.9705
+   },
+   {
+    "file": "celeb_0187.jpg",
+    "extras": 1,
+    "best_iou": 0.9116
+   },
+   {
+    "file": "celeb_0449.jpg",
+    "extras": 1,
+    "best_iou": 0.9251
+   },
+   {
+    "file": "celeb_0455.jpg",
+    "extras": 1,
+    "best_iou": 0.9459
+   },
+   {
+    "file": "celeb_0500.jpg",
+    "extras": 1,
+    "best_iou": 0.9337
+   }
+  ]
+ },
+ "lfw": {
+  "images": 544,
+  "detections": 578,
+  "main_face_matched_iou_0_5": 544,
+  "main_face_missed": 0,
+  "main_face_detection_recall": 1.0,
+  "images_without_detection": 0,
+  "extra_detections": 34,
+  "files_with_extra_detections": 30,
+  "boxes_out_of_bounds": 0,
+  "best_iou_mean": 0.9233,
+  "best_iou_median": 0.9276,
+  "missed_examples": [],
+  "extra_examples": [
+   {
+    "file": "lfw_0027.jpg",
+    "extras": 1,
+    "best_iou": 0.8976
+   },
+   {
+    "file": "lfw_0047.jpg",
+    "extras": 2,
+    "best_iou": 0.9187
+   },
+   {
+    "file": "lfw_0076.jpg",
+    "extras": 1,
+    "best_iou": 0.9504
+   },
+   {
+    "file": "lfw_0099.jpg",
+    "extras": 1,
+    "best_iou": 0.9005
+   },
+   {
+    "file": "lfw_0124.jpg",
+    "extras": 1,
+    "best_iou": 0.9002
+   },
+   {
+    "file": "lfw_0125.jpg",
+    "extras": 1,
+    "best_iou": 0.9537
+   },
+   {
+    "file": "lfw_0151.jpg",
+    "extras": 1,
+    "best_iou": 0.9087
+   },
+   {
+    "file": "lfw_0165.jpg",
+    "extras": 2,
+    "best_iou": 0.9096
+   },
+   {
+    "file": "lfw_0179.jpg",
+    "extras": 1,
+    "best_iou": 0.9114
+   },
+   {
+    "file": "lfw_0200.jpg",
+    "extras": 2,
+    "best_iou": 0.8922
+   },
+   {
+    "file": "lfw_0206.jpg",
+    "extras": 1,
+    "best_iou": 0.9441
+   },
+   {
+    "file": "lfw_0234.jpg",
+    "extras": 1,
+    "best_iou": 0.9307
+   },
+   {
+    "file": "lfw_0268.jpg",
+    "extras": 1,
+    "best_iou": 0.9451
+   },
+   {
+    "file": "lfw_0276.jpg",
+    "extras": 1,
+    "best_iou": 0.9453
+   },
+   {
+    "file": "lfw_0292.jpg",
+    "extras": 1,
+    "best_iou": 0.9442
+   },
+   {
+    "file": "lfw_0299.jpg",
+    "extras": 1,
+    "best_iou": 0.9414
+   },
+   {
+    "file": "lfw_0318.jpg",
+    "extras": 1,
+    "best_iou": 0.9642
+   },
+   {
+    "file": "lfw_0322.jpg",
+    "extras": 1,
+    "best_iou": 0.9601
+   },
+   {
+    "file": "lfw_0340.jpg",
+    "extras": 1,
+    "best_iou": 0.9577
+   },
+   {
+    "file": "lfw_0361.jpg",
+    "extras": 1,
+    "best_iou": 0.9027
+   },
+   {
+    "file": "lfw_0368.jpg",
+    "extras": 2,
+    "best_iou": 0.9163
+   },
+   {
+    "file": "lfw_0408.jpg",
+    "extras": 1,
+    "best_iou": 0.9593
+   },
+   {
+    "file": "lfw_0417.jpg",
+    "extras": 1,
+    "best_iou": 0.9752
+   },
+   {
+    "file": "lfw_0434.jpg",
+    "extras": 1,
+    "best_iou": 0.9573
+   },
+   {
+    "file": "lfw_0507.jpg",
+    "extras": 1,
+    "best_iou": 0.9212
+   }
+  ]
+ },
+ "casia": {
+  "images": 400,
+  "detections": 364,
+  "main_face_matched_iou_0_5": 326,
+  "main_face_missed": 74,
+  "main_face_detection_recall": 0.815,
+  "images_without_detection": 61,
+  "extra_detections": 38,
+  "files_with_extra_detections": 37,
+  "boxes_out_of_bounds": 0,
+  "best_iou_mean": 0.7911,
+  "best_iou_median": 0.8083,
+  "missed_examples": [
+   {
+    "file": "casia_0005.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0007.png",
+    "best_iou": 0.0684,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0017.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0028.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0030.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0041.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0044.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0056.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0059.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0060.png",
+    "best_iou": 0.4464,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0062.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0064.png",
+    "best_iou": 0.3392,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0065.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0075.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0076.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0078.png",
+    "best_iou": 0.4648,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0079.png",
+    "best_iou": 0.464,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0087.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0097.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0107.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0118.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0119.png",
+    "best_iou": 0.4291,
+    "detections": 2,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0123.png",
+    "best_iou": 0.1584,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0127.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0134.png",
+    "best_iou": 0.245,
+    "detections": 1,
+    "score": 0.0
+   }
+  ],
+  "extra_examples": [
+   {
+    "file": "casia_0002.png",
+    "extras": 1,
+    "best_iou": 0.6369
+   },
+   {
+    "file": "casia_0003.png",
+    "extras": 1,
+    "best_iou": 0.8798
+   },
+   {
+    "file": "casia_0007.png",
+    "extras": 1,
+    "best_iou": 0.0684
+   },
+   {
+    "file": "casia_0033.png",
+    "extras": 1,
+    "best_iou": 0.696
+   },
+   {
+    "file": "casia_0037.png",
+    "extras": 1,
+    "best_iou": 0.6095
+   },
+   {
+    "file": "casia_0046.png",
+    "extras": 1,
+    "best_iou": 0.8778
+   },
+   {
+    "file": "casia_0060.png",
+    "extras": 1,
+    "best_iou": 0.4464
+   },
+   {
+    "file": "casia_0064.png",
+    "extras": 1,
+    "best_iou": 0.3392
+   },
+   {
+    "file": "casia_0067.png",
+    "extras": 1,
+    "best_iou": 0.9019
+   },
+   {
+    "file": "casia_0078.png",
+    "extras": 1,
+    "best_iou": 0.4648
+   },
+   {
+    "file": "casia_0079.png",
+    "extras": 1,
+    "best_iou": 0.464
+   },
+   {
+    "file": "casia_0084.png",
+    "extras": 1,
+    "best_iou": 0.9534
+   },
+   {
+    "file": "casia_0086.png",
+    "extras": 1,
+    "best_iou": 0.7289
+   },
+   {
+    "file": "casia_0106.png",
+    "extras": 1,
+    "best_iou": 0.8066
+   },
+   {
+    "file": "casia_0119.png",
+    "extras": 2,
+    "best_iou": 0.4291
+   },
+   {
+    "file": "casia_0123.png",
+    "extras": 1,
+    "best_iou": 0.1584
+   },
+   {
+    "file": "casia_0130.png",
+    "extras": 1,
+    "best_iou": 0.7821
+   },
+   {
+    "file": "casia_0134.png",
+    "extras": 1,
+    "best_iou": 0.245
+   },
+   {
+    "file": "casia_0167.png",
+    "extras": 1,
+    "best_iou": 0.9037
+   },
+   {
+    "file": "casia_0169.png",
+    "extras": 1,
+    "best_iou": 0.614
+   },
+   {
+    "file": "casia_0172.png",
+    "extras": 1,
+    "best_iou": 0.7145
+   },
+   {
+    "file": "casia_0185.png",
+    "extras": 1,
+    "best_iou": 0.8316
+   },
+   {
+    "file": "casia_0196.png",
+    "extras": 1,
+    "best_iou": 0.5687
+   },
+   {
+    "file": "casia_0217.png",
+    "extras": 1,
+    "best_iou": 0.7276
+   },
+   {
+    "file": "casia_0221.png",
+    "extras": 1,
+    "best_iou": 0.4503
+   }
+  ]
+ },
+ "cfp": {
+  "images": 280,
+  "detections": 66,
+  "main_face_matched_iou_0_5": 27,
+  "main_face_missed": 253,
+  "main_face_detection_recall": 0.096429,
+  "images_without_detection": 217,
+  "extra_detections": 39,
+  "files_with_extra_detections": 36,
+  "boxes_out_of_bounds": 0,
+  "best_iou_mean": 0.6439,
+  "best_iou_median": 0.6435,
+  "missed_examples": [
+   {
+    "file": "cfp_0001.jpg",
+    "best_iou": 0.4258,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0002.jpg",
+    "best_iou": 0.0909,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0003.jpg",
+    "best_iou": 0.3749,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0004.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0005.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0006.jpg",
+    "best_iou": 0.4044,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0007.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0008.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0009.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0010.jpg",
+    "best_iou": 0.0,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0011.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0012.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0013.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0014.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0015.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0016.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0018.jpg",
+    "best_iou": 0.3987,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0019.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0020.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0022.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0023.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0024.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0026.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0027.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "cfp_0028.jpg",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   }
+  ],
+  "extra_examples": [
+   {
+    "file": "cfp_0001.jpg",
+    "extras": 1,
+    "best_iou": 0.4258
+   },
+   {
+    "file": "cfp_0002.jpg",
+    "extras": 1,
+    "best_iou": 0.0909
+   },
+   {
+    "file": "cfp_0003.jpg",
+    "extras": 1,
+    "best_iou": 0.3749
+   },
+   {
+    "file": "cfp_0006.jpg",
+    "extras": 1,
+    "best_iou": 0.4044
+   },
+   {
+    "file": "cfp_0010.jpg",
+    "extras": 1,
+    "best_iou": 0.0
+   },
+   {
+    "file": "cfp_0018.jpg",
+    "extras": 1,
+    "best_iou": 0.3987
+   },
+   {
+    "file": "cfp_0029.jpg",
+    "extras": 1,
+    "best_iou": 0.347
+   },
+   {
+    "file": "cfp_0032.jpg",
+    "extras": 1,
+    "best_iou": 0.4676
+   },
+   {
+    "file": "cfp_0033.jpg",
+    "extras": 1,
+    "best_iou": 0.0079
+   },
+   {
+    "file": "cfp_0038.jpg",
+    "extras": 1,
+    "best_iou": 0.4315
+   },
+   {
+    "file": "cfp_0039.jpg",
+    "extras": 1,
+    "best_iou": 0.3987
+   },
+   {
+    "file": "cfp_0043.jpg",
+    "extras": 1,
+    "best_iou": 0.3884
+   },
+   {
+    "file": "cfp_0053.jpg",
+    "extras": 1,
+    "best_iou": 0.3339
+   },
+   {
+    "file": "cfp_0054.jpg",
+    "extras": 1,
+    "best_iou": 0.3669
+   },
+   {
+    "file": "cfp_0056.jpg",
+    "extras": 1,
+    "best_iou": 0.366
+   },
+   {
+    "file": "cfp_0073.jpg",
+    "extras": 1,
+    "best_iou": 0.4847
+   },
+   {
+    "file": "cfp_0078.jpg",
+    "extras": 1,
+    "best_iou": 0.3817
+   },
+   {
+    "file": "cfp_0079.jpg",
+    "extras": 1,
+    "best_iou": 0.4098
+   },
+   {
+    "file": "cfp_0082.jpg",
+    "extras": 1,
+    "best_iou": 0.3543
+   },
+   {
+    "file": "cfp_0084.jpg",
+    "extras": 1,
+    "best_iou": 0.3755
+   },
+   {
+    "file": "cfp_0095.jpg",
+    "extras": 1,
+    "best_iou": 0.4683
+   },
+   {
+    "file": "cfp_0116.jpg",
+    "extras": 2,
+    "best_iou": 0.4799
+   },
+   {
+    "file": "cfp_0119.jpg",
+    "extras": 1,
+    "best_iou": 0.4597
+   },
+   {
+    "file": "cfp_0120.jpg",
+    "extras": 1,
+    "best_iou": 0.0274
+   },
+   {
+    "file": "cfp_0126.jpg",
+    "extras": 2,
+    "best_iou": 0.4796
+   }
+  ],
+  "by_cfp_pose": {
+   "frontal": {
+    "images": 200,
+    "detections": 32,
+    "main_matched": 5,
+    "main_detection_recall": 0.025,
+    "images_with_detection": 31,
+    "images_without_detection": 169,
+    "any_detection_rate": 0.155,
+    "best_iou_mean": 0.4098,
+    "best_iou_median": 0.4168
+   },
+   "profile": {
+    "images": 80,
+    "detections": 34,
+    "main_matched": 22,
+    "main_detection_recall": 0.275,
+    "images_with_detection": 32,
+    "images_without_detection": 48,
+    "any_detection_rate": 0.4,
+    "best_iou_mean": 0.5388,
+    "best_iou_median": 0.59
+   }
+  }
+ },
+ "ext_grouping": {
+  "images": 1726,
+  "detections": 1517,
+  "main_face_matched_iou_0_5": 1399,
+  "main_face_missed": 327,
+  "main_face_detection_recall": 0.810545,
+  "images_without_detection": 278,
+  "extra_detections": 118,
+  "files_with_extra_detections": 109,
+  "boxes_out_of_bounds": 0,
+  "best_iou_mean": 0.8899,
+  "best_iou_median": 0.9212,
+  "missed_examples": [
+   {
+    "file": "casia_0005.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0007.png",
+    "best_iou": 0.0684,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0017.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0028.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0030.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0041.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0044.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0056.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0059.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0060.png",
+    "best_iou": 0.4464,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0062.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0064.png",
+    "best_iou": 0.3392,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0065.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0075.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0076.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0078.png",
+    "best_iou": 0.4648,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0079.png",
+    "best_iou": 0.464,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0087.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0097.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0107.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0118.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0119.png",
+    "best_iou": 0.4291,
+    "detections": 2,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0123.png",
+    "best_iou": 0.1584,
+    "detections": 1,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0127.png",
+    "best_iou": null,
+    "detections": 0,
+    "score": 0.0
+   },
+   {
+    "file": "casia_0134.png",
+    "best_iou": 0.245,
+    "detections": 1,
+    "score": 0.0
+   }
+  ],
+  "extra_examples": [
+   {
+    "file": "casia_0002.png",
+    "extras": 1,
+    "best_iou": 0.6369
+   },
+   {
+    "file": "casia_0003.png",
+    "extras": 1,
+    "best_iou": 0.8798
+   },
+   {
+    "file": "casia_0007.png",
+    "extras": 1,
+    "best_iou": 0.0684
+   },
+   {
+    "file": "casia_0033.png",
+    "extras": 1,
+    "best_iou": 0.696
+   },
+   {
+    "file": "casia_0037.png",
+    "extras": 1,
+    "best_iou": 0.6095
+   },
+   {
+    "file": "casia_0046.png",
+    "extras": 1,
+    "best_iou": 0.8778
+   },
+   {
+    "file": "casia_0060.png",
+    "extras": 1,
+    "best_iou": 0.4464
+   },
+   {
+    "file": "casia_0064.png",
+    "extras": 1,
+    "best_iou": 0.3392
+   },
+   {
+    "file": "casia_0067.png",
+    "extras": 1,
+    "best_iou": 0.9019
+   },
+   {
+    "file": "casia_0078.png",
+    "extras": 1,
+    "best_iou": 0.4648
+   },
+   {
+    "file": "casia_0079.png",
+    "extras": 1,
+    "best_iou": 0.464
+   },
+   {
+    "file": "casia_0084.png",
+    "extras": 1,
+    "best_iou": 0.9534
+   },
+   {
+    "file": "casia_0086.png",
+    "extras": 1,
+    "best_iou": 0.7289
+   },
+   {
+    "file": "casia_0106.png",
+    "extras": 1,
+    "best_iou": 0.8066
+   },
+   {
+    "file": "casia_0119.png",
+    "extras": 2,
+    "best_iou": 0.4291
+   },
+   {
+    "file": "casia_0123.png",
+    "extras": 1,
+    "best_iou": 0.1584
+   },
+   {
+    "file": "casia_0130.png",
+    "extras": 1,
+    "best_iou": 0.7821
+   },
+   {
+    "file": "casia_0134.png",
+    "extras": 1,
+    "best_iou": 0.245
+   },
+   {
+    "file": "casia_0167.png",
+    "extras": 1,
+    "best_iou": 0.9037
+   },
+   {
+    "file": "casia_0169.png",
+    "extras": 1,
+    "best_iou": 0.614
+   },
+   {
+    "file": "casia_0172.png",
+    "extras": 1,
+    "best_iou": 0.7145
+   },
+   {
+    "file": "casia_0185.png",
+    "extras": 1,
+    "best_iou": 0.8316
+   },
+   {
+    "file": "casia_0196.png",
+    "extras": 1,
+    "best_iou": 0.5687
+   },
+   {
+    "file": "casia_0217.png",
+    "extras": 1,
+    "best_iou": 0.7276
+   },
+   {
+    "file": "casia_0221.png",
+    "extras": 1,
+    "best_iou": 0.4503
+   }
+  ]
+ }
+}

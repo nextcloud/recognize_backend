@@ -1,0 +1,435 @@
+{
+  "benchmark": "nextcloud-local-face-grouping-2026",
+  "snapshot": "data/snapshot_smartface_package.csv",
+  "package_version": "1.5.1",
+  "reviewed_images": 19,
+  "extra_detections": 25,
+  "match_threshold_iou": 0.5,
+  "method": "Local visual review of the 19 anonymized benchmark images with boxes and package 1.5.1 confidence scores; no images or embeddings are included in this file.",
+  "categories": {
+    "additional_real_faces": 10,
+    "depicted_faces": 9,
+    "non_face_regions": 5,
+    "duplicate_of_main_face": 1
+  },
+  "non_face_regions_breakdown": {
+    "all_landmarks_outside_image_rejected_by_integration_filter": 2,
+    "tiny_logo_or_watermark_false_positive": 2,
+    "ear_hair_earring_false_positive": 1
+  },
+  "extra_only_cluster": {
+    "cluster_id": 4504,
+    "detections": [
+      3252,
+      3741
+    ],
+    "note": "Duplicate lower-face/neck box and ear/hair/earring false positive of the same person; they grouped together into an extra-only cluster separate from all labelled identities."
+  },
+  "limitations": [
+    "Visual category assignment is a single-reviewer judgment; the background photo-wall candidate face_0109 (score 0.618) is ambiguous between a blurry real background face and a printed/blurred face and is counted under depicted_faces.",
+    "The benchmark snapshot was produced before the integration landmark filter was added; the two rejected border candidates (face_0352, face_0508) are still present in the snapshot counts.",
+    "Printed, painted and poster faces are real human faces in the image but product policy must decide whether they should appear as people in Nextcloud."
+  ],
+  "detections": [
+    {
+      "file": "face_0076.jpg",
+      "detection_id": 2878,
+      "category": "additional_real_faces",
+      "subcategory": "partial_face_at_right_edge",
+      "detection_confidence": 0.9929,
+      "box_normalized": [
+        0.76078234704112,
+        0.22866666666667,
+        0.2382146439318,
+        0.34966666666667
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "additional face of a man at the right image border"
+    },
+    {
+      "file": "face_0092.jpg",
+      "detection_id": 2894,
+      "category": "additional_real_faces",
+      "subcategory": "background_face",
+      "detection_confidence": 0.9757,
+      "box_normalized": [
+        0.0,
+        0.36078639744952,
+        0.10537190082645,
+        0.20297555791711
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "background person on the left"
+    },
+    {
+      "file": "face_0109.jpg",
+      "detection_id": 2912,
+      "category": "depicted_faces",
+      "subcategory": "blurred_background_photo_or_wall",
+      "detection_confidence": 0.6178,
+      "box_normalized": [
+        0.028125,
+        0.40833333333333,
+        0.055208333333333,
+        0.090972222222222
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "blurry face in the background wall; low confidence and policy-dependent"
+    },
+    {
+      "file": "face_0115.jpg",
+      "detection_id": 2919,
+      "category": "depicted_faces",
+      "subcategory": "printed_book_cover",
+      "detection_confidence": 0.9988,
+      "box_normalized": [
+        0.4359375,
+        0.644327176781,
+        0.021875,
+        0.020580474934037
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "small printed face on the book cover"
+    },
+    {
+      "file": "face_0115.jpg",
+      "detection_id": 2920,
+      "category": "depicted_faces",
+      "subcategory": "printed_book_cover",
+      "detection_confidence": 0.9992,
+      "box_normalized": [
+        0.47421875,
+        0.64854881266491,
+        0.02421875,
+        0.019525065963061
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "small printed face on the book cover"
+    },
+    {
+      "file": "face_0115.jpg",
+      "detection_id": 2921,
+      "category": "depicted_faces",
+      "subcategory": "printed_book_cover",
+      "detection_confidence": 0.9838,
+      "box_normalized": [
+        0.33203125,
+        0.64960422163588,
+        0.02421875,
+        0.018997361477573
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "small printed face on the book cover"
+    },
+    {
+      "file": "face_0115.jpg",
+      "detection_id": 2922,
+      "category": "depicted_faces",
+      "subcategory": "printed_book_cover",
+      "detection_confidence": 0.9977,
+      "box_normalized": [
+        0.3734375,
+        0.64960422163588,
+        0.02421875,
+        0.020052770448549
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "small printed face on the book cover"
+    },
+    {
+      "file": "face_0115.jpg",
+      "detection_id": 2923,
+      "category": "depicted_faces",
+      "subcategory": "printed_book_cover",
+      "detection_confidence": 0.9978,
+      "box_normalized": [
+        0.51796875,
+        0.65171503957784,
+        0.0234375,
+        0.022691292875989
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "small printed face on the book cover"
+    },
+    {
+      "file": "face_0240.jpg",
+      "detection_id": 3048,
+      "category": "additional_real_faces",
+      "subcategory": "partial_face_at_top_left_edge",
+      "detection_confidence": 0.9398,
+      "box_normalized": [
+        0.0,
+        0.0032292787944026,
+        0.15235008103728,
+        0.167563688554
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "blurred face partially cut off at the top-left border"
+    },
+    {
+      "file": "face_0242.jpg",
+      "detection_id": 3052,
+      "category": "depicted_faces",
+      "subcategory": "painted_artwork",
+      "detection_confidence": 0.9755,
+      "box_normalized": [
+        0.052325581395349,
+        0.38029925187032,
+        0.020764119601329,
+        0.048004987531172
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "painted face in the background artwork"
+    },
+    {
+      "file": "face_0250.jpg",
+      "detection_id": 3061,
+      "category": "depicted_faces",
+      "subcategory": "poster_or_billboard",
+      "detection_confidence": 0.9757,
+      "box_normalized": [
+        0.7203125,
+        0.14513888888889,
+        0.27864583333333,
+        0.75972222222222
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "large face on the background poster/billboard"
+    },
+    {
+      "file": "face_0334.jpg",
+      "detection_id": 3145,
+      "category": "additional_real_faces",
+      "subcategory": "partial_face_at_left_edge",
+      "detection_confidence": 0.9846,
+      "box_normalized": [
+        0.0,
+        0.082,
+        0.1502808988764,
+        0.335
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "face partially cut off at the left border"
+    },
+    {
+      "file": "face_0352.jpg",
+      "detection_id": 3165,
+      "category": "non_face_regions",
+      "subcategory": "edge_backdrop_all_landmarks_outside",
+      "detection_confidence": 0.9172,
+      "box_normalized": [
+        0.0,
+        0.34630921777451,
+        0.25816876122083,
+        0.56041131105398
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": true,
+      "note": "bright edge/backdrop candidate; all five landmarks are outside the image"
+    },
+    {
+      "file": "face_0380.jpg",
+      "detection_id": 3194,
+      "category": "additional_real_faces",
+      "subcategory": "blurred_background_face",
+      "detection_confidence": 0.822,
+      "box_normalized": [
+        0.71177504393673,
+        0.40546875,
+        0.28705330990041,
+        0.460546875
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "out-of-focus background person on the right"
+    },
+    {
+      "file": "face_0438.jpg",
+      "detection_id": 3252,
+      "category": "duplicate_of_main_face",
+      "subcategory": "lower_face_neck_duplicate",
+      "detection_confidence": 0.6904,
+      "box_normalized": [
+        0.19140625,
+        0.52291666666667,
+        0.51875,
+        0.47604166666667
+      ],
+      "cluster_id": 4504,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "second box over the lower face/neck of the main subject (IoU 0.173 with ground truth)"
+    },
+    {
+      "file": "face_0508.jpg",
+      "detection_id": 3323,
+      "category": "non_face_regions",
+      "subcategory": "background_head_back_all_landmarks_outside",
+      "detection_confidence": 0.7845,
+      "box_normalized": [
+        0.0,
+        0.217578125,
+        0.05464759959142,
+        0.1125
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": true,
+      "note": "back/side of a background person's head; all five landmarks are outside the image"
+    },
+    {
+      "file": "face_0795.jpg",
+      "detection_id": 3611,
+      "category": "additional_real_faces",
+      "subcategory": "partial_face_at_left_edge",
+      "detection_confidence": 0.7116,
+      "box_normalized": [
+        0.0,
+        0.15071428571429,
+        0.075268817204301,
+        0.16
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "blurred face partially cut off at the left border"
+    },
+    {
+      "file": "face_0925.jpg",
+      "detection_id": 3741,
+      "category": "non_face_regions",
+      "subcategory": "ear_hair_earring",
+      "detection_confidence": 0.881,
+      "box_normalized": [
+        0.165625,
+        0.31355498721228,
+        0.20859375,
+        0.1846547314578
+      ],
+      "cluster_id": 4504,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "false positive on the main subject's ear, hair and earring"
+    },
+    {
+      "file": "face_1029.jpg",
+      "detection_id": 3846,
+      "category": "non_face_regions",
+      "subcategory": "logo_or_watermark",
+      "detection_confidence": 0.9838,
+      "box_normalized": [
+        0.924,
+        0.79156908665105,
+        0.0105,
+        0.021077283372365
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "tiny box on the lower-right logo/watermark (1.1 x 2.1 % of the image)"
+    },
+    {
+      "file": "face_1029.jpg",
+      "detection_id": 3847,
+      "category": "non_face_regions",
+      "subcategory": "logo_or_watermark",
+      "detection_confidence": 0.984,
+      "box_normalized": [
+        0.945,
+        0.79469164715066,
+        0.011,
+        0.021077283372365
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "tiny box on the lower-right logo/watermark (1.1 x 2.1 % of the image)"
+    },
+    {
+      "file": "face_1030.jpg",
+      "detection_id": 3849,
+      "category": "additional_real_faces",
+      "subcategory": "tiny_background_face",
+      "detection_confidence": 0.993,
+      "box_normalized": [
+        0.92,
+        0.3005,
+        0.016,
+        0.017
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "tiny face of a person in the background of a store"
+    },
+    {
+      "file": "face_1030.jpg",
+      "detection_id": 3850,
+      "category": "additional_real_faces",
+      "subcategory": "tiny_background_face",
+      "detection_confidence": 0.9781,
+      "box_normalized": [
+        0.81333333333333,
+        0.3435,
+        0.017333333333333,
+        0.014
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "tiny face of a second person in the background of a store"
+    },
+    {
+      "file": "face_1181.jpg",
+      "detection_id": 4002,
+      "category": "additional_real_faces",
+      "subcategory": "blurred_background_face",
+      "detection_confidence": 0.7671,
+      "box_normalized": [
+        0.8524678111588,
+        0.26589147286822,
+        0.14645922746781,
+        0.24186046511628
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "blurred face of a person behind the main subject"
+    },
+    {
+      "file": "face_1276.jpg",
+      "detection_id": 4098,
+      "category": "depicted_faces",
+      "subcategory": "printed_clothing",
+      "detection_confidence": 0.979,
+      "box_normalized": [
+        0.3890625,
+        0.75356415478615,
+        0.12890625,
+        0.13594704684318
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "printed face graphic on a T-shirt"
+    },
+    {
+      "file": "face_1324.jpg",
+      "detection_id": 4146,
+      "category": "additional_real_faces",
+      "subcategory": "partial_face_at_top_right_edge",
+      "detection_confidence": 0.9913,
+      "box_normalized": [
+        0.67421875,
+        0.0,
+        0.32421875,
+        0.17864583333333
+      ],
+      "cluster_id": -1,
+      "rejected_by_integration_landmark_filter": false,
+      "note": "partial face of a person behind the main subject at the top-right border"
+    }
+  ]
+}

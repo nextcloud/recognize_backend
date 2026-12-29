@@ -1,0 +1,81 @@
+{
+ "mixed_cluster_9485": {
+  "description": "low-quality/extra-detection cluster containing main faces from CFP/CASIA and extra detections from several datasets",
+  "labelled_faces_ext_grouping": 6,
+  "labelled_identities_ext_grouping": 5,
+  "majority_subject": "cfp_subject_019",
+  "labelled_main_faces_admin": 6,
+  "total_detections_admin": 38,
+  "extra_detections_admin": 32,
+  "members_by_source": {
+   "casia": 8,
+   "lfw": 10,
+   "cfp": 7,
+   "celeb_remaining": 1,
+   "original_benchmark_extra": 2,
+   "wider": 10
+  }
+ },
+ "mixed_cluster_9490": {
+  "labelled_faces": 8,
+  "identities": 2,
+  "note": "casia_subject_006 (7 faces) + one celeb_remaining face subject_403"
+ },
+ "mixed_cluster_9545": {
+  "labelled_faces": 4,
+  "identities": 2,
+  "note": "casia_subject_092 (3 faces) + one celeb_remaining face subject_376"
+ },
+ "mixed_cluster_9543": {
+  "labelled_faces": 3,
+  "identities": 2,
+  "note": "casia_subject_046 (2 faces) + one celeb_remaining face subject_100"
+ },
+ "cross_dataset_mixed_note": "The three CASIA+celeb clusters may be the same public figure in two independently anonymized datasets or false merges; no cross-dataset identity ground truth exists.",
+ "original_benchmark_post_extension": {
+  "baseline_intact": 465,
+  "post_intact": 444,
+  "baseline_split": 9,
+  "post_split": 31,
+  "baseline_all_noise": 1,
+  "post_all_noise": 0,
+  "changed_identities": 28,
+  "newly_split_from_intact": 24,
+  "resolved_split_to_intact": 2,
+  "resolved_all_noise_to_intact": 1
+ },
+ "cfp_duplicate_images_within_subject": [
+  [
+   "cfp_0059.jpg",
+   "cfp_0141.jpg"
+  ],
+  [
+   "cfp_0140.jpg",
+   "cfp_0162.jpg"
+  ]
+ ],
+ "cfp_pose_stats": {
+  "frontal": {
+   "images": 200,
+   "detections": 32,
+   "main_matched": 5,
+   "main_detection_recall": 0.025,
+   "images_with_detection": 31,
+   "images_without_detection": 169,
+   "any_detection_rate": 0.155,
+   "best_iou_mean": 0.4098,
+   "best_iou_median": 0.4168
+  },
+  "profile": {
+   "images": 80,
+   "detections": 34,
+   "main_matched": 22,
+   "main_detection_recall": 0.275,
+   "images_with_detection": 32,
+   "images_without_detection": 48,
+   "any_detection_rate": 0.4,
+   "best_iou_mean": 0.5388,
+   "best_iou_median": 0.59
+  }
+ }
+}

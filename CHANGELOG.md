@@ -5,6 +5,11 @@
 
 # Changelog
 
+## [Unreleased]
+
+### Added
+- feat: decode HEIC/HEIF images via the pillow-heif Pillow plugin (fixes #12)
+
 ## [1.1.1] - 2026-12-21
 
 ### Fixed

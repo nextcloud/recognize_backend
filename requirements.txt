@@ -24,6 +24,13 @@ soundfile
 pyyaml
 # Image decoding
 Pillow>=10
+# HEIC/HEIF decoding for Pillow. Task files are downloaded to extension-less
+# temporary paths, so the format must be detected from the content; the plugin
+# hooks into Pillow's open registry by signature. Capped below 1.9 because that
+# release requires Python >= 3.11 and Pillow 13, while the image runs Python
+# 3.10 on Ubuntu 22.04. 1.8.x bundles libheif 1.23.6 (libheif >= 1.23.2 is not
+# affected by CVE-2026-84383).
+pillow-heif>=1.8,<1.9
 # Video decoding (PyAV ships ffmpeg)
 av>=12
 # Face detection + ArcFace embeddings

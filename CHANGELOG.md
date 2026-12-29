@@ -5,6 +5,14 @@
 
 # Changelog
 
+## [1.1.1] - 2026-12-21
+
+### Fixed
+ - fix(video): Disable ffmpeg logging
+ - fix(ocs): Don't call niquests' codes LookupDict when raising HTTP errors
+ - docs: update GPU requirements
+ - fix: Declare all environment variables read by the classifiers
+
 ## [1.1.0] - 2026-10-28
 
 #### Added

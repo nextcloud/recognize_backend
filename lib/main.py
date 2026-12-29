@@ -32,6 +32,7 @@ from nc_py_api.ex_app.providers.task_processing import TaskProcessingProvider
 from classifiers import TASK_TYPES
 from classifiers._device import force_cpu, is_cuda_oom, is_cuda_runtime_error, torch_device
 from ocs import get_file
+from smart_face_grouping import start_grouping_thread
 
 logging.basicConfig(
     level=logging.INFO,
@@ -405,6 +406,7 @@ async def lifespan(_app: FastAPI):
     )
     set_handlers(APP, enabled_handler, trigger_handler=trigger_handler)
     start_bg_task()
+    start_grouping_thread()
     yield
 
 

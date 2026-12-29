@@ -26,11 +26,26 @@ pyyaml
 Pillow>=10
 # Video decoding (PyAV ships ffmpeg)
 av>=12
-# Face detection + ArcFace embeddings
+# Face detection + embeddings through the PyPI package smart-face-recognition
+# (FaceService + Buffalo_L; requires Python >=3.11,<3.13).  Package 1.9.0 adds
+# precision-first detection defaults (confidence 0.65, larger minimum faces,
+# SCRFD preferred with RetinaFace fallback) and a five-point landmark geometry
+# guard on top of 1.8.0 bounded singleton-to-core attachment refinement
+# (attach_tolerance 0.015), confidence tiers/uncertainty diagnostics and
+# trust-aware incremental prototypes used by the local grouping bridge.
+smart-face-recognition[service]>=1.9.0,<2
+# smart-face-recognition checks cv2.CascadeClassifier during engine startup.
+# Keep both OpenCV distributions on the verified 4.x series; DeepFace also
+# installs opencv-contrib-python-headless, so pin both below 5.
+opencv-python-headless>=4.11,<5
+opencv-contrib-python-headless>=4.11,<5
+# Local grouping bridge database access (Nextcloud MariaDB, pure Python).
+PyMySQL>=1.1
+# Legacy InsightFace pipeline in lib/classifiers/face.py, kept for the
+# historical evaluation suite; not used by the production face task.
 insightface==0.7.3
 # CUDA 12.x + cuDNN 9 build. 1.18.1 on PyPI is the CUDA 11.8 build, whose
 # CUDAExecutionProvider cannot load against a CUDA 12 image and silently
 # falls back to CPU.
 onnxruntime-gpu==1.22.0
-opencv-python-headless>=4.9
 numpy

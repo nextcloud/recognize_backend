@@ -1,0 +1,30 @@
+--- patches/ClusterFacesJob.php.orig	2026-12-20 10:58:06.563152736 +0000
++++ patches/ClusterFacesJob.php.patched	2026-12-20 10:58:06.600839268 +0000
+@@ -75,21 +75,12 @@
+ 			return;
+ 		}
+ 
+-		$moreDetectionsLeft = false;
+-		try {
+-			$moreDetectionsLeft = $this->clusterAnalyzer->calculateClusters($userId, self::getBatchSize());
+-		} catch (\Throwable $e) {
+-			$this->settingsService->setSetting('clusterFaces.status', 'false');
+-			$this->logger->error('Failed to calculate face clusters', ['exception' => $e]);
+-		} finally {
+-			$this->lockingProvider->releaseLock($slotLockKey, ILockingProvider::LOCK_EXCLUSIVE);
+-			$this->lockingProvider->releaseLock($userLockKey, ILockingProvider::LOCK_EXCLUSIVE);
+-		}
+-
+-		if ($moreDetectionsLeft) {
+-			// Process the next batch right away instead of waiting for MaintenanceJob
+-			$this->jobList->add(self::class, $argument);
+-		}
++		// Face clustering is handled by recognize_backend's smart-face-recognition
++		// grouping bridge (writes clusters directly to the Recognize tables).
++		$this->lockingProvider->releaseLock($slotLockKey, ILockingProvider::LOCK_EXCLUSIVE);
++		$this->lockingProvider->releaseLock($userLockKey, ILockingProvider::LOCK_EXCLUSIVE);
++		$this->settingsService->setSetting('clusterFaces.status', 'true');
++		$this->settingsService->setSetting('clusterFaces.lastRun', (string)$this->time->getTime());
+ 	}
+ 
+ 	/**

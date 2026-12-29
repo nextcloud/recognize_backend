@@ -1,0 +1,5 @@
+key,label,system,variant,images_considered,images_embedded,detection_coverage,top1,auc,eer,diagnostic_only
+lfw_full:recognize_backend,recognize_backend — LFW full frame 250x250,recognize_backend,lfw_full,300,296,0.9866666666666667,0.9898648648648649,0.9914307674635678,0.019509059108676362,False
+lfw_full:SchBenedikt/face,SchBenedikt/face — LFW full frame 250x250,SchBenedikt/face,lfw_full,300,300,1.0,0.98,0.9844433842486933,0.036208259660546964,False
+lfw_10_per_identity:recognize_backend,recognize_backend — LFW 15 identities x 10 images (full frames),recognize_backend,lfw_10_per_identity,150,150,1.0,0.9933333333333333,0.990646278659612,0.013333333333333322,False
+lfw_10_per_identity:SchBenedikt/face,SchBenedikt/face — LFW 15 identities x 10 images (full frames),SchBenedikt/face,lfw_10_per_identity,150,150,1.0,0.9866666666666667,0.9812784479717813,0.026666666666666644,False

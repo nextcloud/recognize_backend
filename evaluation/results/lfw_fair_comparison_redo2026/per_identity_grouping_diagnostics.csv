@@ -1,0 +1,433 @@
+variant,configuration,system,kind,identity,faces,predicted_groups_excluding_noise,noise_points,isolated_faces,largest_group,group_sizes,correct_same_identity_pairs,total_same_identity_pairs,identity_pairwise_recall,intact_single_group,clean_single_group,in_false_merge_cluster,fragmented,split_into_multiple_groups,has_ungrouped_faces,all_faces_ungrouped,all_faces_isolated
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_001,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_002,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_003,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_004,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_005,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_006,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_007,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_008,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_009,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_010,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_011,5,1,0,0,5,5,10,10,1.0,True,False,True,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_012,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_013,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_014,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_015,5,2,0,1,4,4 + 1,6,10,0.6,False,False,True,True,True,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_016,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_017,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_018,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_019,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_020,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_021,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_022,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_023,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_024,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_025,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_026,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_027,5,1,2,2,3,3 + noise:2,3,10,0.3,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_028,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_029,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_030,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_031,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_032,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_033,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_034,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_035,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_036,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_037,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_038,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_039,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_040,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_041,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_042,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_043,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_044,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_045,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_046,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_047,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_048,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_049,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_050,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_051,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_052,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_053,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_054,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_055,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_056,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_057,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_058,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_059,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_060,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_061,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_062,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_001,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_002,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_003,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_004,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_005,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_006,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_007,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_008,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_009,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_010,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_011,5,2,0,1,4,4 + 1,6,10,0.6,False,False,True,True,True,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_012,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_013,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_014,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_015,5,1,0,0,5,5,10,10,1.0,True,False,True,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_016,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_017,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_018,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_019,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_020,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_021,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_022,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_023,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_024,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_025,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_026,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_027,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_028,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_029,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_030,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_031,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_032,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_033,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_034,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_035,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_036,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_037,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_038,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_039,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_040,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_041,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_042,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_043,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_044,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_045,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_046,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_047,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_048,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_049,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_050,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_051,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_052,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_053,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_054,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_055,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_056,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_057,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_058,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_059,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_060,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_061,5,2,0,0,3,3 + 2,4,10,0.4,False,False,False,True,True,False,False,False
+lfw_full,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_062,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_001,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_002,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_003,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_004,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_005,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_006,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_007,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_008,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_009,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_010,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_011,5,1,0,0,5,5,10,10,1.0,True,False,True,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_012,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_013,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_014,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_015,5,2,0,1,4,4 + 1,6,10,0.6,False,False,True,True,True,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_016,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_017,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_018,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_019,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_020,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_021,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_022,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_023,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_024,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_025,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_026,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_027,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_028,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_029,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_030,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_031,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_032,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_033,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_034,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_035,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_036,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_037,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_038,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_039,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_040,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_041,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_042,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_043,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_044,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_045,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_046,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_047,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_048,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_049,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_050,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_051,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_052,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_053,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_054,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_055,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_056,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_057,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_058,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_059,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_060,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_061,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_062,4,2,0,1,3,3 + 1,3,6,0.5,False,False,False,True,True,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_001,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_002,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_003,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_004,5,1,2,2,3,3 + noise:2,3,10,0.3,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_005,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_006,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_007,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_008,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_009,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_010,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_011,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_012,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_013,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_014,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_015,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_016,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_017,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_018,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_019,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_020,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_021,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_022,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_023,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_024,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_025,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_026,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_027,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_028,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_029,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_030,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_031,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_032,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_033,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_034,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_035,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_036,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_037,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_038,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_039,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_040,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_041,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_042,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_043,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_044,5,1,2,2,3,3 + noise:2,3,10,0.3,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_045,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_046,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_047,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_048,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_049,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_050,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_051,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_052,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_053,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_054,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_055,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_056,5,1,2,2,3,3 + noise:2,3,10,0.3,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_057,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_058,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_059,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_060,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_061,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_062,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_001,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_002,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_003,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_004,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_005,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_006,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_007,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_008,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_009,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_010,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_011,5,1,0,0,5,5,10,10,1.0,True,False,True,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_012,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_013,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_014,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_015,5,2,0,1,4,4 + 1,6,10,0.6,False,False,True,True,True,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_016,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_017,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_018,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_019,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_020,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_021,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_022,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_023,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_024,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_025,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_026,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_027,5,1,2,2,3,3 + noise:2,3,10,0.3,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_028,5,0,5,5,0,noise:5,0,10,0.0,False,False,False,True,False,True,True,True
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_029,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_030,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_031,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_032,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_033,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_034,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_035,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_036,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_037,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_038,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_039,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_040,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_041,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_042,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_043,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_044,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_045,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_046,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_047,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_048,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_049,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_050,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_051,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_052,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_053,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_054,5,1,1,1,4,4 + noise:1,6,10,0.6,False,False,False,True,False,True,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_055,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_056,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_057,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_058,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_059,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_060,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_061,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,recognize_backend current (common image subset),recognize_backend,current_common,subject_062,4,0,4,4,0,noise:4,0,6,0.0,False,False,False,True,False,True,True,True
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_001,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_002,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_003,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_004,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_005,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_006,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_007,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_008,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_009,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_010,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_011,5,2,0,1,4,4 + 1,6,10,0.6,False,False,True,True,True,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_012,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_013,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_014,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_015,5,1,0,0,5,5,10,10,1.0,True,False,True,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_016,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_017,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_018,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_019,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_020,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_021,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_022,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_023,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_024,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_025,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_026,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_027,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_028,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_029,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_030,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_031,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_032,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_033,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_034,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_035,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_036,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_037,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_038,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_039,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_040,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_041,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_042,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_043,5,2,0,1,4,4 + 1,6,10,0.6,False,False,False,True,True,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_044,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_045,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_046,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_047,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_048,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_049,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_050,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_051,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_052,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_053,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_054,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_055,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_056,4,1,0,0,4,4,6,6,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_057,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_058,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_059,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_060,5,1,0,0,5,5,10,10,1.0,True,True,False,False,False,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_061,5,2,0,0,3,3 + 2,4,10,0.4,False,False,False,True,True,False,False,False
+lfw_full,"SchBenedikt/face current (common image subset, hybrid 0.37/0.05)",SchBenedikt/face,new_common,subject_062,4,2,0,1,3,3 + 1,3,6,0.5,False,False,False,True,True,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_001,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_002,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_003,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_004,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_005,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_006,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_007,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_008,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_009,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_010,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_011,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_012,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_013,10,2,0,1,9,9 + 1,36,45,0.8,False,False,True,True,True,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_014,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend current (PHP HDBSCAN 0.7/1.0),recognize_backend,current,subject_015,10,1,0,0,10,10,45,45,1.0,True,False,True,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_001,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_002,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_003,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_004,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_005,10,2,0,1,9,9 + 1,36,45,0.8,False,False,False,True,True,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_006,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_007,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_008,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_009,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_010,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_011,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_012,10,2,0,1,9,9 + 1,36,45,0.8,False,False,False,True,True,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_013,10,2,0,1,9,9 + 1,36,45,0.8,False,False,False,True,True,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_014,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face current (hybrid 0.37/0.05),SchBenedikt/face,new,subject_015,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_001,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_002,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_003,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_004,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_005,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_006,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_007,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_008,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_009,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_010,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_011,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_012,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_013,10,2,0,1,9,9 + 1,36,45,0.8,False,False,True,True,True,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_014,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,recognize_backend embeddings + SchBenedikt/face hybrid (0.37/0.05),recognize_backend,grouping_only_improvement,subject_015,10,1,0,0,10,10,45,45,1.0,True,False,True,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_001,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_002,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_003,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_004,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_005,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_006,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_007,10,1,2,2,8,8 + noise:2,28,45,0.6222222222222222,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_008,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_009,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_010,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_011,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_012,10,1,3,3,7,7 + noise:3,21,45,0.4666666666666667,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_013,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_014,10,1,1,1,9,9 + noise:1,36,45,0.8,False,False,False,True,False,True,False,False
+lfw_10_per_identity,SchBenedikt/face embeddings + PHP HDBSCAN 0.7/1.0,SchBenedikt/face,embedding_only_change,subject_015,10,1,0,0,10,10,45,45,1.0,True,True,False,False,False,False,False,False

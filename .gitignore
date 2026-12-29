@@ -15,3 +15,8 @@ dist/
 # Local model caches
 /hf_cache/
 /insightface_cache/
+
+# Evaluation local caches (datasets, embeddings and photos stay outside git)
+/evaluation/cache/
+/datasets/
+*.onnx

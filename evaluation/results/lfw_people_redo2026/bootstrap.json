@@ -1,0 +1,26 @@
+{
+  "n_bootstrap_requested": 1000,
+  "n_bootstrap_valid": 1000,
+  "seed": 42,
+  "confidence": 0.95,
+  "unit": "groups",
+  "group_count": 1953,
+  "threshold": 0.4,
+  "auc_ci": [
+    0.9790452071634427,
+    0.9999844012384516
+  ],
+  "eer_ci": [
+    5.779541693978047e-05,
+    0.04578719421296184
+  ],
+  "tar_at_threshold_ci": [
+    0.9531231660798122,
+    0.9981215056872952
+  ],
+  "far_at_threshold_ci": [
+    0.0,
+    0.0003506450737111635
+  ],
+  "note": "Identity-pair group bootstrap resamples all pairs between each identity pair together, preserving within-identity and cross-identity pair correlation."
+}

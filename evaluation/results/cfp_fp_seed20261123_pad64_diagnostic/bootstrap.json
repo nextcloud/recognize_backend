@@ -1,0 +1,26 @@
+{
+  "n_bootstrap_requested": 1000,
+  "n_bootstrap_valid": 1000,
+  "seed": 42,
+  "confidence": 0.95,
+  "unit": "groups",
+  "group_count": 10,
+  "threshold": 0.4,
+  "auc_ci": [
+    0.9976363420635234,
+    0.9999700366759294
+  ],
+  "eer_ci": [
+    0.0022228531623875512,
+    0.01862718488030423
+  ],
+  "tar_at_threshold_ci": [
+    0.7573679584193228,
+    0.8300507439580287
+  ],
+  "far_at_threshold_ci": [
+    0.0,
+    0.0
+  ],
+  "note": "Group-level bootstrap resamples the supplied groups with replacement."
+}

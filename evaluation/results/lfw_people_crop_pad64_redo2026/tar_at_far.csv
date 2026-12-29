@@ -1,0 +1,5 @@
+target_far,tar,observed_far,threshold,n_positive,n_negative,empirical_far_resolution,required_negative_pairs,supported,caveat
+0.01,0.993103448275862,0.0,0.3527248799800873,580,44270,2.25886604924328e-05,100,True,
+0.001,0.993103448275862,0.0,0.3527248799800873,580,44270,2.25886604924328e-05,1000,True,
+0.0001,0.993103448275862,0.0,0.3527248799800873,580,44270,2.25886604924328e-05,10000,True,
+1e-05,0.993103448275862,0.0,0.3527248799800873,580,44270,2.25886604924328e-05,100000,False,Only 44270 negative pairs are available (empirical FAR resolution 2.25887e-05); target FAR 1e-05 needs at least 100000 negative pairs. The observed operating point is reported for completeness but is not statistically resolved.

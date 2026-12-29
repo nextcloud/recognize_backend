@@ -1,0 +1,2 @@
+query_id,query_path,true_identity,top1_id,top1_path,top1_identity,top1_cosine,best_same_identity_cosine
+/tmp/lfw_10_per_identity/subject_013/subject_013_0015.jpg,/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_013/subject_013_0015.jpg,subject_013,/tmp/lfw_10_per_identity/subject_016/subject_016_0055.jpg,/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_016/subject_016_0055.jpg,subject_016,0.5602694153785706,0.017004456371068954

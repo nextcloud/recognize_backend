@@ -12,6 +12,11 @@ form::
 
 ``angle`` is the in-plane roll angle in degrees, derived from the two
 eye keypoints (positive = right eye below left eye).
+
+The building blocks are exposed through :class:`FacePipeline` so that the
+evaluation suite can exercise the exact same detection, alignment and
+embedding code as production without duplicating it.  :func:`build` keeps
+returning the ``Processor`` expected by the task runner.
 """
 
 import json
@@ -74,39 +79,70 @@ def _decode(path: str):
         return cv2.imread(path)
 
 
-def build() -> Processor:
-    import numpy as np
-    from insightface.app import FaceAnalysis
-    from insightface.utils import face_align
+class FacePipeline:
+    """The production face detection, alignment and embedding pipeline.
 
-    root = os.path.join(persistent_storage(), "insightface")
-    os.makedirs(root, exist_ok=True)
+    All methods mirror the code path used by :func:`infer` in the ExApp task
+    loop.  Evaluation tooling calls :func:`detect`, :func:`align` and
+    :func:`embed` directly when it needs per-stage timings, and
+    :meth:`infer_items` for normal batch processing.
+    """
 
-    providers = onnx_providers()
-    app = FaceAnalysis(
-        name=MODEL_PACK,
-        root=root,
-        providers=providers,
-        allowed_modules=["detection", "recognition"],
-    )
-    ctx_id = 0 if "CUDAExecutionProvider" in providers else -1
-    app.prepare(ctx_id=ctx_id, det_size=(DET_SIZE, DET_SIZE))
-    # onnxruntime only logs a warning and drops to CPU when the CUDA provider
-    # cannot be loaded (e.g. CUDA/cuDNN mismatch), so surface that explicitly.
-    for task, model in app.models.items():
-        active = model.session.get_providers()
-        if "CUDAExecutionProvider" in providers and "CUDAExecutionProvider" not in active:
-            LOGGER.warning("Face %s model is running on %s instead of CUDA", task, active)
-    detector = app.det_model
-    recognizer = app.models["recognition"]
+    def __init__(self, app, detector, recognizer, face_align):
+        self.app = app
+        self.detector = detector
+        self.recognizer = recognizer
+        self._face_align = face_align
 
-    def embed(crops: list) -> list:
+    @property
+    def recognition_size(self) -> int:
+        return int(self.recognizer.input_size[0])
+
+    def load(self, path: str):
+        """Decode one image using the production decoder."""
+        return _decode(path)
+
+    def detect(self, img):
+        """Run the production SCRFD detector on one decoded image.
+
+        Returns ``(bboxes, kpss)`` exactly as returned by InsightFace; an
+        empty array means no face was detected.
+        """
+        return self.detector.detect(img, max_num=0, metric="default")
+
+    def align(self, img, kps):
+        """Run the production alignment crop for one face."""
+        return self._face_align.norm_crop(
+            img, landmark=kps, image_size=self.recognition_size
+        )
+
+    def embed(self, crops: list) -> list:
+        """Run the production ArcFace embedding path (L2-normalised)."""
+        import numpy as np
+
         embeddings = []
         for i in range(0, len(crops), MAX_EMBED_BATCH):
-            embeddings.extend(recognizer.get_feat(crops[i:i + MAX_EMBED_BATCH]))
+            embeddings.extend(
+                self.recognizer.get_feat(crops[i:i + MAX_EMBED_BATCH])
+            )
         return [e / np.linalg.norm(e) for e in embeddings]
 
-    def infer(imgs: list) -> list[str]:
+    def provider_info(self) -> dict:
+        """Return the active ONNX Runtime providers for each loaded model."""
+        info = {}
+        for task, model in self.app.models.items():
+            try:
+                info[task] = list(model.session.get_providers())
+            except Exception:  # pragma: no cover - defensive only
+                info[task] = []
+        return info
+
+    def infer_items(self, imgs: list) -> list[str]:
+        """Infer a batch of decoded images, returning one output string each.
+
+        This is the exact production batching behaviour: detect per image,
+        align/crop every face, then embed all faces of the batch in chunks.
+        """
         # Detect per image, then embed all faces of the batch at once.
         detections = []
         crops = []
@@ -114,17 +150,15 @@ def build() -> Processor:
             if img is None:
                 detections.append([])
                 continue
-            bboxes, kpss = detector.detect(img, max_num=0, metric="default")
+            bboxes, kpss = self.detect(img)
             faces = []
             for i in range(bboxes.shape[0]):
                 if kpss is None:
                     continue
                 faces.append((bboxes[i], kpss[i]))
-                crops.append(
-                    face_align.norm_crop(img, landmark=kpss[i], image_size=recognizer.input_size[0])
-                )
+                crops.append(self.align(img, kpss[i]))
             detections.append(faces)
-        embeddings = iter(embed(crops))
+        embeddings = iter(self.embed(crops))
 
         results = []
         for img, faces in zip(imgs, detections):
@@ -149,8 +183,39 @@ def build() -> Processor:
             results.append("\n".join(lines))
         return results
 
+
+def build_pipeline() -> FacePipeline:
+    """Build the production face pipeline and return its components."""
+    from insightface.app import FaceAnalysis
+    from insightface.utils import face_align
+
+    root = os.path.join(persistent_storage(), "insightface")
+    os.makedirs(root, exist_ok=True)
+
+    providers = onnx_providers()
+    app = FaceAnalysis(
+        name=MODEL_PACK,
+        root=root,
+        providers=providers,
+        allowed_modules=["detection", "recognition"],
+    )
+    ctx_id = 0 if "CUDAExecutionProvider" in providers else -1
+    app.prepare(ctx_id=ctx_id, det_size=(DET_SIZE, DET_SIZE))
+    # onnxruntime only logs a warning and drops to CPU when the CUDA provider
+    # cannot be loaded (e.g., CUDA/cuDNN mismatch), so surface that explicitly.
+    for task, model in app.models.items():
+        active = model.session.get_providers()
+        if "CUDAExecutionProvider" in providers and "CUDAExecutionProvider" not in active:
+            LOGGER.warning("Face %s model is running on %s instead of CUDA", task, active)
+    detector = app.det_model
+    recognizer = app.models["recognition"]
+    return FacePipeline(app, detector, recognizer, face_align)
+
+
+def build() -> Processor:
+    pipeline = build_pipeline()
     return Processor(
-        load=_decode,
-        infer=infer,
+        load=pipeline.load,
+        infer=pipeline.infer_items,
         batch_size=batch_size_for(VRAM_PER_IMAGE, MAX_BATCH_SIZE),
     )

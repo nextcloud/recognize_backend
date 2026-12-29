@@ -1,0 +1,305 @@
+{
+  "run_name": "benchmark_gpu_request",
+  "generated_at_utc": "2026-12-19T17:12:47.063682+00:00",
+  "images_root": "/home/schaechner/datasets/lfw/extracted/lfw_funneled",
+  "num_images": 4,
+  "image_paths": [
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_028/subject_028_0011.jpg",
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_014/subject_014_0004.jpg",
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_040/subject_040_0006.jpg",
+    "/home/schaechner/datasets/lfw/extracted/lfw_funneled/subject_027/subject_027_0001.jpg"
+  ],
+  "parameters": {
+    "warmup": 0,
+    "repeats": 1,
+    "seed": 2026,
+    "batch_sizes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "embed_batch_sizes": [
+      1,
+      4,
+      16,
+      32,
+      64
+    ],
+    "scaling_sizes": [
+      300,
+      1000,
+      2000
+    ],
+    "clustering_scaling_sizes": [
+      300,
+      1000,
+      3000
+    ],
+    "php_scaling_sizes": [
+      120,
+      240,
+      480
+    ],
+    "device": "gpu",
+    "production_batch_size_heuristic": 1,
+    "align_note": null
+  },
+  "model_load_seconds": 1.4229572429321706,
+  "pipeline": {
+    "adapter": "classifiers.face.FacePipeline",
+    "model_pack": "buffalo_l",
+    "det_size": 640,
+    "decode_size": 1600,
+    "recognition_size": 112,
+    "storage_root": "/home/schaechner/datasets/models/insightface",
+    "model_files": [
+      {
+        "name": "1k3d68.onnx",
+        "size": 143607619,
+        "sha256": "df5c06b8a0c12e422b2ed8947b8869faa4105387f199c477af038aa01f9a45cc"
+      },
+      {
+        "name": "2d106det.onnx",
+        "size": 5030888,
+        "sha256": "f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf"
+      },
+      {
+        "name": "det_10g.onnx",
+        "size": 16923827,
+        "sha256": "5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91"
+      },
+      {
+        "name": "genderage.onnx",
+        "size": 1322532,
+        "sha256": "4fde69b1c810857b88c64a335084f1c3fe8f01246c9a191b48c7bb756d6652fb"
+      },
+      {
+        "name": "w600k_r50.onnx",
+        "size": 174383860,
+        "sha256": "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43"
+      }
+    ],
+    "providers": {
+      "detection": [
+        "CPUExecutionProvider"
+      ],
+      "recognition": [
+        "CPUExecutionProvider"
+      ]
+    },
+    "face_pipeline_sha256": "36fc894a6b8fd89f105de6b23e2c1e91d9fd67d7325db61995ed02608bc725e3",
+    "evaluation_image_padding_pixels": 0,
+    "evaluation_preprocessing": "production_exact"
+  },
+  "gpu": {
+    "requested_device": "gpu",
+    "nvidia_smi_available": false,
+    "onnxruntime_available_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "torch_installed": false,
+    "torch_cuda_available": null,
+    "active_model_providers": {
+      "detection": [
+        "CPUExecutionProvider"
+      ],
+      "recognition": [
+        "CPUExecutionProvider"
+      ]
+    },
+    "gpu_inference_active": false,
+    "status": "gpu_unavailable_cpu_fallback",
+    "reason": "CUDAExecutionProvider is not active; torch/torch.cuda or onnxruntime-gpu is unavailable, so the production device helper selected CPU."
+  },
+  "faces_detected": 4,
+  "images_with_faces": 4,
+  "faces_per_image": {
+    "min": 1,
+    "max": 1,
+    "mean": 1.0
+  },
+  "stage_rows": [
+    {
+      "stage": "decode",
+      "unit": "image",
+      "per_unit": "image",
+      "count": 4,
+      "median_ms": 0.34662504913285375,
+      "mean_ms": 0.6493435357697308,
+      "p95_ms": 1.420016039628535,
+      "min_ms": 0.2983330050483346,
+      "max_ms": 1.6057910397648811,
+      "seconds_per_unit": 0.00034662504913285375,
+      "ms_per_unit": 0.34662504913285375
+    },
+    {
+      "stage": "detect",
+      "unit": "image",
+      "per_unit": "image",
+      "count": 4,
+      "median_ms": 50.6396695272997,
+      "mean_ms": 51.42701300792396,
+      "p95_ms": 53.7565141916275,
+      "min_ms": 50.17202394083142,
+      "max_ms": 54.256689036265016,
+      "seconds_per_unit": 0.0506396695272997,
+      "faces_detected_total": 4,
+      "images_with_no_face": 0,
+      "ms_per_unit": 50.6396695272997
+    },
+    {
+      "stage": "align",
+      "unit": "face",
+      "per_unit": "face",
+      "count": 4,
+      "median_ms": 0.11877104407176375,
+      "mean_ms": 4.936165030812845,
+      "p95_ms": 16.527500358643003,
+      "min_ms": 0.08849997539073229,
+      "max_ms": 19.41861805971712,
+      "seconds_per_unit": 0.00011877104407176375,
+      "faces_detected_total": 4,
+      "ms_per_unit": 0.11877104407176375
+    },
+    {
+      "stage": "embed_single",
+      "unit": "face",
+      "per_unit": "face",
+      "count": 4,
+      "median_ms": 31.732801464386284,
+      "mean_ms": 32.34986349707469,
+      "p95_ms": 34.58017663215287,
+      "min_ms": 30.928281019441783,
+      "max_ms": 35.00557004008442,
+      "seconds_per_unit": 0.031732801464386284,
+      "ms_per_unit": 31.732801464386284
+    },
+    {
+      "stage": "decode_plus_infer_single",
+      "unit": "image",
+      "per_unit": "image",
+      "count": 4,
+      "median_ms": 105.66460847621784,
+      "mean_ms": 108.7257117324043,
+      "p95_ms": 117.4319131707307,
+      "min_ms": 104.08838000148535,
+      "max_ms": 119.4852499756962,
+      "seconds_per_unit": 0.10566460847621784,
+      "ms_per_unit": 105.66460847621784
+    }
+  ],
+  "batch_rows": [
+    {
+      "kind": "infer_items",
+      "batch_size": 1,
+      "images": 4,
+      "faces": 4,
+      "total_seconds": 0.43538155301939696,
+      "seconds_per_image": 0.10884538825484924,
+      "seconds_per_face": 0.10884538825484924,
+      "faces_per_image": 1.0,
+      "samples": 1
+    },
+    {
+      "kind": "infer_items",
+      "batch_size": 2,
+      "images": 4,
+      "faces": 4,
+      "total_seconds": 0.44803654903080314,
+      "seconds_per_image": 0.11200913725770079,
+      "seconds_per_face": 0.11200913725770079,
+      "faces_per_image": 1.0,
+      "samples": 1
+    },
+    {
+      "kind": "infer_items",
+      "batch_size": 4,
+      "images": 4,
+      "faces": 4,
+      "total_seconds": 0.4138807699782774,
+      "seconds_per_image": 0.10347019249456935,
+      "seconds_per_face": 0.10347019249456935,
+      "faces_per_image": 1.0,
+      "samples": 1
+    },
+    {
+      "kind": "infer_items",
+      "batch_size": 8,
+      "images": 4,
+      "faces": 4,
+      "total_seconds": 0.3616957040503621,
+      "seconds_per_image": 0.09042392601259053,
+      "seconds_per_face": 0.09042392601259053,
+      "faces_per_image": 1.0,
+      "samples": 1
+    },
+    {
+      "kind": "embed_crops",
+      "batch_size": 1,
+      "images": null,
+      "faces": 1,
+      "total_seconds": 0.030346864950843155,
+      "seconds_per_image": null,
+      "seconds_per_face": 0.030346864950843155,
+      "faces_per_image": null,
+      "samples": 1
+    },
+    {
+      "kind": "embed_crops",
+      "batch_size": 4,
+      "images": null,
+      "faces": 4,
+      "total_seconds": 0.14550811506342143,
+      "seconds_per_image": null,
+      "seconds_per_face": 0.03637702876585536,
+      "faces_per_image": null,
+      "samples": 1
+    },
+    {
+      "kind": "embed_crops",
+      "batch_size": 16,
+      "images": null,
+      "faces": 16,
+      "total_seconds": 0.5397593500092626,
+      "seconds_per_image": null,
+      "seconds_per_face": 0.03373495937557891,
+      "faces_per_image": null,
+      "samples": 1
+    },
+    {
+      "kind": "embed_crops",
+      "batch_size": 32,
+      "images": null,
+      "faces": 32,
+      "total_seconds": 0.9853168990230188,
+      "seconds_per_image": null,
+      "seconds_per_face": 0.030791153094469337,
+      "faces_per_image": null,
+      "samples": 1
+    },
+    {
+      "kind": "embed_crops",
+      "batch_size": 64,
+      "images": null,
+      "faces": 64,
+      "total_seconds": 1.9402703089872375,
+      "seconds_per_image": null,
+      "seconds_per_face": 0.030316723577925586,
+      "faces_per_image": null,
+      "samples": 1
+    }
+  ],
+  "scaling_rows": [],
+  "php_scaling_rows": [],
+  "process_rss_start_mb": 531.1171875,
+  "process_peak_rss_mb": 1258.18359375,
+  "artifacts": [
+    "summary.json",
+    "provenance.json",
+    "stage_latency.csv",
+    "batch_scaling.csv",
+    "REPORT.md"
+  ]
+}

@@ -8,6 +8,7 @@ assignment logic with a small in-memory fake SQL connection.
 """
 from __future__ import annotations
 
+import builtins
 import importlib
 import json
 import sys
@@ -150,7 +151,7 @@ def test_cache_roundtrip_persists_vectors_pending_and_cluster_index(grouper):
     assert loaded.cluster_counts[0] == 2
 
 
-def test_cache_rebuild_keeps_only_eligible_clustered_members(grouper):
+def test_cache_rebuild_keeps_only_eligible_clustered_members():
     cache = _UserFaceCache(dimension=4)
     cache.append_parsed((1, 10, True, _unit([1, 0, 0, 0]).astype(np.float16)), update_index=False)
     cache.append_parsed((2, 10, False, None), update_index=False)
@@ -160,6 +161,77 @@ def test_cache_rebuild_keeps_only_eligible_clustered_members(grouper):
     assert cache.members[10] == [0]
     assert cache.cluster_counts[:2].tolist() == [1, 1]
     assert cache.cluster_to_row == {10: 0, 11: 1}
+
+
+def test_cache_rebuild_accumulates_vectors_in_bounded_batches(monkeypatch):
+    count = 8193
+    cache = _UserFaceCache(dimension=4, capacity=count)
+    cache.ids[:count] = np.arange(1, count + 1)
+    cache.cluster_ids[:count] = 10
+    cache.eligible[:count] = True
+    cache.vectors[:count] = np.array([1, 0, 0, 0], dtype=np.float16)
+    cache.size = count
+    cache.max_id = count
+
+    original_add = np.add
+    original_add_at = original_add.at
+    batch_sizes = []
+
+    def track_add_at(target, indices, values):
+        batch_sizes.append(values.shape[0])
+        original_add_at(target, indices, values)
+
+    monkeypatch.setattr(
+        grouper_module.np, "add", types.SimpleNamespace(at=track_add_at)
+    )
+    cache.rebuild_index()
+    monkeypatch.setattr(grouper_module.np, "add", original_add)
+
+    assert batch_sizes == [8192, 1]
+    assert cache.cluster_counts[0] == count
+    np.testing.assert_allclose(cache.cluster_centroids[0], [1, 0, 0, 0])
+
+
+def test_cache_write_failure_keeps_cache_dirty(tmp_path, monkeypatch):
+    grouper = SmartFaceGrouper.__new__(SmartFaceGrouper)
+    grouper.cache_dir = tmp_path
+    grouper.database = "test"
+    grouper.prefix = "oc_"
+    grouper.dimension = 4
+    grouper.algorithm_version = "5"
+    grouper._last_cache_save = {}
+    grouper._last_cache_write_failure = {}
+    grouper.cache_save_interval = 60
+    now = [100.0]
+    monkeypatch.setattr(grouper_module.time, "monotonic", lambda: now[0])
+    cache = _UserFaceCache(dimension=4)
+    cache.append_parsed((1, 0, True, _unit([1, 0, 0, 0]).astype(np.float16)))
+    savez = np.savez
+    failed_writes = 0
+
+    def fail_save(*_args, **_kwargs):
+        nonlocal failed_writes
+        failed_writes += 1
+        raise OSError("disk full")
+
+    monkeypatch.setattr(grouper_module.np, "savez", fail_save)
+    grouper._maybe_save_cache("alice", cache)
+
+    assert cache.dirty is True
+    assert failed_writes == 1
+
+    now[0] += 5
+    grouper._maybe_save_cache("alice", cache)
+    assert failed_writes == 1
+
+    monkeypatch.setattr(grouper_module.np, "savez", savez)
+    now[0] += 60
+    grouper._maybe_save_cache("alice", cache)
+
+    assert cache.dirty is False
+    cache_path = grouper._cache_path("alice")
+    assert cache_path is not None
+    assert cache_path.is_file()
 
 
 def test_incremental_attach_votes_new_group_and_ambiguous_face(grouper):
@@ -474,4 +546,31 @@ def test_new_defaults_use_core_weak_threshold_and_core_min_size(tmp_path, monkey
     assert grouper.weak_threshold == pytest.approx(0.36)
     assert grouper.core_min_size == 3
     assert grouper.rematch_interval == 86400
+
+
+def test_merge_candidate_shortlist_only_sorts_bounded_candidates(monkeypatch):
+    original_sorted = builtins.sorted
+    large_sort_sizes = []
+
+    def track_sorted(values, *args, **kwargs):
+        values = list(values)
+        if len(values) > grouper_module._MERGE_CANDIDATE_MAX:
+            large_sort_sizes.append(len(values))
+        return original_sorted(values, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "sorted", track_sorted)
+    centroid = np.array([1.0, 0.0], dtype=np.float32)
+    states = {
+        cluster_id: {"centroid": centroid, "size": 1 if cluster_id == 1 else 2}
+        for cluster_id in range(1, 65)
+    }
+
+    pairs = SmartFaceGrouper._merge_candidate_pairs(states, focus=None)
+
+    assert pairs[1] == list(range(2, 65))
+
+    focused_pairs = SmartFaceGrouper._merge_candidate_pairs(states, focus={1})
+
+    assert focused_pairs == {1: list(range(2, 26))}
+    assert large_sort_sizes == [64, 64]
 

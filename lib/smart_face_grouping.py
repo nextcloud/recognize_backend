@@ -75,6 +75,7 @@ _MERGE_CANDIDATE_FLOOR = 0.30
 _MERGE_CANDIDATE_MAX = 24
 _MERGE_MIN_SUPPORT_DELTA = 0.10
 _MERGE_MAX_PASSES = 10
+_INDEX_REBUILD_BATCH_SIZE = 8192
 
 
 def _log(message: str, *args: Any) -> None:
@@ -265,8 +266,14 @@ class _UserFaceCache:
         self.cluster_sums[:need] = 0
         self.cluster_centroids[:need] = 0
         self.cluster_to_row = {int(cid): row for row, cid in enumerate(unique.tolist())}
-        vectors = self.vectors[positions].astype(np.float32)
-        np.add.at(self.cluster_sums[:need], inverse, vectors)
+        for start in range(0, positions.size, _INDEX_REBUILD_BATCH_SIZE):
+            end = start + _INDEX_REBUILD_BATCH_SIZE
+            batch_positions = positions[start:end]
+            np.add.at(
+                self.cluster_sums[:need],
+                inverse[start:end],
+                self.vectors[batch_positions],
+            )
         self.cluster_counts[:need] = np.bincount(inverse, minlength=need).astype(np.int32)
         norms = np.linalg.norm(self.cluster_sums[:need], axis=1, keepdims=True)
         non_zero = norms[:, 0] > 0
@@ -507,6 +514,7 @@ class SmartFaceGrouper:
         self._last_global_max = -1
         self._last_sync_check = 0.0
         self._last_cache_save: dict[str, float] = {}
+        self._last_cache_write_failure: dict[str, float] = {}
         self._last_rematch: dict[str, float] = {}
         self._last_merge: dict[str, float] = {}
         self._pending_full_merge: set[str] = set()
@@ -574,16 +582,17 @@ class SmartFaceGrouper:
             LOGGER.warning("Could not read grouping cache %s: %s", path, exc)
             return None
 
-    def _write_cache_file(self, user_id: str, cache: _UserFaceCache) -> None:
+    def _write_cache_file(self, user_id: str, cache: _UserFaceCache) -> bool:
         path = self._cache_path(user_id)
         if path is None:
-            return
+            return True
         if cache.size == 0:
             try:
                 path.unlink(missing_ok=True)
-            except OSError:
-                pass
-            return
+            except OSError as exc:
+                LOGGER.warning("Could not remove grouping cache %s: %s", path, exc)
+                return False
+            return True
         meta = {
             "database": self.database,
             "prefix": self.prefix,
@@ -611,6 +620,8 @@ class SmartFaceGrouper:
                 temp.unlink(missing_ok=True)
             except OSError:
                 pass
+            return False
+        return True
 
     def _maybe_save_cache(
         self, user_id: str, cache: _UserFaceCache, *, force: bool = False
@@ -620,11 +631,20 @@ class SmartFaceGrouper:
         now = time.monotonic()
         if (
             not force
+            and now - self._last_cache_write_failure.get(user_id, 0.0)
+            < self.cache_save_interval
+        ):
+            return
+        if (
+            not force
             and cache.size > 5000
             and now - self._last_cache_save.get(user_id, 0.0) < self.cache_save_interval
         ):
             return
-        self._write_cache_file(user_id, cache)
+        if not self._write_cache_file(user_id, cache):
+            self._last_cache_write_failure[user_id] = now
+            return
+        self._last_cache_write_failure.pop(user_id, None)
         cache.dirty = False
         self._last_cache_save[user_id] = now
 
@@ -1423,9 +1443,63 @@ class SmartFaceGrouper:
         centroids = np.stack(
             [states[cid]["centroid"] for cid in ids]
         ).astype(np.float32, copy=False)
+        count = len(ids)
+        cluster_ids = np.asarray(ids, dtype=np.int64)
         index_of = {cid: index for index, cid in enumerate(ids)}
         pairs: dict[int, list[int]] = defaultdict(list)
         seen: set[tuple[int, int]] = set()
+
+        def top_indices(
+            scores: np.ndarray,
+            candidate_indices: np.ndarray,
+            limit: int,
+            candidate_ids: np.ndarray | None = None,
+        ) -> list[int]:
+            if limit <= 0 or candidate_indices.size == 0:
+                return []
+            sort_ids = cluster_ids if candidate_ids is None else candidate_ids
+            if candidate_indices.size <= limit:
+                selected = candidate_indices
+            else:
+                candidate_scores = scores[candidate_indices]
+                cutoff_index = candidate_scores.size - limit
+                cutoff_score = np.partition(candidate_scores, cutoff_index)[cutoff_index]
+                better = candidate_indices[candidate_scores > cutoff_score]
+                tied = candidate_indices[candidate_scores == cutoff_score]
+                tied_count = limit - better.size
+                if tied.size > tied_count:
+                    tied_ids = sort_ids[tied]
+                    cutoff_id = np.partition(tied_ids, tied_count - 1)[tied_count - 1]
+                    tied = tied[tied_ids <= cutoff_id]
+                selected = np.concatenate((better, tied))
+            return sorted(
+                selected.tolist(),
+                key=lambda index: (-float(scores[index]), int(sort_ids[index])),
+            )
+
+        def shortlist_indices(scores: np.ndarray, source_index: int) -> list[int]:
+            top = top_indices(
+                scores,
+                np.arange(count, dtype=np.int64),
+                min(count, _MERGE_CANDIDATE_TOP),
+            )
+            selected = [index for index in top if index != source_index]
+            selected = selected[:_MERGE_CANDIDATE_TOP]
+            extra = np.flatnonzero(scores >= _MERGE_CANDIDATE_FLOOR)
+            if extra.size:
+                extra = extra[extra != source_index]
+                if selected:
+                    extra = extra[
+                        ~np.isin(extra, np.asarray(selected, dtype=np.int64))
+                    ]
+                selected.extend(
+                    top_indices(
+                        scores,
+                        extra,
+                        _MERGE_CANDIDATE_MAX - len(selected),
+                    )
+                )
+            return selected
 
         def add_pair(left: int, right: int) -> None:
             if left == right or left not in states or right not in states:
@@ -1446,57 +1520,21 @@ class SmartFaceGrouper:
             if not focus_ids:
                 return {}
             for focus_cid in focus_ids:
-                sims = centroids @ centroids[index_of[focus_cid]]
-                order = [
-                    idx for idx in np.argsort(-sims).tolist()
-                    if ids[idx] != focus_cid
-                ]
-                selected = [ids[idx] for idx in order[:_MERGE_CANDIDATE_TOP]]
-                for idx in order[_MERGE_CANDIDATE_TOP:]:
-                    if len(selected) >= _MERGE_CANDIDATE_MAX:
-                        break
-                    if float(sims[idx]) < _MERGE_CANDIDATE_FLOOR:
-                        break
-                    selected.append(ids[idx])
-                for other in selected:
-                    add_pair(focus_cid, other)
-            return pairs
-
-        count = len(ids)
-        block_rows = max(1, min(count, 2_000_000 // max(1, count)))
-        for start in range(0, count, block_rows):
-            stop = min(count, start + block_rows)
-            sims_block = centroids[start:stop] @ centroids.T
-            for offset in range(stop - start):
-                row = sims_block[offset]
-                source_cid = ids[start + offset]
-                top_k = min(count, _MERGE_CANDIDATE_TOP)
-                if count > top_k:
-                    top_indices = np.argpartition(row, -top_k)[-top_k:]
-                else:
-                    top_indices = np.arange(count)
-                top_sorted = sorted(
-                    top_indices.tolist(),
-                    key=lambda idx: (-float(row[idx]), ids[idx]),
-                )
-                selected = [
-                    ids[idx] for idx in top_sorted if ids[idx] != source_cid
-                ][:_MERGE_CANDIDATE_TOP]
-                extra = np.flatnonzero(row >= _MERGE_CANDIDATE_FLOOR)
-                if extra.size:
-                    extra_sorted = sorted(
-                        extra.tolist(),
-                        key=lambda idx: (-float(row[idx]), ids[idx]),
-                    )
-                    for idx in extra_sorted:
-                        other = ids[idx]
-                        if other == source_cid or other in selected:
-                            continue
-                        if len(selected) >= _MERGE_CANDIDATE_MAX:
-                            break
-                        selected.append(other)
-                for other in selected:
-                    add_pair(source_cid, other)
+                focus_index = index_of[focus_cid]
+                sims = centroids @ centroids[focus_index]
+                for index in shortlist_indices(sims, focus_index):
+                    add_pair(focus_cid, ids[index])
+        else:
+            block_rows = max(1, min(count, 2_000_000 // max(1, count)))
+            for start in range(0, count, block_rows):
+                stop = min(count, start + block_rows)
+                sims_block = centroids[start:stop] @ centroids.T
+                for offset in range(stop - start):
+                    row = sims_block[offset]
+                    source_index = start + offset
+                    source_cid = ids[source_index]
+                    for index in shortlist_indices(row, source_index):
+                        add_pair(source_cid, ids[index])
         return pairs
 
     def _merge_pair_score(
